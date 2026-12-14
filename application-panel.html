@@ -1,0 +1,1750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>Application Panel - NDCP Academic Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; background: #F0F2F9; color: #111827; }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes pulse { 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.08); } }
+
+  /* ── Shell ── */
+  .ap-shell { display: flex; height: 100vh; overflow: hidden; }
+
+  /* ── Sidebar ── */
+  .ap-sidebar {
+    width: 72px; flex-shrink: 0;
+    background: linear-gradient(180deg, #060e2e 0%, #0d1a4e 60%, #1B2B6B 100%);
+    display: flex; flex-direction: column; align-items: center;
+    padding: 0; position: relative; z-index: 50;
+    transition: width 0.28s cubic-bezier(0.4,0,0.2,1);
+    box-shadow: 4px 0 24px rgba(6,14,46,0.18);
+  }
+  .ap-sidebar.expanded { width: 240px; }
+
+  .ap-sidebar-top {
+    width: 100%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    padding: 0.75rem 0; border-bottom: 1px solid rgba(255,255,255,0.07);
+  }
+  .ap-sidebar.expanded .ap-sidebar-top { justify-content: flex-start; padding: 0.88rem 0.85rem 0.88rem 1.35rem; gap: 0.7rem; }
+  .ap-sidebar-logo { display: none; align-items: center; flex-shrink: 0; }
+  .ap-sidebar.expanded .ap-sidebar-logo { display: flex; }
+  .logo-placeholder { width: 36px; height: 36px; border-radius: 50%; background: rgba(201,162,39,0.2); display: flex; align-items: center; justify-content: center; color: #C9A227; font-weight: 900; font-size: 0.95rem; }
+  .ap-sidebar-logo img { width: 36px; height: 36px; object-fit: contain; }
+  .ap-sidebar-logo-text { display: none; color: #fff; font-size: 0.95rem; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .ap-sidebar.expanded .ap-sidebar-logo-text { display: block; }
+
+  /* ── Mizu-style sidebar nav ── */
+  .ap-sidebar-nav { flex: 1; width: 100%; padding: 0.5rem 0; display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden; }
+
+  /* Direct top-level item */
+  .ap-sidebar-direct {
+    width: 100%; display: flex; align-items: center; justify-content: center;
+    padding: 0.78rem 0; gap: 0; border: none; background: none; cursor: pointer;
+    font-family: inherit; font-size: 0.82rem; font-weight: 700;
+    color: rgba(255,255,255,0.55); transition: color 0.2s, background 0.2s;
+    position: relative; text-decoration: none;
+  }
+  .ap-sidebar-direct:hover { color: rgba(255,255,255,0.88); background: rgba(255,255,255,0.05); }
+  .ap-sidebar-direct.active { color: #fff; background: rgba(255,255,255,0.09); }
+  .ap-sidebar-direct.active::before { content:''; position:absolute; left:0; top:50%; transform:translateY(-50%); height:60%; width:3px; background:#C9A227; border-radius:0 3px 3px 0; }
+  .ap-sidebar-direct svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; flex-shrink: 0; }
+  .ap-sd-label { display: none; flex: 1; text-align: left; font-size: 0.82rem; }
+  .ap-sidebar.expanded .ap-sidebar-direct { justify-content: flex-start; padding: 0.72rem 1.25rem; gap: 0.7rem; }
+  .ap-sidebar.expanded .ap-sd-label { display: block; }
+
+  /* Group container */
+  .ap-sidebar-group { width: 100%; }
+  .ap-sidebar-group-header {
+    width: 100%; display: flex; align-items: center; justify-content: center;
+    padding: 0.78rem 0; gap: 0; border: none; background: none; cursor: pointer;
+    font-family: inherit; font-size: 0.82rem; font-weight: 700;
+    color: rgba(255,255,255,0.55); transition: color 0.2s, background 0.2s; user-select: none;
+  }
+  .ap-sidebar-group-header:hover { color: rgba(255,255,255,0.88); background: rgba(255,255,255,0.05); }
+  .ap-sg-icon { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; flex-shrink: 0; }
+  .ap-sg-label { display: none; flex: 1; text-align: left; }
+  .ap-sg-chevron { display: none; width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2.5; flex-shrink: 0; transition: transform 0.22s; }
+  .ap-sidebar.expanded .ap-sidebar-group-header { justify-content: flex-start; padding: 0.6rem 1.25rem; gap: 0.65rem; }
+  .ap-sidebar.expanded .ap-sg-label { display: block; }
+  .ap-sidebar.expanded .ap-sg-chevron { display: block; }
+  .ap-sidebar-group.ap-collapsed .ap-sg-chevron { transform: rotate(180deg); }
+  .ap-sidebar-sub-nav { width: 100%; overflow: hidden; max-height: 400px; transition: max-height 0.25s ease; }
+  .ap-sidebar-group.ap-collapsed .ap-sidebar-sub-nav { max-height: 0; }
+  .ap-sidebar:not(.expanded) .ap-sidebar-sub-nav { display: none; }
+  .ap-sub-item {
+    width: 100%; display: flex; align-items: center; gap: 0.6rem;
+    padding: 0.48rem 1.25rem 0.48rem 2.6rem;
+    color: rgba(255,255,255,0.45); border: none; background: none;
+    font-family: inherit; font-size: 0.78rem; font-weight: 600;
+    cursor: pointer; transition: all 0.2s; text-align: left; position: relative;
+  }
+  .ap-sub-item:hover { color: rgba(255,255,255,0.85); background: rgba(255,255,255,0.05); }
+  .ap-sub-item.active { color: #fff; background: rgba(255,255,255,0.09); }
+  .ap-sub-item.active::before { content:''; position:absolute; left:0; top:50%; transform:translateY(-50%); height:60%; width:3px; background:#C9A227; border-radius:0 3px 3px 0; }
+  .ap-sub-item svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.8; flex-shrink: 0; }
+
+  /* ── My Account in-layout view ── */
+  .ap-ma-card { background:#fff; border-radius:16px; border:1.5px solid #e8ecf4; box-shadow:0 1px 4px rgba(0,0,0,0.04); padding:1.75rem; margin-bottom:1.25rem; }
+  .ap-ma-section-label { font-size:0.65rem; font-weight:800; letter-spacing:0.1em; text-transform:uppercase; color:#9ca3af; margin-bottom:1.1rem; }
+  .ap-ma-avatar-row { display:flex; align-items:center; gap:1.1rem; padding-bottom:1.5rem; border-bottom:1.5px solid #f3f4f6; margin-bottom:1.5rem; }
+  .ap-ma-avatar-wrap { position:relative; display:inline-flex; flex-shrink:0; }
+  .ap-ma-avatar { width:60px; height:60px; border-radius:50%; background:linear-gradient(135deg,#C9A227,#E8B84B); color:#0a1540; display:flex; align-items:center; justify-content:center; font-size:1.5rem; font-weight:900; background-size:cover; background-position:center; cursor:pointer; }
+  .ap-ma-avatar-cam { position:absolute; bottom:1px; right:1px; width:22px; height:22px; border-radius:50%; background:#1B2B6B; border:2.5px solid #fff; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; box-shadow:0 1px 4px rgba(0,0,0,0.18); }
+  .ap-ma-avatar-cam:hover { background:#243580; }
+  .ap-ma-avatar-cam svg { width:10px; height:10px; stroke:#fff; fill:none; stroke-width:2.2; }
+  /* password strength */
+  .ap-pw-bar-row { display:flex; gap:4px; margin-top:0.6rem; margin-bottom:0.45rem; }
+  .ap-pw-bar { flex:1; height:5px; border-radius:50px; background:#e5e7eb; transition:background 0.3s; }
+  .ap-pw-reqs { list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:0.26rem; }
+  .ap-pw-req { font-size:0.72rem; color:#9ca3af; display:flex; align-items:center; gap:0.4rem; transition:color 0.2s; }
+  .ap-pw-req::before { content:''; width:9px; height:9px; border-radius:50%; border:1.5px solid #d1d5db; flex-shrink:0; transition:all 0.2s; }
+  .ap-pw-req.met { color:#16a34a; }
+  .ap-pw-req.met::before { background:#16a34a; border-color:#16a34a; }
+  .ap-pw-match { font-size:0.72rem; display:none; align-items:center; gap:0.35rem; margin-top:0.4rem; font-weight:600; }
+  .ap-ma-avatar-name { font-size:1rem; font-weight:800; color:#111827; }
+  .ap-ma-avatar-role { font-size:0.78rem; color:#6b7280; margin-top:0.1rem; }
+  .ap-ma-field-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; }
+  .ap-ma-field { display:flex; flex-direction:column; gap:0.4rem; }
+  .ap-ma-field.full { grid-column:1/-1; }
+  .ap-ma-label { font-size:0.68rem; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; color:#6b7280; }
+  .ap-ma-input { padding:0.65rem 0.9rem; border:1.5px solid #e8ecf4; border-radius:10px; font-size:0.88rem; font-family:inherit; box-sizing:border-box; outline:none; width:100%; background:#fff; cursor:text; color:#374151; transition:border-color 0.2s; }
+  .ap-ma-input[readonly],.ap-ma-input:disabled { background:#f9fafb; cursor:default; color:#6b7280; border-color:#e8ecf4; }
+  .ap-ma-input:not([readonly]):not(:disabled):focus { border-color:#1B2B6B; box-shadow:0 0 0 3px rgba(27,43,107,0.08); }
+  .ap-ma-pwd-wrap { position:relative; }
+  .ap-ma-pwd-wrap .ap-ma-input { padding-right:2.75rem; }
+  .ap-ma-eye { position:absolute; right:0.75rem; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; color:#9ca3af; padding:0; display:flex; }
+  .ap-ma-eye:hover { color:#374151; }
+  .ap-ma-eye svg { width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:1.8; }
+  .ap-ma-hint { font-size:0.68rem; color:#9ca3af; margin-top:0.25rem; }
+
+  /* ── Notification dropdown ── */
+  .ap-notif-wrap { position: relative; }
+  .ap-notif-dropdown {
+    position: absolute; top: calc(100% + 0.5rem); right: 0;
+    width: 320px; background: #fff; border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(6,14,46,0.16), 0 0 0 1px rgba(0,0,0,0.06);
+    z-index: 999; display: none; overflow: hidden; animation: fadeUp 0.2s ease;
+  }
+  .ap-notif-dropdown.open { display: block; }
+  .ap-notif-hd { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.25rem 0.75rem; border-bottom: 1px solid #f1f3f9; }
+  .ap-notif-hd-title { font-size: 0.88rem; font-weight: 800; color: #111827; }
+  .ap-notif-mark-all { font-size: 0.72rem; font-weight: 700; color: #1B2B6B; background: none; border: none; cursor: pointer; padding: 0; }
+  .ap-notif-mark-all:hover { text-decoration: underline; }
+  .ap-notif-list { max-height: 300px; overflow-y: auto; }
+  .ap-notif-item { display: flex; gap: 0.75rem; padding: 0.85rem 1.25rem; border-bottom: 1px solid #f8f9ff; cursor: pointer; transition: background 0.15s; position: relative; }
+  .ap-notif-item:hover { background: #f8f9ff; }
+  .ap-notif-item:last-child { border-bottom: none; }
+  .ap-notif-item.unread { background: #f5f7ff; }
+  .ap-notif-item.unread::before { content:''; position:absolute; left:0; top:0; bottom:0; width:3px; background:#1B2B6B; border-radius:0 2px 2px 0; }
+  .ap-notif-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .ap-notif-icon svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+  .ap-ni-blue { background: #EEF2FF; color: #4F46E5; }
+  .ap-ni-green { background: #ECFDF5; color: #059669; }
+  .ap-ni-purple { background: #F5F3FF; color: #7C3AED; }
+  .ap-notif-body { flex: 1; min-width: 0; }
+  .ap-notif-title { font-size: 0.8rem; font-weight: 700; color: #111827; margin-bottom: 0.12rem; }
+  .ap-notif-desc { font-size: 0.72rem; color: #6b7280; line-height: 1.4; margin-bottom: 0.22rem; }
+  .ap-notif-time { font-size: 0.68rem; color: #9ca3af; font-weight: 600; }
+  .ap-notif-footer { padding: 0.65rem 1.25rem; border-top: 1px solid #f1f3f9; text-align: center; }
+  .ap-notif-view-all { font-size: 0.75rem; font-weight: 700; color: #1B2B6B; background: none; border: none; cursor: pointer; }
+  .ap-notif-view-all:hover { text-decoration: underline; }
+
+  /* ── Bell badge ── */
+  .ap-bell-badge { position: absolute; top: -3px; right: -3px; width: 16px; height: 16px; background: #ef4444; border-radius: 50%; border: 2px solid #fff; display: flex; align-items: center; justify-content: center; font-size: 0.55rem; font-weight: 800; color: #fff; }
+
+  .ap-sidebar-toggle {
+    width: 42px; height: 42px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    border: none; background: rgba(255,255,255,0.07); border-radius: 10px;
+    cursor: pointer; color: rgba(255,255,255,0.5); transition: all 0.2s;
+  }
+  .ap-sidebar-toggle:hover { background: rgba(255,255,255,0.14); color: rgba(255,255,255,0.9); }
+  .ap-sidebar-toggle svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2.5; transition: transform 0.28s; }
+  .ap-sidebar.expanded .ap-sidebar-toggle { margin-left: auto; width: 30px; height: 30px; border-radius: 7px; }
+  .ap-sidebar.expanded .ap-sidebar-toggle svg { transform: rotate(180deg); }
+
+  .ap-sidebar-bottom {
+    width: 100%; padding: 0.9rem 0;
+    border-top: 1px solid rgba(255,255,255,0.07);
+    display: flex; justify-content: center; align-items: center;
+  }
+  .ap-sidebar-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #C9A227, #E8B84B); color: #0a1540; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 0.95rem; cursor: pointer; flex-shrink: 0; }
+  .ap-sidebar-bottom-info { display: none; flex: 1; min-width: 0; }
+  .ap-sidebar.expanded .ap-sidebar-bottom { justify-content: flex-start; padding: 0.9rem 1.35rem; gap: 0.75rem; }
+  .ap-sidebar.expanded .ap-sidebar-bottom-info { display: block; }
+  .ap-sb-name { color: rgba(255,255,255,0.88); font-size: 0.8rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ap-sb-role { color: rgba(255,255,255,0.35); font-size: 0.68rem; white-space: nowrap; }
+  .btn-signout-ap { background: none; border: none; cursor: pointer; color: rgba(255,255,255,0.25); padding: 0; display: none; flex-shrink: 0; }
+  .btn-signout-ap:hover { color: rgba(255,255,255,0.65); }
+  .btn-signout-ap svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; }
+  .ap-sidebar.expanded .btn-signout-ap { display: block; }
+
+  /* ── Right side ── */
+  .ap-right { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+  /* ── Header ── */
+  .ap-header {
+    height: 62px; background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(232,236,244,0.8);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 2rem; flex-shrink: 0; box-shadow: 0 1px 8px rgba(0,0,0,0.05);
+    position: sticky; top: 0; z-index: 10;
+  }
+  .ap-header-left { display: flex; align-items: center; gap: 0.6rem; }
+  .ap-header-title { font-size: 0.95rem; font-weight: 800; color: #111827; }
+  .ap-header-right { display: flex; align-items: center; gap: 0.85rem; }
+  .ap-header-sep { width: 1px; height: 22px; background: #e8ecf4; }
+  .btn-ap-bell { position: relative; width: 36px; height: 36px; border-radius: 10px; border: 1.5px solid #e8ecf4; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #6b7280; background: none; transition: all 0.2s; }
+  .btn-ap-bell:hover { border-color: #1B2B6B; color: #1B2B6B; background: #f0f4ff; }
+  .btn-ap-bell svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+  .ap-header-user { display: flex; align-items: center; gap: 0.6rem; cursor: pointer; padding: 0.3rem 0.6rem; border-radius: 10px; transition: background 0.2s; }
+  .ap-header-user:hover { background: #f0f4ff; }
+  .ap-header-avatar { width: 32px; height: 32px; border-radius: 9px; background: linear-gradient(135deg, #060e2e, #1B2B6B); color: #C9A227; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 0.8rem; }
+  .ap-header-info { display: flex; flex-direction: column; }
+  .ap-header-name { font-size: 0.8rem; font-weight: 700; color: #111827; }
+  .ap-header-role-badge { font-size: 0.6rem; font-weight: 800; color: #C9A227; background: rgba(201,162,39,0.12); border: 1px solid rgba(201,162,39,0.3); border-radius: 50px; padding: 0.1rem 0.5rem; letter-spacing: 0.05em; text-transform: uppercase; }
+
+  /* ── Main ── */
+  .ap-main { flex: 1; overflow-y: auto; padding: 1.75rem 2rem; }
+
+  /* ── Page heading ── */
+  .ap-page-heading { margin-bottom: 1.5rem; animation: fadeUp 0.4s ease; }
+  .ap-page-heading h1 { font-size: 1.3rem; font-weight: 900; color: #060e2e; letter-spacing: -0.02em; }
+  .ap-page-heading-sub { font-size: 0.78rem; color: #9ca3af; margin-top: 0.1rem; font-weight: 500; }
+
+  /* ── Stepper ── */
+  .ap-stepper { display: flex; align-items: center; margin-bottom: 1.75rem; animation: fadeUp 0.4s ease 0.05s both; }
+  .ap-step { display: flex; align-items: center; gap: 0.6rem; }
+  .ap-step-circle { width: 32px; height: 32px; border-radius: 50%; border: 2px solid #d1d5db; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 800; color: #9ca3af; flex-shrink: 0; transition: all 0.3s; }
+  .ap-step.done .ap-step-circle { background: #22c55e; border-color: #22c55e; color: #fff; }
+  .ap-step.active .ap-step-circle { background: #1B2B6B; border-color: #1B2B6B; color: #fff; box-shadow: 0 0 0 4px rgba(27,43,107,0.15); }
+  .ap-step-label { font-size: 0.78rem; font-weight: 700; color: #9ca3af; white-space: nowrap; }
+  .ap-step.done .ap-step-label { color: #22c55e; }
+  .ap-step.active .ap-step-label { color: #1B2B6B; }
+  .ap-step-line { flex: 1; height: 2px; background: #d1d5db; margin: 0 0.5rem; min-width: 2rem; transition: background 0.3s; }
+  .ap-step-line.done { background: #22c55e; }
+
+  /* ── Panel switching ── */
+  .ap-panel { display: none; }
+  .ap-panel.active { display: block; animation: fadeUp 0.35s ease; }
+
+  /* ── Cards ── */
+  .ap-card { background: #fff; border-radius: 16px; border: 1.5px solid #e8ecf4; box-shadow: 0 1px 4px rgba(0,0,0,0.04); overflow: hidden; margin-bottom: 1.25rem; }
+  .ap-card-header { background: linear-gradient(135deg, #060e2e 0%, #1B2B6B 100%); padding: 1rem 1.5rem; display: flex; align-items: center; gap: 0.75rem; }
+  .ap-card-header svg { width: 18px; height: 18px; stroke: #C9A227; fill: none; stroke-width: 1.8; flex-shrink: 0; }
+  .ap-card-header span { color: #fff; font-size: 0.85rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+  .ap-card-header-right { margin-left: auto; color: rgba(255,255,255,0.55); font-size: 0.78rem; font-weight: 700; }
+  .ap-card-body { padding: 1.5rem; }
+
+  /* ── Status card (Step 2) ── */
+  .ap-status-card { background: #fff; border-radius: 16px; border: 1.5px solid #e8ecf4; box-shadow: 0 1px 4px rgba(0,0,0,0.04); padding: 2.5rem 2rem; text-align: center; }
+  .ap-status-icon { width: 72px; height: 72px; border-radius: 50%; margin: 0 auto 1.25rem; display: flex; align-items: center; justify-content: center; }
+  .ap-status-icon.pending { background: rgba(234,179,8,0.1); }
+  .ap-status-icon.pending svg { stroke: #ca8a04; }
+  .ap-status-icon svg { width: 32px; height: 32px; fill: none; stroke-width: 1.8; }
+  .ap-status-title { font-size: 1.1rem; font-weight: 900; color: #111827; margin-bottom: 0.5rem; }
+  .ap-status-desc { font-size: 0.85rem; color: #6b7280; line-height: 1.65; max-width: 460px; margin: 0 auto 1.5rem; }
+
+  /* ── Requirement list ── */
+  .ap-req-list { display: flex; flex-direction: column; gap: 0.75rem; max-height: 430px; overflow-y: auto; padding-right: 0.25rem; scrollbar-width: thin; scrollbar-color: #d1d5db transparent; }
+  .ap-req-list::-webkit-scrollbar-track { background: transparent; }
+  .ap-req-list::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 50px; }
+  .ap-req-item { border: 1.5px solid #f1f3f9; border-radius: 12px; padding: 1rem 1.25rem; background: #FAFBFD; display: flex; align-items: center; gap: 1rem; transition: border-color 0.2s; }
+  .ap-req-item:hover { border-color: #e8ecf4; }
+  .ap-req-item.is-rejected { border-color: #fecaca; background: #fff5f5; border-left: 3.5px solid #ef4444; }
+  .ap-req-item.is-uploaded { border-color: #d1fae5; background: #f0fdf4; border-left: 3.5px solid #22c55e; opacity: 0.85; }
+  .ap-req-rejection-box { margin-top: 0.4rem; padding: 0.4rem 0.65rem; background: #fee2e2; border-radius: 8px; font-size: 0.72rem; color: #991b1b; font-weight: 600; }
+  .ap-req-rejection-label { font-size: 0.6rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #ef4444; margin-bottom: 0.1rem; }
+  .ap-section-divider { font-size: 0.65rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #9ca3af; padding: 0.5rem 0.25rem 0.25rem; display: flex; align-items: center; gap: 0.5rem; }
+  .ap-section-divider::after { content:''; flex:1; height:1px; background:#e8ecf4; }
+  .ap-req-num { width: 28px; height: 28px; border-radius: 8px; background: #1B2B6B; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 800; flex-shrink: 0; }
+  .ap-req-info { flex: 1; min-width: 0; }
+  .ap-req-name { font-size: 0.88rem; font-weight: 700; color: #111827; }
+  .ap-req-sub { font-size: 0.72rem; color: #9ca3af; margin-top: 0.1rem; }
+  .ap-req-actions { display: flex; align-items: center; gap: 0.5rem; flex-shrink: 0; }
+
+  /* ── Upload area ── */
+  .ap-upload-area { border: 2px dashed #d1d5db; border-radius: 12px; padding: 0.6rem 1rem; text-align: center; cursor: pointer; transition: all 0.2s; background: #F8F9FC; }
+  .ap-upload-area:hover { border-color: #1B2B6B; background: #f0f4ff; }
+  .ap-upload-area.has-file { border-style: solid; border-color: #22c55e; background: #f0fdf4; }
+  .ap-upload-area svg { width: 18px; height: 18px; stroke: #9ca3af; fill: none; stroke-width: 1.5; display: block; margin: 0 auto 0.25rem; }
+  .ap-upload-area.has-file svg { stroke: #22c55e; }
+  .ap-upload-text { font-size: 0.72rem; color: #9ca3af; font-weight: 600; white-space: nowrap; }
+  .ap-upload-area.has-file .ap-upload-text { color: #16a34a; }
+  .ap-upload-input { display: none; }
+
+  /* ── Badge ── */
+  .ap-badge { display: inline-flex; padding: 0.22rem 0.65rem; border-radius: 50px; font-size: 0.65rem; font-weight: 800; letter-spacing: 0.03em; white-space: nowrap; }
+  .ap-badge-uploaded { background: #f0fdf4; color: #16a34a; }
+  .ap-badge-required { background: #fef2f2; color: #dc2626; }
+  .ap-badge-optional { background: #f3f4f6; color: #6b7280; }
+
+  /* ── Exam cards (redesigned) ── */
+  .ap-exam-grid { display: flex; flex-direction: column; gap: 0; margin-bottom: 1.5rem; }
+  .ap-exam-row { display: flex; align-items: stretch; gap: 0; position: relative; }
+  .ap-exam-row:not(:last-child) .ap-exam-step-line { display: block; }
+  .ap-exam-step-col { display: flex; flex-direction: column; align-items: center; width: 48px; flex-shrink: 0; padding-top: 1.5rem; }
+  .ap-exam-step-num { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.78rem; font-weight: 900; flex-shrink: 0; z-index: 1; border: 2.5px solid; }
+  .ap-exam-step-num.pending { background: #f8f9fb; border-color: #d1d5db; color: #9ca3af; }
+  .ap-exam-step-num.scheduled { background: #ede9fe; border-color: #7c3aed; color: #5b21b6; }
+  .ap-exam-step-num.completed { background: #dcfce7; border-color: #16a34a; color: #15803d; }
+  .ap-exam-step-line { width: 2px; flex: 1; min-height: 20px; margin-top: 6px; background: #e8ecf4; }
+  .ap-exam-card { background: #fff; border: 1.5px solid #e8ecf4; border-radius: 16px; padding: 1.25rem 1.4rem; margin: 0.75rem 0 0.75rem 0.75rem; flex: 1; transition: box-shadow 0.2s, border-color 0.2s; }
+  .ap-exam-card.scheduled { border-color: #c4b5fd; background: #fdfcff; }
+  .ap-exam-card.completed { border-color: #bbf7d0; background: #f0fdf4; }
+  .ap-exam-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.07); }
+  .ap-exam-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; }
+  .ap-exam-card-name { font-size: 1rem; font-weight: 800; color: #111827; }
+  .ap-exam-status-pill { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.25rem 0.75rem; border-radius: 50px; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.03em; }
+  .ap-exam-status-pill.pending { background: #f3f4f6; color: #6b7280; }
+  .ap-exam-status-pill.scheduled { background: #ede9fe; color: #5b21b6; }
+  .ap-exam-status-pill.completed { background: #dcfce7; color: #15803d; }
+  .ap-exam-status-pill svg { width: 11px; height: 11px; stroke: currentColor; fill: none; stroke-width: 2.5; }
+  .ap-exam-details-row { display: flex; flex-wrap: wrap; gap: 1.25rem; margin-bottom: 0.6rem; }
+  .ap-exam-detail { display: flex; align-items: center; gap: 0.45rem; }
+  .ap-exam-detail svg { width: 13px; height: 13px; stroke: #6b7280; fill: none; stroke-width: 2; flex-shrink: 0; }
+  .ap-exam-detail span { font-size: 0.78rem; color: #374151; font-weight: 600; }
+  .ap-exam-ref { font-size: 0.65rem; color: #9ca3af; font-weight: 600; margin-top: 0.3rem; letter-spacing: 0.03em; }
+  .ap-exam-tbd { font-size: 0.78rem; color: #9ca3af; font-weight: 600; font-style: italic; }
+  .btn-permit { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 0.85rem; padding: 0.5rem 1.1rem; background: linear-gradient(135deg, #1B2B6B, #2D4A9E); border: none; border-radius: 10px; font-size: 0.74rem; font-weight: 800; color: #fff; cursor: pointer; font-family: inherit; letter-spacing: 0.03em; transition: opacity 0.18s, transform 0.15s; box-shadow: 0 2px 10px rgba(27,43,107,0.25); }
+  .btn-permit:hover { opacity: 0.88; transform: translateY(-1px); }
+  .btn-permit svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2.5; }
+
+  /* ── Action buttons ── */
+  .btn-ap-primary { padding: 0.75rem 2rem; background: linear-gradient(135deg, #1B2B6B, #2D4A9E); border: none; border-radius: 10px; font-size: 0.88rem; font-weight: 800; color: #fff; cursor: pointer; font-family: inherit; letter-spacing: 0.03em; transition: opacity 0.2s, transform 0.15s; }
+  .btn-ap-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+  .btn-ap-secondary { padding: 0.75rem 1.5rem; background: #fff; border: 1.5px solid #e8ecf4; border-radius: 10px; font-size: 0.88rem; font-weight: 700; color: #374151; cursor: pointer; font-family: inherit; transition: border-color 0.2s; }
+  .btn-ap-secondary:hover { border-color: #9ca3af; }
+
+  /* ── Notice cards ── */
+  .ap-notice { border-radius: 12px; padding: 1rem 1.25rem; display: flex; align-items: flex-start; gap: 0.75rem; margin-bottom: 1.25rem; }
+  .ap-notice-info { background: #eff6ff; border: 1.5px solid #bfdbfe; }
+  .ap-notice-success { background: #f0fdf4; border: 1.5px solid #bbf7d0; }
+  .ap-notice svg { width: 16px; height: 16px; fill: none; stroke-width: 2; flex-shrink: 0; margin-top: 0.1rem; }
+  .ap-notice-info svg { stroke: #2563eb; }
+  .ap-notice-success svg { stroke: #16a34a; }
+  .ap-notice-text { font-size: 0.82rem; line-height: 1.6; }
+  .ap-notice-info .ap-notice-text { color: #1e40af; }
+  .ap-notice-success .ap-notice-text { color: #166534; }
+
+  /* ── Modals ── */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(6,14,46,0.5); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); z-index: 200; display: none; align-items: center; justify-content: center; padding: 1.5rem; }
+  .modal-overlay.open { display: flex; }
+  .modal-box { background: #fff; border-radius: 20px; padding: 2rem 2.25rem; width: 480px; max-width: 95vw; box-shadow: 0 24px 64px rgba(6,14,46,0.2); animation: fadeUp 0.3s ease; }
+  .modal-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 1.25rem; }
+  .modal-header h3 { font-size: 1rem; font-weight: 800; color: #111827; }
+  .modal-close { border: none; background: none; cursor: pointer; color: #9ca3af; padding: 4px; border-radius: 6px; }
+  .modal-close:hover { color: #374151; background: #f3f4f6; }
+  .modal-close svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; }
+  .modal-desc { font-size: 0.85rem; color: #6b7280; line-height: 1.65; margin-bottom: 1.5rem; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 0.75rem; }
+  .btn-modal-cancel { padding: 0.6rem 1.25rem; background: #fff; border: 1.5px solid #e8ecf4; border-radius: 10px; font-size: 0.85rem; font-weight: 700; color: #374151; cursor: pointer; font-family: inherit; }
+  .btn-modal-cancel:hover { border-color: #9ca3af; }
+  .btn-modal-confirm { padding: 0.6rem 1.5rem; background: #1B2B6B; border: none; border-radius: 10px; font-size: 0.85rem; font-weight: 800; color: #fff; cursor: pointer; font-family: inherit; }
+  .btn-modal-confirm:hover { background: #243580; }
+
+  /* ── Toast ── */
+  .ap-toast { position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%); background: #060e2e; color: #fff; padding: 0.7rem 1.5rem; border-radius: 50px; font-size: 0.82rem; font-weight: 600; z-index: 999; display: none; white-space: nowrap; box-shadow: 0 8px 24px rgba(6,14,46,0.35); animation: fadeUp 0.25s ease; }
+  /* ── Due date in requirements ── */
+  .ap-req-due { display: flex; align-items: center; gap: 0.3rem; font-size: 0.7rem; color: #C9A227; font-weight: 700; margin-top: 0.25rem; }
+  .ap-req-due svg { width: 11px; height: 11px; stroke: currentColor; fill: none; stroke-width: 2; flex-shrink: 0; }
+  /* ── My Account modal password fields ── */
+  .pwd-field-wrap { position: relative; }
+  .pwd-field-wrap input { width: 100%; box-sizing: border-box; padding-right: 2.5rem; }
+  .pwd-eye-btn { position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: #9ca3af; padding: 0; display: flex; }
+  .pwd-eye-btn:hover { color: #374151; }
+  .pwd-eye-btn svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+  .pwd-hint { font-size: 0.7rem; color: #9ca3af; margin-top: 0.3rem; }
+  .modal-section-title { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #9ca3af; margin: 1.25rem 0 0.75rem; }
+  .modal-divider { border: none; border-top: 1.5px solid #f3f4f6; margin: 1.25rem 0 0; }
+  </style>
+</head>
+<body>
+<div class="ap-shell">
+
+  <!-- SIDEBAR -->
+  <nav class="ap-sidebar" id="apSidebar">
+    <div class="ap-sidebar-top">
+      <div class="ap-sidebar-logo">
+        <img src="images/logo-ndcp.png" alt="NDCP" onerror="this.outerHTML='<div class=logo-placeholder>N</div>'">
+      </div>
+      <span class="ap-sidebar-logo-text">Academic Portal</span>
+      <button class="ap-sidebar-toggle" onclick="apToggleSidebar()">
+        <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+    <div class="ap-sidebar-nav">
+
+      <!-- My Application group -->
+      <div class="ap-sidebar-group" id="apGroup-myapp">
+        <button class="ap-sidebar-group-header" onclick="apToggleGroup('myapp')">
+          <svg class="ap-sg-icon" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4M12 16h4"/></svg>
+          <span class="ap-sg-label">My Application</span>
+          <svg class="ap-sg-chevron" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
+        </button>
+        <div class="ap-sidebar-sub-nav">
+          <button class="ap-sub-item active" id="apNavApp" onclick="closeApMyAccountView()">
+            <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span>Admission Application</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Settings group -->
+      <div class="ap-sidebar-group ap-collapsed" id="apGroup-settings">
+        <button class="ap-sidebar-group-header" onclick="apToggleGroup('settings')">
+          <svg class="ap-sg-icon" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+          <span class="ap-sg-label">Settings</span>
+          <svg class="ap-sg-chevron" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
+        </button>
+        <div class="ap-sidebar-sub-nav">
+          <button class="ap-sub-item" id="apNavMyAccount" onclick="openApMyAccountView()">
+            <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span>My account</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+    <div class="ap-sidebar-bottom">
+      <div class="ap-sidebar-avatar">E</div>
+      <div class="ap-sidebar-bottom-info">
+        <div class="ap-sb-name">Elisha John Aman</div>
+        <div class="ap-sb-role">Applicant</div>
+      </div>
+      <button class="btn-signout-ap" onclick="window.location.href='signin.html'" title="Sign out">
+        <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- RIGHT SIDE -->
+  <div class="ap-right">
+    <header class="ap-header">
+      <div class="ap-header-left">
+        <div class="ap-header-title">Application Portal</div>
+      </div>
+      <div class="ap-header-right">
+        <div class="ap-notif-wrap">
+          <button class="btn-ap-bell" id="apBellBtn" onclick="apToggleNotif()">
+            <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span class="ap-bell-badge" id="apBellBadge">2</span>
+          </button>
+          <div class="ap-notif-dropdown" id="apNotifDropdown">
+            <div class="ap-notif-hd">
+              <span class="ap-notif-hd-title">Notifications</span>
+              <button class="ap-notif-mark-all" onclick="apMarkAllRead()">Mark all read</button>
+            </div>
+            <div class="ap-notif-list">
+              <div class="ap-notif-item unread">
+                <div class="ap-notif-icon ap-ni-blue"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+                <div class="ap-notif-body">
+                  <div class="ap-notif-title">Documents received</div>
+                  <div class="ap-notif-desc">Your requirements are under review by the Registrar's Office</div>
+                  <div class="ap-notif-time">1 hour ago</div>
+                </div>
+              </div>
+              <div class="ap-notif-item unread">
+                <div class="ap-notif-icon ap-ni-green"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+                <div class="ap-notif-body">
+                  <div class="ap-notif-title">Exam scheduled</div>
+                  <div class="ap-notif-desc">Aptitude test on January 15, 2025 at 8:00 AM — NDCP Campus Rm. 101</div>
+                  <div class="ap-notif-time">2 days ago</div>
+                </div>
+              </div>
+              <div class="ap-notif-item">
+                <div class="ap-notif-icon ap-ni-purple"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+                <div class="ap-notif-body">
+                  <div class="ap-notif-title">Welcome to Academic Portal</div>
+                  <div class="ap-notif-desc">Your account was created successfully. Start your application now.</div>
+                  <div class="ap-notif-time">5 days ago</div>
+                </div>
+              </div>
+            </div>
+            <div class="ap-notif-footer">
+              <button class="ap-notif-view-all" onclick="openApAllNotifsModal();apToggleNotif();">View all notifications</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="ap-main">
+
+      <div id="apMainContent">
+
+      <!-- Page heading -->
+      <div class="ap-page-heading">
+        <h1>MNSA Admission Application</h1>
+        <div class="ap-page-heading-sub">Master in National Security Administration &nbsp;·&nbsp; A.Y. 2025–2026</div>
+      </div>
+
+      <!-- Stepper -->
+      <div class="ap-stepper">
+        <div class="ap-step active" id="step1">
+          <div class="ap-step-circle">1</div>
+          <div class="ap-step-label">Requirements</div>
+        </div>
+        <div class="ap-step-line" id="line1"></div>
+        <div class="ap-step" id="step2">
+          <div class="ap-step-circle">2</div>
+          <div class="ap-step-label">Verification</div>
+        </div>
+        <div class="ap-step-line" id="line2"></div>
+        <div class="ap-step" id="step3">
+          <div class="ap-step-circle">3</div>
+          <div class="ap-step-label">Testing &amp; Interview</div>
+        </div>
+        <div class="ap-step-line" id="line3"></div>
+        <div class="ap-step" id="step4">
+          <div class="ap-step-circle">4</div>
+          <div class="ap-step-label">Deliberation</div>
+        </div>
+      </div>
+
+      <!-- ── STEP 1: Requirements ── -->
+      <div class="ap-panel active" id="panel-step1">
+
+        <div class="ap-notice ap-notice-info">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <div class="ap-notice-text"><strong>Submission Guidelines:</strong> Please upload clear scanned copies of all required documents. File size limit: 5MB per document. Accepted format: <strong>PDF only</strong>.</div>
+        </div>
+
+        <div class="ap-card">
+          <div class="ap-card-header">
+            <svg viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+            <span>Admission Requirements</span>
+            <div class="ap-card-header-right" id="reqProgress">0 / 10 Uploaded</div>
+          </div>
+          <div class="ap-card-body">
+            <div class="ap-req-list" id="apReqList"></div>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;padding-top:0.5rem;flex-wrap:wrap;gap:0.75rem;">
+          <div style="display:flex;align-items:center;gap:1rem;">
+            <div id="apSubmitHint" style="font-size:0.78rem;color:#9ca3af;font-weight:500;">* All required documents must be uploaded before submitting.</div>
+            <button onclick="apClearAndReset()" style="font-size:0.72rem;color:#ef4444;background:none;border:none;cursor:pointer;text-decoration:underline;padding:0;font-family:inherit;" title="Clear all uploaded documents and start over">Reset</button>
+          </div>
+          <div style="display:flex;gap:0.75rem;align-items:center;flex-wrap:wrap;">
+<button class="btn-ap-primary" id="btnSubmit" onclick="if(this.dataset.cansubmit==='1') openSubmitModal();" style="opacity:0.45;cursor:not-allowed;pointer-events:auto;">Submit Application</button>
+            <button id="btnBackToVerification" onclick="setStep(2)" style="display:none;padding:0.55rem 1.1rem;background:#fff;border:1.5px solid #d1d5db;border-radius:10px;font-size:0.82rem;font-weight:700;color:#374151;cursor:pointer;font-family:inherit;transition:border-color 0.2s,color 0.2s;" onmouseover="this.style.borderColor='#1B2B6B';this.style.color='#1B2B6B'" onmouseout="this.style.borderColor='#d1d5db';this.style.color='#374151'">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:middle;margin-right:4px;"><polyline points="9 18 15 12 9 6"/></svg>Back to Verification
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── STEP 2: Verification ── -->
+      <div class="ap-panel" id="panel-step2">
+        <div class="ap-status-card">
+          <div class="ap-status-icon pending" id="apStep2StatusIcon">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <div class="ap-status-title" id="apStep2Title">Documents Under Review</div>
+          <div class="ap-status-desc" id="apStep2Desc">Your application has been submitted and is currently being reviewed by the Registrar's Office. You will be notified by email once your documents have been verified.</div>
+          <div id="apStep2Badge" style="display:inline-flex;align-items:center;gap:0.5rem;background:#fffbeb;border:1px solid #fde68a;border-radius:50px;padding:0.4rem 1rem;font-size:0.78rem;font-weight:700;color:#92400e;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            Status: Pending Verification
+          </div>
+        </div>
+
+        <div class="ap-notice ap-notice-info" style="margin-top:1.25rem;">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <div class="ap-notice-text">If your documents are verified, you will receive a notification to proceed to the examination stage. If any document requires resubmission, you will be informed via email.</div>
+        </div>
+
+        <div id="apStep2BackWrap" style="margin-top:1.25rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
+          <button onclick="apGoBackToStep1()" style="display:inline-flex;align-items:center;gap:0.5rem;padding:0.55rem 1.1rem;background:#fff;border:1.5px solid #d1d5db;border-radius:10px;font-size:0.82rem;font-weight:700;color:#374151;cursor:pointer;font-family:inherit;transition:border-color 0.2s,color 0.2s;" onmouseover="this.style.borderColor='#1B2B6B';this.style.color='#1B2B6B'" onmouseout="this.style.borderColor='#d1d5db';this.style.color='#374151'">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+            Back to Requirements
+          </button>
+          <button id="btnProceedToTesting" onclick="setStep(3)" style="display:none;align-items:center;gap:0.5rem;padding:0.55rem 1.25rem;background:linear-gradient(135deg,#1B2B6B,#2D4A9E);border:none;border-radius:10px;font-size:0.82rem;font-weight:800;color:#fff;cursor:pointer;font-family:inherit;box-shadow:0 2px 10px rgba(27,43,107,0.25);transition:opacity 0.2s,transform 0.15s;" onmouseover="this.style.opacity='0.88';this.style.transform='translateY(-1px)'" onmouseout="this.style.opacity='1';this.style.transform='none'">
+            Proceed to Testing &amp; Interview
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+
+        <!-- Withdraw confirmation modal -->
+        <div id="apWithdrawModal" style="display:none;position:fixed;inset:0;background:rgba(6,14,46,0.5);backdrop-filter:blur(4px);z-index:999;align-items:center;justify-content:center;padding:1.5rem;">
+          <div style="background:#fff;border-radius:20px;padding:2rem 2.25rem;width:420px;max-width:95vw;box-shadow:0 24px 64px rgba(6,14,46,0.2);animation:fadeUp 0.3s ease;">
+            <div style="text-align:center;margin-bottom:1.25rem;">
+              <div style="width:56px;height:56px;border-radius:50%;background:#fee2e2;border:2px solid #fecaca;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M9 6V4h6v2"/></svg>
+              </div>
+              <div style="font-size:1rem;font-weight:800;color:#111827;margin-bottom:0.5rem;">Withdraw Application?</div>
+              <p style="font-size:0.82rem;color:#6b7280;margin:0;line-height:1.6;">This will remove your submitted application and all uploaded documents from the system. You can re-submit a new application afterwards.</p>
+            </div>
+            <div style="display:flex;gap:0.75rem;justify-content:flex-end;">
+              <button onclick="closeWithdrawModal()" style="padding:0.6rem 1.25rem;background:#fff;border:1.5px solid #e8ecf4;border-radius:10px;font-size:0.85rem;font-weight:700;color:#374151;cursor:pointer;font-family:inherit;">Cancel</button>
+              <button onclick="confirmWithdraw()" style="padding:0.6rem 1.5rem;background:#dc2626;border:none;border-radius:10px;font-size:0.85rem;font-weight:800;color:#fff;cursor:pointer;font-family:inherit;">Yes, Withdraw</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ── STEP 3: Testing & Panel Interview ── -->
+      <div class="ap-panel" id="panel-step3">
+
+        <div class="ap-notice ap-notice-success">
+          <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          <div class="ap-notice-text"><strong>Requirements Approved!</strong> Your documents have been verified. Please review your exam schedules below and download your examination permits.</div>
+        </div>
+
+        <div class="ap-exam-grid" id="apExamGrid"></div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;padding-top:0.25rem;flex-wrap:wrap;gap:0.75rem;">
+          <button class="btn-ap-secondary" onclick="goBackToStep2()">&#8592; Back</button>
+          <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+            <div style="font-size:0.78rem;color:#9ca3af;font-weight:500;">Contact the Registrar's Office for schedule inquiries.</div>
+            <button id="btnProceedToDeliberation" onclick="setStep(4)" style="display:none;align-items:center;gap:0.5rem;padding:0.55rem 1.25rem;background:linear-gradient(135deg,#1B2B6B,#2D4A9E);border:none;border-radius:10px;font-size:0.82rem;font-weight:800;color:#fff;cursor:pointer;font-family:inherit;box-shadow:0 2px 10px rgba(27,43,107,0.25);transition:opacity 0.2s,transform 0.15s;" onmouseover="this.style.opacity='0.88';this.style.transform='translateY(-1px)'" onmouseout="this.style.opacity='1';this.style.transform='none'">
+              Proceed to Deliberation
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ── STEP 4: Deliberation ── -->
+      <div class="ap-panel" id="panel-step4">
+        <div class="ap-status-card">
+          <div class="ap-status-icon" style="background:rgba(234,179,8,0.1);">
+            <svg viewBox="0 0 24 24" style="stroke:#ca8a04;width:32px;height:32px;fill:none;stroke-width:1.8;"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <div class="ap-status-title" id="apStep4Title">Pending Deliberation</div>
+          <div class="ap-status-desc" id="apStep4Desc">You have successfully completed all testing and interview phases. Your application is now pending deliberation by the NDCP Admission Committee. You will be notified of the final decision via email.</div>
+          <div id="apStep4Badge" style="display:inline-flex;align-items:center;gap:0.5rem;background:#fffbeb;border:1px solid #fde68a;border-radius:50px;padding:0.4rem 1rem;font-size:0.78rem;font-weight:700;color:#92400e;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            Status: Pending Deliberation
+          </div>
+        </div>
+
+        <div class="ap-notice ap-notice-info" style="margin-top:1.25rem;">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <div class="ap-notice-text">The deliberation process typically takes 5–10 business days. You will receive an email notification once the committee has reached a decision. For urgent inquiries, contact the NDCP Registrar's Office directly.</div>
+        </div>
+
+
+        <div style="display:flex;justify-content:flex-start;padding-top:0.75rem;">
+          <button class="btn-ap-secondary" onclick="setStep(3)">&#8592; Back</button>
+        </div>
+      </div>
+
+      </div><!-- end #apMainContent -->
+
+      <!-- ── My Account in-layout view ── -->
+      <div id="apMyAccountView" style="display:none;animation:fadeUp 0.3s ease;">
+
+        <!-- Page title -->
+        <div style="margin-bottom:1.75rem;">
+          <h1 style="font-size:1.2rem;font-weight:900;color:#060e2e;letter-spacing:-0.02em;margin:0;">My Account</h1>
+          <div style="font-size:0.75rem;color:#9ca3af;margin-top:0.05rem;">Manage your profile and security settings</div>
+        </div>
+
+        <!-- Profile Information card -->
+        <div class="ap-ma-card">
+          <div class="ap-ma-section-label">Profile Information</div>
+
+          <!-- Avatar row -->
+          <div class="ap-ma-avatar-row">
+            <div class="ap-ma-avatar-wrap">
+              <div class="ap-ma-avatar" id="apMaAvatar" onclick="document.getElementById('apMaPhotoInput').click()" title="Click to upload photo">E</div>
+              <button class="ap-ma-avatar-cam" onclick="document.getElementById('apMaPhotoInput').click()" type="button" title="Upload photo">
+                <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              </button>
+              <input type="file" id="apMaPhotoInput" accept="image/*" style="display:none" onchange="apHandlePhotoUpload(this)">
+            </div>
+            <div>
+              <div class="ap-ma-avatar-name" id="apMaName">Elisha John Aman</div>
+              <div class="ap-ma-avatar-role" id="apMaRole">Applicant — MNSA Program</div>
+              <div style="font-size:0.68rem;color:#9ca3af;margin-top:0.3rem;">Click photo to change</div>
+            </div>
+          </div>
+
+          <!-- Personal details — editable fields -->
+          <div class="ap-ma-field-grid">
+            <div class="ap-ma-field">
+              <label class="ap-ma-label">First Name</label>
+              <input type="text" id="apMaFirstName" class="ap-ma-input" disabled value="Elisha John">
+            </div>
+            <div class="ap-ma-field">
+              <label class="ap-ma-label">Middle Name</label>
+              <input type="text" id="apMaMiddleName" class="ap-ma-input" disabled value="M.">
+            </div>
+            <div class="ap-ma-field">
+              <label class="ap-ma-label">Last Name</label>
+              <input type="text" id="apMaLastName" class="ap-ma-input" disabled value="Aman">
+            </div>
+            <div class="ap-ma-field">
+              <label class="ap-ma-label">Sex</label>
+              <select id="apMaSex" class="ap-ma-input" disabled style="cursor:default;">
+                <option>Male</option>
+                <option>Female</option>
+              </select>
+            </div>
+            <div class="ap-ma-field">
+              <label class="ap-ma-label">Date of Birth</label>
+              <input type="date" id="apMaDob" class="ap-ma-input" disabled value="1990-01-01">
+            </div>
+            <div class="ap-ma-field">
+              <label class="ap-ma-label">Mobile Number</label>
+              <input type="text" id="apMaMobile" class="ap-ma-input" disabled value="+63 912 345 6789">
+            </div>
+            <!-- Readonly system fields -->
+            <div class="ap-ma-field">
+              <label class="ap-ma-label">Email Address</label>
+              <input type="text" readonly class="ap-ma-input" id="apMaEmail" value="applicant@ndcp.edu.ph">
+            </div>
+            <div class="ap-ma-field">
+              <label class="ap-ma-label">Application Date</label>
+              <input type="text" readonly class="ap-ma-input" value="December 5, 2024">
+            </div>
+            <div class="ap-ma-field">
+              <label class="ap-ma-label">Program</label>
+              <input type="text" readonly class="ap-ma-input" value="Master in National Security Administration (MNSA)">
+            </div>
+            <div class="ap-ma-field">
+              <label class="ap-ma-label">Sector</label>
+              <input type="text" readonly class="ap-ma-input" value="Armed Forces of the Philippines (AFP)">
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:flex-end;margin-top:1.25rem;padding-top:1.25rem;border-top:1.5px solid #f3f4f6;gap:0.6rem;">
+            <div id="apProfileViewBtns">
+              <button onclick="apEnableProfileEdit()" style="display:flex;align-items:center;gap:0.4rem;padding:0.55rem 1.2rem;background:#fff;border:1.5px solid #1B2B6B;border-radius:10px;font-size:0.82rem;font-weight:700;color:#1B2B6B;cursor:pointer;font-family:inherit;">
+                <svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.2;"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                Edit Profile
+              </button>
+            </div>
+            <div id="apProfileEditBtns" style="display:none;gap:0.6rem;">
+              <button onclick="apCancelProfileEdit()" style="padding:0.55rem 1.1rem;background:#fff;border:1.5px solid #e8ecf4;border-radius:10px;font-size:0.82rem;font-weight:700;color:#374151;cursor:pointer;font-family:inherit;">Cancel</button>
+              <button class="btn-ap-primary" onclick="apSaveProfile()" style="display:flex;align-items:center;gap:0.5rem;">
+                <svg viewBox="0 0 24 24" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.2;"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                Save Profile
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Change Password card -->
+        <div class="ap-ma-card">
+          <div class="ap-ma-section-label">Change Password</div>
+          <!-- View mode: just the button -->
+          <div id="apPwdViewBtns">
+            <button onclick="apEnablePwdEdit()" style="display:flex;align-items:center;gap:0.4rem;padding:0.55rem 1.2rem;background:#fff;border:1.5px solid #1B2B6B;border-radius:10px;font-size:0.82rem;font-weight:700;color:#1B2B6B;cursor:pointer;font-family:inherit;">
+              <svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.2;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              Change Password
+            </button>
+          </div>
+          <!-- Edit mode: password fields -->
+          <div id="apPwdEditSection" style="display:none;">
+            <div style="display:flex;flex-direction:column;gap:1rem;">
+              <div class="ap-ma-field">
+                <label class="ap-ma-label">Current Password</label>
+                <div class="ap-ma-pwd-wrap">
+                  <input type="password" id="apMaCurrPwd" placeholder="Enter current password" class="ap-ma-input">
+                  <button class="ap-ma-eye" onclick="apTogglePwd('apMaCurrPwd',this)" type="button"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                </div>
+              </div>
+              <div class="ap-ma-field">
+                <label class="ap-ma-label">New Password</label>
+                <div class="ap-ma-pwd-wrap">
+                  <input type="password" id="apMaNewPwd" placeholder="Minimum 8 characters" class="ap-ma-input" oninput="apPwdStrength(this.value)">
+                  <button class="ap-ma-eye" onclick="apTogglePwd('apMaNewPwd',this)" type="button"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                </div>
+                <div id="apPwStrengthWrap" style="display:none;margin-top:0.55rem;">
+                  <div class="ap-pw-bar-row">
+                    <div class="ap-pw-bar" id="apPwBar1"></div>
+                    <div class="ap-pw-bar" id="apPwBar2"></div>
+                    <div class="ap-pw-bar" id="apPwBar3"></div>
+                    <div class="ap-pw-bar" id="apPwBar4"></div>
+                    <div class="ap-pw-bar" id="apPwBar5"></div>
+                  </div>
+                  <ul class="ap-pw-reqs">
+                    <li class="ap-pw-req" id="apReqLen">At least 8 characters</li>
+                    <li class="ap-pw-req" id="apReqUpper">One uppercase letter</li>
+                    <li class="ap-pw-req" id="apReqLower">One lowercase letter</li>
+                    <li class="ap-pw-req" id="apReqNum">One number</li>
+                    <li class="ap-pw-req" id="apReqSpecial">One special character (!@#$%)</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="ap-ma-field">
+                <label class="ap-ma-label">Confirm New Password</label>
+                <div class="ap-ma-pwd-wrap">
+                  <input type="password" id="apMaConfirmPwd" placeholder="Re-enter new password" class="ap-ma-input" oninput="apPwdMatch()">
+                  <button class="ap-ma-eye" onclick="apTogglePwd('apMaConfirmPwd',this)" type="button"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                </div>
+                <div class="ap-pw-match" id="apPwMatchIndicator"></div>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;margin-top:1.5rem;padding-top:1.25rem;border-top:1.5px solid #f3f4f6;gap:0.6rem;">
+              <button onclick="apCancelPwdEdit()" style="padding:0.55rem 1.1rem;background:#fff;border:1.5px solid #e8ecf4;border-radius:10px;font-size:0.82rem;font-weight:700;color:#374151;cursor:pointer;font-family:inherit;">Cancel</button>
+              <button class="btn-ap-primary" onclick="apMaSavePassword()" style="display:flex;align-items:center;gap:0.5rem;">
+                <svg viewBox="0 0 24 24" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.2;"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                Save Password
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- SUBMIT MODAL -->
+<div class="modal-overlay" id="modalSubmit">
+  <div class="modal-box" style="width:440px;">
+    <div class="modal-header">
+      <h3>Submit Application</h3>
+      <button class="modal-close" onclick="closeModal('modalSubmit')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <p class="modal-desc">Are you sure you want to submit your application? Once submitted, your documents will be forwarded to the Registrar for review. <strong>You will not be able to make changes after submission.</strong></p>
+    <div class="modal-actions">
+      <button class="btn-modal-cancel" onclick="closeModal('modalSubmit')">Cancel</button>
+      <button class="btn-modal-confirm" onclick="confirmSubmit()">Submit Application</button>
+    </div>
+  </div>
+</div>
+
+<!-- Profile Modal -->
+<div class="modal-overlay" id="apModalProfile">
+  <div class="modal-box">
+    <div class="modal-header" style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.25rem;">
+      <div style="display:flex;align-items:center;gap:0.75rem;">
+        <div style="width:40px;height:40px;border-radius:10px;background:#eff6ff;display:flex;align-items:center;justify-content:center;"><svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:#2563eb;fill:none;stroke-width:1.8"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+        <div><h3 style="font-size:1rem;font-weight:800;color:#111827;">My Profile</h3><p style="font-size:0.75rem;color:#9ca3af;margin-top:0.1rem;">Account information</p></div>
+      </div>
+      <button onclick="document.getElementById('apModalProfile').classList.remove('open')" style="border:none;background:none;cursor:pointer;color:#9ca3af;padding:4px;border-radius:6px;"><svg viewBox="0 0 24 24" style="width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:0.75rem;padding:0.5rem 0 1.5rem;">
+      <div style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,#C9A227,#E8B84B);color:#0a1540;display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:900;">E</div>
+      <div style="text-align:center;">
+        <div style="font-size:1.05rem;font-weight:800;color:#111827;">Elisha John Aman</div>
+        <div style="font-size:0.8rem;color:#6b7280;margin-top:0.15rem;">Applicant — MNSA Program</div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:1rem;margin-bottom:1.5rem;">
+      <div><label style="font-size:0.72rem;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#6b7280;display:block;margin-bottom:0.4rem;">Email Address</label><input type="text" readonly style="width:100%;padding:0.65rem 0.9rem;border:1.5px solid #e8ecf4;border-radius:10px;font-size:0.88rem;background:#f9fafb;cursor:default;font-family:inherit;box-sizing:border-box;" value="applicant@ndcp.edu.ph"></div>
+      <div><label style="font-size:0.72rem;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#6b7280;display:block;margin-bottom:0.4rem;">Program</label><input type="text" readonly style="width:100%;padding:0.65rem 0.9rem;border:1.5px solid #e8ecf4;border-radius:10px;font-size:0.88rem;background:#f9fafb;cursor:default;font-family:inherit;box-sizing:border-box;" value="Master in National Security Administration (MNSA)"></div>
+      <div><label style="font-size:0.72rem;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#6b7280;display:block;margin-bottom:0.4rem;">Application Date</label><input type="text" readonly style="width:100%;padding:0.65rem 0.9rem;border:1.5px solid #e8ecf4;border-radius:10px;font-size:0.88rem;background:#f9fafb;cursor:default;font-family:inherit;box-sizing:border-box;" value="December 5, 2024"></div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:0.75rem;">
+      <button class="btn-modal-cancel" onclick="document.getElementById('apModalProfile').classList.remove('open')">Close</button>
+      <button style="padding:0.6rem 1.5rem;background:#1B2B6B;border:none;border-radius:10px;font-size:0.85rem;font-weight:800;color:#fff;cursor:pointer;font-family:inherit;" onmouseover="this.style.background='#243580'" onmouseout="this.style.background='#1B2B6B'" onclick="showApToast('Profile editing coming soon.');document.getElementById('apModalProfile').classList.remove('open')">Edit Profile</button>
+    </div>
+  </div>
+</div>
+
+<!-- All Notifications Modal -->
+<div class="modal-overlay" id="apModalAllNotifs">
+  <div class="modal-box" style="width:540px;max-height:82vh;display:flex;flex-direction:column;">
+    <div class="modal-header" style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1rem;">
+      <div style="display:flex;align-items:center;gap:0.75rem;">
+        <div style="width:40px;height:40px;border-radius:10px;background:#eff6ff;display:flex;align-items:center;justify-content:center;"><svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:#2563eb;fill:none;stroke-width:1.8"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+        <div><h3 style="font-size:1rem;font-weight:800;color:#111827;">All Notifications</h3><p id="apNotifsCount" style="font-size:0.75rem;color:#9ca3af;margin-top:0.1rem;">2 unread</p></div>
+      </div>
+      <button onclick="document.getElementById('apModalAllNotifs').classList.remove('open')" style="border:none;background:none;cursor:pointer;color:#9ca3af;padding:4px;border-radius:6px;"><svg viewBox="0 0 24 24" style="width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-bottom:0.5rem;">
+      <button onclick="apMarkAllReadFull()" style="font-size:0.72rem;font-weight:700;color:#1B2B6B;background:none;border:none;cursor:pointer;padding:4px 8px;border-radius:6px;" onmouseover="this.style.background='#eff6ff'" onmouseout="this.style.background='none'">Mark all as read</button>
+    </div>
+    <div style="overflow-y:auto;flex:1;border:1px solid #f3f4f6;border-radius:12px;overflow:hidden;" id="apAllNotifsList">
+      <div class="ap-notif-item unread" style="border-radius:0;border-bottom:1px solid #f3f4f6;">
+        <div class="ap-ni-icon ap-ni-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+        <div class="ap-ni-body"><div class="ap-ni-title">Documents Received</div><div class="ap-ni-desc">Your submitted documents have been received by the Registrar</div><div class="ap-ni-time">2 hours ago</div></div>
+      </div>
+      <div class="ap-notif-item unread" style="border-radius:0;border-bottom:1px solid #f3f4f6;">
+        <div class="ap-ni-icon ap-ni-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+        <div class="ap-ni-body"><div class="ap-ni-title">Exam Schedule Released</div><div class="ap-ni-desc">Your written exam is scheduled for Dec 20, 2024 at NDCP Campus</div><div class="ap-ni-time">Yesterday at 9:00 AM</div></div>
+      </div>
+      <div class="ap-notif-item" style="border-radius:0;border-bottom:1px solid #f3f4f6;">
+        <div class="ap-ni-icon ap-ni-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+        <div class="ap-ni-body"><div class="ap-ni-title" style="color:#6b7280;">Welcome to Academic Portal</div><div class="ap-ni-desc">Your account has been activated. Complete your application to get started.</div><div class="ap-ni-time">Dec 5 at 8:00 AM</div></div>
+      </div>
+      <div class="ap-notif-item" style="border-radius:0;border-bottom:1px solid #f3f4f6;">
+        <div class="ap-ni-icon" style="background:#f3f4f6;"><svg viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+        <div class="ap-ni-body"><div class="ap-ni-title" style="color:#6b7280;">Application Submitted</div><div class="ap-ni-desc">Your application for MNSA program was successfully submitted</div><div class="ap-ni-time">Dec 5 at 7:45 AM</div></div>
+      </div>
+      <div class="ap-notif-item" style="border-radius:0;">
+        <div class="ap-ni-icon" style="background:#f3f4f6;"><svg viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="1.8"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></div>
+        <div class="ap-ni-body"><div class="ap-ni-title" style="color:#6b7280;">Invitation Code Activated</div><div class="ap-ni-desc">Code NDCP-ECSS-01 was used to register your account</div><div class="ap-ni-time">Dec 4 at 3:00 PM</div></div>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:0.75rem;margin-top:1rem;">
+      <button class="btn-modal-cancel" onclick="document.getElementById('apModalAllNotifs').classList.remove('open')">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="ap-toast" id="apToast"></div>
+
+<script>
+var DEFAULT_REQS = [
+  { id:1,  name:'Personal Data Sheet (CS Form 212)',          deadline:null },
+  { id:2,  name:'Personal History Statement (CS Form 212-A)', deadline:null },
+  { id:3,  name:'Affidavit',                                  deadline:null },
+  { id:4,  name:'Contract to Refund',                         deadline:null },
+  { id:5,  name:'Contract of Commitment',                     deadline:null },
+  { id:6,  name:'Endorsement Letter from Agency Head',        deadline:null },
+  { id:7,  name:'Certificate of Service',                     deadline:null },
+  { id:8,  name:'Official Transcript of Records (TOR)',       deadline:null },
+  { id:9,  name:'NBI Clearance',                              deadline:null },
+  { id:10, name:'Medical Certificate',                        deadline:null },
+];
+function formatReqDeadline(isoDate){
+  if(!isoDate) return 'No deadline';
+  var d = new Date(isoDate+'T00:00:00');
+  return d.toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+}
+function buildREQS(){
+  var stored = null;
+  try{ stored = JSON.parse(localStorage.getItem('ndcpAdmissionRequirements')||'null'); }catch(e){}
+  var source = (stored && stored.length) ? stored : DEFAULT_REQS;
+  /* Keep only active requirements; preserve any already-uploaded files */
+  var prev = window.REQS || [];
+  return source.filter(function(r){ return r.active !== false; }).map(function(r,idx){
+    var old = prev.find(function(p){ return p.id===r.id; });
+    return {
+      id: r.id,
+      name: r.name,
+      file: old ? old.file : null,
+      dueDate: formatReqDeadline(r.deadline)
+    };
+  });
+}
+var REQS = buildREQS();
+var EXAMS = [
+  { id:'aptitude', name:'Critical Thinking', date:null, time:null, location:null, ref:null, status:'pending' },
+  { id:'essay', name:'Essay Test', date:null, time:null, location:null, ref:null, status:'pending' },
+  { id:'panel', name:'Panel Interview', date:null, time:null, location:null, ref:null, status:'pending' },
+];
+
+function apToggleSidebar(){ document.getElementById('apSidebar').classList.toggle('expanded'); }
+function apToggleGroup(name){
+  var grp = document.getElementById('apGroup-'+name);
+  grp.classList.toggle('ap-collapsed');
+  if(name === 'settings'){
+    var navApp = document.getElementById('apNavApp');
+    if(!grp.classList.contains('ap-collapsed')){
+      navApp.classList.remove('active');
+    } else {
+      var view = document.getElementById('apMyAccountView');
+      if(!view || view.style.display === 'none') navApp.classList.add('active');
+    }
+  }
+}
+function apToggleNotif(){
+  document.getElementById('apNotifDropdown').classList.toggle('open');
+}
+function apMarkAllRead(){
+  document.querySelectorAll('#apNotifDropdown .ap-notif-item.unread').forEach(function(el){ el.classList.remove('unread'); });
+  document.getElementById('apBellBadge').style.display='none';
+}
+document.addEventListener('click',function(e){
+  var wrap=document.querySelector('.ap-notif-wrap');
+  if(wrap&&!wrap.contains(e.target)) document.getElementById('apNotifDropdown').classList.remove('open');
+});
+
+function openApProfileModal(){
+  document.getElementById('apModalProfile').classList.add('open');
+}
+function openApMyAccountView(){
+  var email = sessionStorage.getItem('ndcpEmail') || 'applicant@ndcp.edu.ph';
+  document.getElementById('apMaEmail').value = email;
+  document.getElementById('apMaCurrPwd').value='';
+  document.getElementById('apMaNewPwd').value='';
+  document.getElementById('apMaConfirmPwd').value='';
+  /* Load saved profile fields */
+  try{
+    var accts=JSON.parse(localStorage.getItem('ndcpApplicantAccounts')||'[]');
+    var acct=accts.find(function(a){return a.email&&a.email.toLowerCase()===email.toLowerCase();})||{};
+    if(acct.firstName) document.getElementById('apMaFirstName').value=acct.firstName;
+    if(acct.middleName) document.getElementById('apMaMiddleName').value=acct.middleName;
+    if(acct.lastName) document.getElementById('apMaLastName').value=acct.lastName;
+    if(acct.sex){ var sx=document.getElementById('apMaSex'); if(sx) sx.value=acct.sex; }
+    if(acct.dob) document.getElementById('apMaDob').value=acct.dob;
+    if(acct.mobile) document.getElementById('apMaMobile').value=acct.mobile;
+  }catch(e){}
+  /* Always start in view mode */
+  apResetProfileViewMode();
+  apResetPwdViewMode();
+  document.getElementById('apMainContent').style.display='none';
+  document.getElementById('apMyAccountView').style.display='block';
+  document.getElementById('apNavApp').classList.remove('active');
+  document.getElementById('apNavMyAccount').classList.add('active');
+}
+function closeApMyAccountView(){
+  document.getElementById('apMyAccountView').style.display='none';
+  document.getElementById('apMainContent').style.display='block';
+  document.getElementById('apNavMyAccount').classList.remove('active');
+  document.getElementById('apNavApp').classList.add('active');
+}
+function apResetProfileViewMode(){
+  ['apMaFirstName','apMaMiddleName','apMaLastName','apMaSex','apMaDob','apMaMobile'].forEach(function(id){
+    var el=document.getElementById(id); if(el){el.disabled=true; if(el.tagName==='SELECT') el.style.cursor='default';}
+  });
+  document.getElementById('apProfileViewBtns').style.display='';
+  document.getElementById('apProfileEditBtns').style.display='none';
+}
+function apEnableProfileEdit(){
+  ['apMaFirstName','apMaMiddleName','apMaLastName','apMaSex','apMaDob','apMaMobile'].forEach(function(id){
+    var el=document.getElementById(id); if(el){el.disabled=false; if(el.tagName==='SELECT') el.style.cursor='pointer';}
+  });
+  document.getElementById('apProfileViewBtns').style.display='none';
+  document.getElementById('apProfileEditBtns').style.display='flex';
+}
+function apCancelProfileEdit(){
+  /* Reload saved values before reverting to view mode */
+  var email=sessionStorage.getItem('ndcpEmail')||'';
+  try{
+    var accts=JSON.parse(localStorage.getItem('ndcpApplicantAccounts')||'[]');
+    var acct=accts.find(function(a){return a.email&&a.email.toLowerCase()===email.toLowerCase();})||{};
+    if(acct.firstName) document.getElementById('apMaFirstName').value=acct.firstName;
+    if(acct.middleName) document.getElementById('apMaMiddleName').value=acct.middleName;
+    if(acct.lastName) document.getElementById('apMaLastName').value=acct.lastName;
+    if(acct.sex){ var sx=document.getElementById('apMaSex'); if(sx) sx.value=acct.sex; }
+    if(acct.dob) document.getElementById('apMaDob').value=acct.dob;
+    if(acct.mobile) document.getElementById('apMaMobile').value=acct.mobile;
+  }catch(e){}
+  apResetProfileViewMode();
+}
+function apResetPwdViewMode(){
+  document.getElementById('apPwdViewBtns').style.display='';
+  document.getElementById('apPwdEditSection').style.display='none';
+  document.getElementById('apMaCurrPwd').value='';
+  document.getElementById('apMaNewPwd').value='';
+  document.getElementById('apMaConfirmPwd').value='';
+}
+function apEnablePwdEdit(){
+  document.getElementById('apPwdViewBtns').style.display='none';
+  document.getElementById('apPwdEditSection').style.display='';
+}
+function apCancelPwdEdit(){
+  apResetPwdViewMode();
+}
+function apMaSavePassword(){
+  var curr = document.getElementById('apMaCurrPwd').value.trim();
+  var nw = document.getElementById('apMaNewPwd').value;
+  var conf = document.getElementById('apMaConfirmPwd').value;
+  if(!curr||!nw||!conf){ showApToast('Please fill in all password fields.'); return; }
+  if(curr !== 'NDCP@2026'){ showApToast('Current password is incorrect.'); return; }
+  if(nw.length < 8){ showApToast('New password must be at least 8 characters.'); return; }
+  if(nw !== conf){ showApToast('New passwords do not match.'); return; }
+  document.getElementById('apMaCurrPwd').value='';
+  document.getElementById('apMaNewPwd').value='';
+  showApToast('Password changed successfully!');
+  apResetPwdViewMode();
+}
+function apTogglePwd(id, btn){
+  var inp = document.getElementById(id);
+  var show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password';
+  btn.innerHTML = show
+    ? '<svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>'
+    : '<svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+}
+function openApAllNotifsModal(){
+  var unread = document.querySelectorAll('#apAllNotifsList .ap-notif-item.unread').length;
+  document.getElementById('apNotifsCount').textContent = unread > 0 ? unread + ' unread' : 'All caught up';
+  document.getElementById('apModalAllNotifs').classList.add('open');
+}
+function apMarkAllReadFull(){
+  document.querySelectorAll('#apAllNotifsList .ap-notif-item.unread').forEach(function(el){ el.classList.remove('unread'); });
+  document.querySelectorAll('#apNotifDropdown .ap-notif-item.unread').forEach(function(el){ el.classList.remove('unread'); });
+  document.getElementById('apBellBadge').style.display='none';
+  document.getElementById('apNotifsCount').textContent = 'All caught up';
+}
+
+function getSortedREQS(){
+  /* rejected first → pending (no file) → uploaded last */
+  var rejected = REQS.filter(function(r){ return r.docStatus==='rejected'; });
+  var pending  = REQS.filter(function(r){ return r.docStatus!=='rejected' && !r.file; });
+  var uploaded = REQS.filter(function(r){ return r.docStatus!=='rejected' && !!r.file; });
+  return {rejected:rejected, pending:pending, uploaded:uploaded};
+}
+
+function renderRequirements(){
+  var el = document.getElementById('apReqList');
+  var sorted = getSortedREQS();
+  var html = '';
+
+  /* Determine current app status to lock uploads when already submitted */
+  var _rrEmail = sessionStorage.getItem('ndcpEmail') || '';
+  var _rrApps = JSON.parse(localStorage.getItem('ndcpApplications')||'[]');
+  var _rrApp = _rrApps.find(function(a){ return a.email === _rrEmail; });
+  var _rrStatus = _rrApp ? _rrApp.status : null;
+  var isAlreadySubmitted = _rrStatus === 'Submitted';
+
+  var hasAnyRejected = sorted.rejected.length > 0;
+
+  function buildRow(r){
+    var isRej = r.docStatus==='rejected';
+    var isVerified = r.docStatus==='approved';
+    var hasFile = !!r.file;
+    /* Lock all uploads when submitted and awaiting review; only rejected docs uploadable after rejection */
+    var canUpload = !isAlreadySubmitted && !isVerified && (!hasAnyRejected || isRej);
+    var rowCls = 'ap-req-item'+(isRej?' is-rejected':(isVerified?' is-uploaded':'')+(hasFile&&!isRej?' is-uploaded':''));
+    var numStyle = isRej?'background:#dc2626;':(isVerified?'background:#0d9488;':(hasFile?'background:#16a34a;':''));
+    var badge = isRej
+      ? '<span class="ap-badge" style="background:#fee2e2;color:#dc2626;">Rejected</span>'
+      : isVerified
+        ? '<span class="ap-badge" style="background:#ccfbf1;color:#0f766e;display:inline-flex;align-items:center;gap:0.3rem;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>Verified</span>'
+        : (hasFile ? '<span class="ap-badge ap-badge-uploaded">Uploaded</span>' : '<span class="ap-badge ap-badge-required">Required</span>');
+    var upload;
+    if(isVerified){
+      upload = '';
+    } else if(canUpload){
+      upload = '<div class="ap-upload-area '+(hasFile?'has-file':'')+'" onclick="triggerUpload('+r.id+')" style="min-width:110px;">'
+        +'<input type="file" class="ap-upload-input" id="file-'+r.id+'" accept=".pdf" onchange="handleUpload('+r.id+',this)">'
+        +'<svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>'
+        +'<div class="ap-upload-text">'+(hasFile?'Re-upload':'Upload')+'</div></div>';
+    } else {
+      /* Locked — only rejected docs can be replaced */
+      upload = '<div class="ap-upload-area has-file" style="min-width:110px;opacity:0.35;cursor:not-allowed;pointer-events:none;">'
+        +'<svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>'
+        +'<div class="ap-upload-text">Locked</div></div>';
+    }
+    var due = '<div class="ap-req-due"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Due: '+r.dueDate+'</div>';
+    var rejBox = '';
+    if(isRej && r.rejectionComment){
+      rejBox = '<div class="ap-req-rejection-box"><div class="ap-req-rejection-label">Rejection Reason</div>'+r.rejectionComment+'</div>';
+    }
+    var verifiedBorder = isVerified ? 'border-left:3px solid #0d9488;' : '';
+    return '<div class="'+rowCls+'" style="'+verifiedBorder+'">'
+      +'<div class="ap-req-num" style="'+numStyle+'">'+r.id+'</div>'
+      +'<div class="ap-req-info" style="flex:1;">'
+        +'<div class="ap-req-name">'+r.name+'</div>'
+        +'<div class="ap-req-sub">'+(hasFile?r.file:'No file uploaded')+'</div>'
+        +due+rejBox
+      +'</div>'
+      +'<div class="ap-req-actions">'+badge+upload+'</div>'
+    +'</div>';
+  }
+
+  if(sorted.rejected.length){
+    html += '<div class="ap-section-divider">Needs Resubmission ('+sorted.rejected.length+')</div>';
+    html += sorted.rejected.map(buildRow).join('');
+  }
+  if(sorted.pending.length){
+    if(sorted.rejected.length) html += '<div class="ap-section-divider">Pending Upload</div>';
+    html += sorted.pending.map(buildRow).join('');
+  }
+  if(sorted.uploaded.length){
+    var allVerified = sorted.uploaded.every(function(r){ return r.docStatus==='approved'; });
+    html += '<div class="ap-section-divider">'+(allVerified?'Verified':'Uploaded')+'</div>';
+    html += sorted.uploaded.map(buildRow).join('');
+  }
+
+  el.innerHTML = html;
+  updateReqProgress();
+}
+
+function triggerUpload(id){ document.getElementById('file-'+id).click(); }
+
+function saveDraftToStorage(){
+  var email = sessionStorage.getItem('ndcpEmail')||'';
+  if(!email) return;
+  var draft = REQS.map(function(r){ return {id:r.id, file:r.file||null}; });
+  try{ localStorage.setItem('ndcpDraft_'+email, JSON.stringify(draft)); }catch(e){ showApToast('Draft saved (filenames only — files are session-only).'); return; }
+  showApToast('Draft saved. Your uploads are preserved.');
+}
+function loadDraftFromStorage(){
+  var email = sessionStorage.getItem('ndcpEmail')||'';
+  if(!email) return;
+  var draft = null;
+  try{ draft = JSON.parse(localStorage.getItem('ndcpDraft_'+email)||'null'); }catch(e){}
+  if(!draft||!draft.length) return;
+  draft.forEach(function(d){
+    var r = REQS.find(function(x){ return x.id===d.id; });
+    if(r && d.file){ r.file=d.file; }
+  });
+}
+function clearDraft(){
+  var email = sessionStorage.getItem('ndcpEmail')||'';
+  if(email) localStorage.removeItem('ndcpDraft_'+email);
+}
+
+function handleUpload(id, input){
+  if(!input.files||!input.files[0]) return;
+  var r = REQS.find(function(x){ return x.id===id; });
+  if(!r) return;
+  r.file = input.files[0].name;
+  var reader = new FileReader();
+  reader.onload = function(e){
+    r.fileData = e.target.result; /* base64 data URL */
+    renderRequirements();
+  };
+  reader.readAsDataURL(input.files[0]);
+}
+
+function updateReqProgress(){
+  var done = REQS.filter(function(r){ return !!r.file; }).length;
+  document.getElementById('reqProgress').textContent = done+' / '+REQS.length+' Uploaded';
+  var email = sessionStorage.getItem('ndcpEmail') || '';
+  var apps = JSON.parse(localStorage.getItem('ndcpApplications')||'[]');
+  var myApp = apps.find(function(a){ return a.email===email; });
+  var appStatus = myApp ? myApp.status : null;
+  var advancedStatuses = ['Submitted','Verified','CT Scheduled','CT Completed','Essay Scheduled','Essay Completed','Panel Scheduled','Panel Completed','Deliberation','Accepted','Rejected'];
+  var isAdvanced = advancedStatuses.indexOf(appStatus) !== -1;
+  var isAlreadySubmitted = appStatus === 'Submitted';
+  var hasRejectedDocs = REQS.some(function(r){ return r.docStatus === 'rejected'; });
+  /* Rejected docs are file-cleared, so done===REQS.length only when every rejected doc has been re-uploaded */
+  var canSubmit = !isAdvanced && done === REQS.length;
+  var btn = document.getElementById('btnSubmit');
+  var draftBtn = document.getElementById('btnSaveDraft');
+  var hint = document.getElementById('apSubmitHint');
+  var resetBtn = document.querySelector('[onclick="apClearAndReset()"]');
+  /* When already submitted (awaiting review), hide Submit/Draft/Reset — only Back to Verification is available */
+  if(isAlreadySubmitted){
+    btn.style.display = 'none';
+    if(draftBtn) draftBtn.style.display = 'none';
+    if(hint) hint.textContent = 'Application submitted. Awaiting registrar review.';
+    if(resetBtn) resetBtn.style.display = 'none';
+    document.getElementById('btnBackToVerification').style.display = 'inline-flex';
+    return;
+  }
+  /* When verified or beyond — all docs verified, hide Submit, show Proceed to Verification */
+  var verifiedAndBeyond = ['Verified','CT Scheduled','CT Completed','Essay Scheduled','Essay Completed','Panel Scheduled','Panel Completed','Deliberation','Accepted','Rejected'];
+  if(verifiedAndBeyond.indexOf(appStatus) !== -1){
+    btn.style.display = 'none';
+    if(draftBtn) draftBtn.style.display = 'none';
+    if(hint) hint.textContent = 'All requirements verified by the Registrar.';
+    if(resetBtn) resetBtn.style.display = 'none';
+    var backBtn = document.getElementById('btnBackToVerification');
+    backBtn.textContent = '';
+    backBtn.innerHTML = 'Proceed to Verification <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:middle;margin-left:4px;"><polyline points="9 18 15 12 9 6"/></svg>';
+    backBtn.style.cssText = 'display:inline-flex;align-items:center;gap:0.5rem;padding:0.55rem 1.25rem;background:linear-gradient(135deg,#1B2B6B,#2D4A9E);border:none;border-radius:10px;font-size:0.82rem;font-weight:800;color:#fff;cursor:pointer;font-family:inherit;box-shadow:0 2px 10px rgba(27,43,107,0.25);transition:opacity 0.2s,transform 0.15s;';
+    backBtn.onmouseover = function(){ this.style.opacity='0.88'; this.style.transform='translateY(-1px)'; };
+    backBtn.onmouseout = function(){ this.style.opacity='1'; this.style.transform='none'; };
+    return;
+  }
+  btn.style.display = '';
+  if(draftBtn) draftBtn.style.display = '';
+  if(resetBtn) resetBtn.style.display = '';
+  btn.dataset.cansubmit = canSubmit ? '1' : '0';
+  btn.style.opacity = canSubmit ? '1' : '0.45';
+  btn.style.cursor = canSubmit ? 'pointer' : 'not-allowed';
+  if(hint){
+    if(canSubmit) hint.textContent = 'All documents uploaded. Ready to submit.';
+    else if(hasRejectedDocs){ var rejLeft=REQS.filter(function(r){return r.docStatus==='rejected'&&!r.file;}).length; hint.textContent = rejLeft+' rejected document'+(rejLeft>1?'s':'')+' need'+(rejLeft===1?'s':'')+' re-uploading before you can submit.'; }
+    else hint.textContent = done+' of '+REQS.length+' documents uploaded. Upload all to submit.';
+  }
+  /* Save as Draft — enabled as soon as at least 1 file attached */
+  var canDraft = done > 0;
+  if(draftBtn){
+    draftBtn.disabled = !canDraft;
+    draftBtn.style.opacity = canDraft ? '1' : '0.45';
+    draftBtn.style.cursor = canDraft ? 'pointer' : 'not-allowed';
+    draftBtn.style.pointerEvents = canDraft ? 'auto' : 'none';
+  }
+}
+
+function openSubmitModal(){
+  var m = document.getElementById('modalSubmit');
+  if(!m){ showApToast('ERROR: modal not found'); return; }
+  m.classList.add('open');
+  m.style.display = 'flex';
+  m.style.zIndex = '9999';
+}
+
+function confirmSubmit(){
+  closeModal('modalSubmit');
+  var email = document.getElementById('apMaEmail').value || sessionStorage.getItem('ndcpEmail') || 'applicant@ndcp.edu.ph';
+  var acctData = JSON.parse(localStorage.getItem('ndcpApplicantAccounts')||'[]')
+    .find(function(a){ return a.email === email; });
+  var nameFormatted;
+  if(acctData && acctData.name){
+    nameFormatted = acctData.name.toUpperCase();
+  } else {
+    var firstName = document.getElementById('apMaFirstName').value.trim() || 'Elisha John';
+    var middleName = document.getElementById('apMaMiddleName').value.trim().replace('.','') || 'M';
+    var lastName = document.getElementById('apMaLastName').value.trim() || 'Aman';
+    nameFormatted = (lastName+', '+firstName+' '+middleName.charAt(0)+'.').toUpperCase();
+  }
+  var programName = (acctData && acctData.program) ? acctData.program : 'Master in National Security Administration (MNSA)';
+  var sectorName  = (acctData && acctData.sector)  ? acctData.sector  : 'Armed Forces of the Philippines (AFP)';
+  var now = new Date();
+  var months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var dateStr = months[now.getMonth()]+' '+now.getDate()+', '+now.getFullYear();
+  var appData = {
+    email: email,
+    name: nameFormatted,
+    program: programName,
+    sector: sectorName,
+    dateSubmitted: dateStr,
+    status: 'Submitted',
+    docs: REQS.filter(function(r){ return !!r.file; }).map(function(r){ return { name:r.name, file:r.file }; }),
+    schedules: [],
+    remarks: ''
+  };
+  var apps = JSON.parse(localStorage.getItem('ndcpApplications')||'[]');
+  /* When re-submitting after rejection, preserve approved statuses from in-memory REQS.docStatus */
+  appData.docs = REQS.filter(function(r){ return !!r.file; }).map(function(r){
+    var doc = { name: r.name, file: r.file };
+    if(r.docStatus === 'approved') doc.status = 'approved';
+    return doc;
+  });
+  apps = apps.filter(function(a){ return a.email !== email; });
+  apps.push(appData);
+  try {
+    localStorage.setItem('ndcpApplications', JSON.stringify(apps));
+  } catch(e) {
+    showApToast('ERROR: Could not save — storage full. Try removing large files and resubmitting.');
+    return;
+  }
+  /* clear in-memory rejection markers so step 1 looks fresh if user navigates back */
+  REQS.forEach(function(r){ r.docStatus = null; r.rejectionComment = null; });
+  clearDraft();
+  setStep(2);
+  apUpdateStep2('Submitted');
+  showApToast('Application submitted successfully!');
+}
+
+function apSyncStatus(){
+  var email = sessionStorage.getItem('ndcpEmail') || 'applicant@ndcp.edu.ph';
+  var apps = JSON.parse(localStorage.getItem('ndcpApplications')||'[]');
+  var myApp = apps.find(function(a){ return a.email===email; });
+  if(!myApp) return;
+  /* Show individual doc statuses after registrar finalizes (rejected or verified/beyond) */
+  var verifiedAndBeyond = ['Verified','CT Scheduled','CT Completed','Essay Scheduled','Essay Completed','Panel Scheduled','Panel Completed','Deliberation','Accepted','Rejected'];
+  var showDocStatuses = myApp.status === 'Requirements Rejected' || verifiedAndBeyond.indexOf(myApp.status) !== -1;
+  if(myApp.docs && myApp.docs.length){
+    myApp.docs.forEach(function(d){
+      var r = REQS.find(function(x){ return x.name===d.name; });
+      if(r){
+        if(showDocStatuses){
+          r.docStatus = d.status||'pending';
+          r.rejectionComment = d.rejectionComment||null;
+          /* sync per-rejection deadline set by registrar */
+          if(d.rejectionDeadline) r.dueDate = formatReqDeadline(d.rejectionDeadline);
+          /* clear file on rejected docs — applicant must upload a fresh file */
+          if(d.status === 'rejected'){ r.file = null; r.fileData = null; }
+          else if(d.file && !r.file){ r.file=d.file; }
+        } else {
+          r.docStatus = null;
+          r.rejectionComment = null;
+          if(d.file && !r.file){ r.file=d.file; }
+        }
+      }
+    });
+  }
+  /* sync schedules into EXAMS */
+  var examMap = {'Critical Thinking':'aptitude','Essay Test':'essay','Panel Interview':'panel'};
+  if(myApp.schedules && myApp.schedules.length){
+    myApp.schedules.forEach(function(sched){
+      var examId = examMap[sched.type];
+      if(!examId) return;
+      var exam = EXAMS.find(function(e){ return e.id===examId; });
+      if(exam){
+        exam.date = sched.date;
+        exam.time = sched.time;
+        exam.location = sched.location;
+        exam.ref = 'NDCP-'+new Date().getFullYear()+'-'+examId.substring(0,3).toUpperCase()+'-001';
+      }
+    });
+  }
+  /* sync permits into EXAMS */
+  var permitKeyMap = {'Critical Thinking':'aptitude','Essay Test':'essay','Panel Interview':'panel'};
+  if(myApp.permits){
+    Object.keys(myApp.permits).forEach(function(testKey){
+      var examId = permitKeyMap[testKey];
+      if(!examId) return;
+      var exam = EXAMS.find(function(e){ return e.id===examId; });
+      if(exam) exam.permit = myApp.permits[testKey];
+    });
+  }
+  /* sync exam statuses */
+  var examStatuses = {
+    'CT Scheduled':  {aptitude:'scheduled'},
+    'CT Completed':  {aptitude:'completed'},
+    'Essay Scheduled':{aptitude:'completed',essay:'scheduled'},
+    'Essay Completed':{aptitude:'completed',essay:'completed'},
+    'Panel Scheduled':{aptitude:'completed',essay:'completed',panel:'scheduled'},
+    'Panel Completed':{aptitude:'completed',essay:'completed',panel:'completed'},
+    'Deliberation':  {aptitude:'completed',essay:'completed',panel:'completed'},
+    'Accepted':      {aptitude:'completed',essay:'completed',panel:'completed'},
+    'Rejected':      {aptitude:'completed',essay:'completed',panel:'completed'}
+  };
+  var es = examStatuses[myApp.status] || {};
+  Object.keys(es).forEach(function(eid){ var ex=EXAMS.find(function(e){return e.id===eid;}); if(ex) ex.status=es[eid]; });
+  /* if registrar added a schedule but app status hasn't advanced yet, show Scheduled */
+  EXAMS.forEach(function(ex){ if(ex.status==='pending' && ex.date) ex.status='scheduled'; });
+  /* sync pass/fail results from registrar */
+  var testResultKeyMap = {'Critical Thinking':'aptitude','Essay Test':'essay','Panel Interview':'panel'};
+  if(myApp.testResults){
+    Object.keys(myApp.testResults).forEach(function(testKey){
+      var examId = testResultKeyMap[testKey];
+      if(!examId) return;
+      var exam = EXAMS.find(function(e){ return e.id===examId; });
+      if(exam) exam.testResult = myApp.testResults[testKey];
+    });
+  }
+  /* if all three tests are passed but status wasn't auto-advanced, treat as Deliberation */
+  var effectiveStatus = myApp.status;
+  if(myApp.testResults){
+    var allTestsPassed = ['Critical Thinking','Essay Test','Panel Interview'].every(function(tk){
+      return myApp.testResults[tk] && myApp.testResults[tk].result === 'passed';
+    });
+    var testingStatuses = ['Verified','CT Scheduled','CT Completed','Essay Scheduled','Essay Completed','Panel Scheduled','Panel Completed'];
+    if(allTestsPassed && testingStatuses.indexOf(effectiveStatus) !== -1) effectiveStatus = 'Deliberation';
+  }
+  /* navigate to correct step */
+  var stepMap = {'Submitted':2,'Requirements Rejected':2,'Verified':3,'CT Scheduled':3,'CT Completed':3,'Essay Scheduled':3,'Essay Completed':3,'Panel Scheduled':3,'Panel Completed':3,'Deliberation':4,'Accepted':4,'Rejected':4};
+  var step = stepMap[effectiveStatus];
+  var finalDecision = (effectiveStatus==='Accepted'||effectiveStatus==='Rejected');
+  if(step) setStep(step, finalDecision);
+  apUpdateStep2(effectiveStatus);
+  apUpdateStep4(effectiveStatus);
+  /* show Proceed to Deliberation on step 3 only when all tests passed */
+  var delBtn=document.getElementById('btnProceedToDeliberation');
+  if(delBtn) delBtn.style.display=(['Deliberation','Accepted','Rejected'].indexOf(effectiveStatus)!==-1)?'inline-flex':'none';
+}
+
+function apUpdateStep2(status){
+  var iconEl=document.getElementById('apStep2StatusIcon');
+  var titleEl=document.getElementById('apStep2Title');
+  var descEl=document.getElementById('apStep2Desc');
+  var badgeEl=document.getElementById('apStep2Badge');
+  var backWrap=document.getElementById('apStep2BackWrap');
+  if(!iconEl)return;
+  /* Load registrar-customized messages if any */
+  var msgs = JSON.parse(localStorage.getItem('ndcpPortalMessages')||'{}');
+  var verifiedStatuses = ['Verified','CT Scheduled','CT Completed','Essay Scheduled','Essay Completed','Panel Scheduled','Panel Completed','Deliberation','Accepted','Rejected'];
+  if(status==='Requirements Rejected'){
+    iconEl.className='ap-status-icon'; iconEl.style.background='rgba(239,68,68,0.1)';
+    iconEl.innerHTML='<svg viewBox="0 0 24 24" style="width:32px;height:32px;fill:none;stroke:#dc2626;stroke-width:1.8;"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>';
+    titleEl.textContent = msgs.rejectedTitle || 'Requirements Rejected';
+    descEl.textContent  = msgs.rejectedDesc  || 'Your submitted documents were reviewed and require corrections. Please go back to Step 1 and resubmit the required documents.';
+    badgeEl.style.cssText='display:inline-flex;align-items:center;gap:0.5rem;background:#fef2f2;border:1px solid #fecaca;border-radius:50px;padding:0.4rem 1rem;font-size:0.78rem;font-weight:700;color:#dc2626;';
+    badgeEl.innerHTML='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg> Status: Requirements Rejected';
+    if(backWrap) backWrap.style.display='flex';
+    var proceedBtn=document.getElementById('btnProceedToTesting');
+    if(proceedBtn) proceedBtn.style.display='none';
+  } else if(verifiedStatuses.indexOf(status)!==-1){
+    iconEl.className='ap-status-icon'; iconEl.style.background='rgba(21,128,61,0.1)';
+    iconEl.innerHTML='<svg viewBox="0 0 24 24" style="width:32px;height:32px;fill:none;stroke:#15803d;stroke-width:1.8;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>';
+    titleEl.textContent = 'Requirements Verified';
+    descEl.textContent  = 'Your documents have been reviewed and approved by the Registrar\'s Office. You may now proceed to the Testing & Interview stage.';
+    badgeEl.style.cssText='display:inline-flex;align-items:center;gap:0.5rem;background:#dcfce7;border:1px solid #bbf7d0;border-radius:50px;padding:0.4rem 1rem;font-size:0.78rem;font-weight:700;color:#15803d;';
+    badgeEl.innerHTML='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> Status: Verified';
+    if(backWrap) backWrap.style.display='flex';
+    var proceedBtn=document.getElementById('btnProceedToTesting');
+    if(proceedBtn) proceedBtn.style.display='inline-flex';
+  } else {
+    var proceedBtn=document.getElementById('btnProceedToTesting');
+    if(proceedBtn) proceedBtn.style.display='none';
+    iconEl.className='ap-status-icon pending'; iconEl.style.background='';
+    iconEl.innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
+    titleEl.textContent = msgs.underReviewTitle || 'Documents Under Review';
+    descEl.textContent  = msgs.underReviewDesc  || 'Your application has been submitted and is currently being reviewed by the Registrar\'s Office. You will be notified by email once your documents have been verified.';
+    badgeEl.style.cssText='display:inline-flex;align-items:center;gap:0.5rem;background:#fffbeb;border:1px solid #fde68a;border-radius:50px;padding:0.4rem 1rem;font-size:0.78rem;font-weight:700;color:#92400e;';
+    badgeEl.innerHTML='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Status: Pending Verification';
+    if(backWrap) backWrap.style.display='flex';
+  }
+}
+
+function openWithdrawModal(){
+  var m=document.getElementById('apWithdrawModal');
+  m.style.display='flex';
+}
+function closeWithdrawModal(){
+  document.getElementById('apWithdrawModal').style.display='none';
+}
+function confirmWithdraw(){
+  var email=sessionStorage.getItem('ndcpEmail')||'applicant@ndcp.edu.ph';
+  /* Remove this applicant's entry from localStorage */
+  var apps=JSON.parse(localStorage.getItem('ndcpApplications')||'[]');
+  apps=apps.filter(function(a){return a.email!==email;});
+  localStorage.setItem('ndcpApplications',JSON.stringify(apps));
+  /* Reset local REQS array */
+  REQS = buildREQS();
+  /* Close modal and return to step 1 fresh */
+  closeWithdrawModal();
+  setStep(1);
+  renderRequirements();
+  /* Re-enable upload areas */
+  document.querySelectorAll('.ap-upload-area').forEach(function(el){
+    el.style.pointerEvents='auto';
+    el.style.opacity='1';
+  });
+  /* Hide the back-to-verification button */
+  var backBtn=document.getElementById('btnBackToVerification');
+  if(backBtn) backBtn.style.display='none';
+  showApToast('Application withdrawn. You can submit a new application.');
+}
+function apGoBackToStep1(){
+  /* Restore uploaded filenames from localStorage so they don't disappear */
+  var email = sessionStorage.getItem('ndcpEmail') || '';
+  var apps = JSON.parse(localStorage.getItem('ndcpApplications')||'[]');
+  var myApp = apps.find(function(a){ return a.email===email; });
+  if(myApp && myApp.docs && myApp.docs.length){
+    myApp.docs.forEach(function(d){
+      var req = REQS.find(function(r){ return r.name===d.name; });
+      if(req && !req.file && d.status !== 'rejected') req.file = d.file;
+    });
+  }
+  setStep(1);
+  renderRequirements();
+  /* Show the back-to-verification button since they already submitted */
+  var backBtn = document.getElementById('btnBackToVerification');
+  if(backBtn) backBtn.style.display='inline-flex';
+  /* If still pending (not rejected), lock upload areas so user can only view */
+  var isRejected = myApp && myApp.status === 'Requirements Rejected';
+  document.querySelectorAll('.ap-upload-area').forEach(function(el){
+    el.style.pointerEvents = isRejected ? 'auto' : 'none';
+    el.style.opacity = isRejected ? '1' : '0.5';
+  });
+}
+
+function apUpdateStep4(status){
+  var titleEl=document.getElementById('apStep4Title');
+  var descEl=document.getElementById('apStep4Desc');
+  var badgeEl=document.getElementById('apStep4Badge');
+  var iconEl=document.querySelector('#panel-step4 .ap-status-icon');
+  if(!titleEl)return;
+  if(status==='Accepted'){
+    if(iconEl){iconEl.style.background='rgba(21,128,61,0.1)';iconEl.innerHTML='<svg viewBox="0 0 24 24" style="stroke:#15803d;width:32px;height:32px;fill:none;stroke-width:1.8;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>';}
+    titleEl.textContent='Congratulations! Application Accepted'; titleEl.style.color='#16a34a';
+    descEl.textContent='Your application has been reviewed and approved by the NDCP Admission Committee. Welcome to the MNSA program!';
+    badgeEl.style.cssText='display:inline-flex;align-items:center;gap:0.5rem;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:50px;padding:0.4rem 1rem;font-size:0.78rem;font-weight:700;color:#166534;';
+    badgeEl.innerHTML='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Status: Accepted';
+  } else if(status==='Rejected'){
+    if(iconEl){iconEl.style.background='rgba(220,38,38,0.1)';iconEl.innerHTML='<svg viewBox="0 0 24 24" style="stroke:#dc2626;width:32px;height:32px;fill:none;stroke-width:1.8;"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>';}
+    titleEl.textContent='Application Not Accepted'; titleEl.style.color='#dc2626';
+    descEl.textContent='After careful deliberation, the NDCP Admission Committee was unable to approve your application at this time. For further inquiries, contact the Registrar\'s Office.';
+    badgeEl.style.cssText='display:inline-flex;align-items:center;gap:0.5rem;background:#fef2f2;border:1px solid #fecaca;border-radius:50px;padding:0.4rem 1rem;font-size:0.78rem;font-weight:700;color:#dc2626;';
+    badgeEl.innerHTML='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg> Status: Rejected';
+  } else {
+    /* Deliberation / default */
+    titleEl.textContent='Pending Deliberation'; titleEl.style.color='';
+    descEl.textContent='You have successfully completed all testing and interview phases. Your application is now pending deliberation by the NDCP Admission Committee. You will be notified of the final decision via email.';
+    badgeEl.style.cssText='display:inline-flex;align-items:center;gap:0.5rem;background:#fffbeb;border:1px solid #fde68a;border-radius:50px;padding:0.4rem 1rem;font-size:0.78rem;font-weight:700;color:#92400e;';
+    badgeEl.innerHTML='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Status: Pending Deliberation';
+  }
+}
+
+function goToStep3(){ setStep(3); showApToast('Documents verified — proceed to examination stage.'); }
+function goBackToStep2(){ setStep(2); apUpdateStep2(myApp ? myApp.status : 'Submitted'); }
+function goToStep4(){ setStep(4); showApToast('Exams completed — application is under deliberation.'); }
+function goBackToStep3(){ setStep(3); }
+
+function setStep(n, markLastDone){
+  document.querySelectorAll('.ap-panel').forEach(function(p){ p.classList.remove('active'); });
+  document.getElementById('panel-step'+n).classList.add('active');
+  for(var i=1;i<=4;i++){
+    var s = document.getElementById('step'+i);
+    s.classList.remove('active','done');
+    var c = s.querySelector('.ap-step-circle');
+    var isDone = i<n || (i===n && markLastDone);
+    if(isDone){ s.classList.add('done'); c.innerHTML='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>'; }
+    else if(i===n){ s.classList.add('active'); c.textContent=i; }
+    else { c.textContent=i; }
+  }
+  for(var j=1;j<=3;j++){
+    var l = document.getElementById('line'+j);
+    if(l){ if(j<n || (j===n && markLastDone)) l.classList.add('done'); else l.classList.remove('done'); }
+  }
+  if(n===3) renderExams();
+}
+
+function renderExams(){
+  var el = document.getElementById('apExamGrid');
+  el.innerHTML = EXAMS.map(function(e, idx){
+    var scheduled = e.status==='scheduled', completed = e.status==='completed';
+    var stCls = completed ? 'completed' : scheduled ? 'scheduled' : 'pending';
+    /* Step number */
+    var stepNumHtml = '<div class="ap-exam-step-num '+stCls+'">'+(idx+1)+'</div>';
+    var stepLineHtml = idx < EXAMS.length-1 ? '<div class="ap-exam-step-line"></div>' : '';
+    /* Status pill — override with explicit pass/fail if registrar recorded a result */
+    var pillHtml;
+    if(e.testResult && e.testResult.result==='passed'){
+      pillHtml='<span class="ap-exam-status-pill completed"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Verified</span>';
+    } else if(e.testResult && e.testResult.result==='failed'){
+      pillHtml='<span class="ap-exam-status-pill" style="background:#fef2f2;color:#dc2626;"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>Failed</span>';
+    } else if(completed){
+      pillHtml='<span class="ap-exam-status-pill completed"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Completed</span>';
+    } else if(scheduled){
+      pillHtml='<span class="ap-exam-status-pill scheduled"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Scheduled</span>';
+    } else {
+      pillHtml='<span class="ap-exam-status-pill pending"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Schedule Pending</span>';
+    }
+    /* fail reason note */
+    var failReasonHtml=(e.testResult&&e.testResult.result==='failed'&&e.testResult.reason)
+      ?'<div style="margin-top:0.5rem;font-size:0.75rem;color:#b91c1c;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:0.4rem 0.75rem;"><strong>Note:</strong> '+e.testResult.reason+'</div>'
+      :'';
+    /* Details */
+    var detailsHtml = e.date
+      ? '<div class="ap-exam-details-row">'
+          +'<div class="ap-exam-detail"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>'+e.date+' &nbsp;·&nbsp; '+e.time+'</span></div>'
+          +'<div class="ap-exam-detail"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span>'+e.location+'</span></div>'
+        +'</div>'
+        +(e.ref ? '<div class="ap-exam-ref">Reference No: '+e.ref+'</div>' : '')
+      : '<div class="ap-exam-tbd">Schedule to be announced by the registrar.</div>';
+    /* Permit button */
+    var permitBtn = e.permit
+      ? '<button class="btn-permit" onclick="printPermit(\''+e.id+'\')"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Download Permit</button>'
+      : '';
+    return '<div class="ap-exam-row">'
+      +'<div class="ap-exam-step-col">'+stepNumHtml+stepLineHtml+'</div>'
+      +'<div class="ap-exam-card '+stCls+'">'
+        +'<div class="ap-exam-card-header">'
+          +'<div class="ap-exam-card-name">'+e.name+'</div>'
+          +pillHtml
+        +'</div>'
+        +detailsHtml
+        +failReasonHtml
+        +permitBtn
+      +'</div>'
+    +'</div>';
+  }).join('');
+}
+
+function printPermit(examId){
+  var e = EXAMS.find(function(x){ return x.id===examId; });
+  if(!e||!e.date) return;
+  var w = window.open('','_blank','width=800,height=600');
+  w.document.write('<!DOCTYPE html><html><head><title>Exam Permit</title><style>body{font-family:sans-serif;padding:40px;color:#111827}h1{font-size:1.4rem;font-weight:900;color:#060e2e;border-bottom:3px solid #C9A227;padding-bottom:12px;margin-bottom:20px}table{width:100%;border-collapse:collapse}td{padding:9px 14px;border:1px solid #e8ecf4;font-size:0.88rem}td:first-child{font-weight:700;background:#f9fafb;width:38%}p{margin-top:24px;font-size:0.75rem;color:#9ca3af}</style></head><body><h1>Examination Permit</h1><p style="font-size:0.82rem;color:#6b7280;margin-bottom:16px;margin-top:0">National Defense College of the Philippines</p><table><tr><td>Examination</td><td>'+e.name+'</td></tr><tr><td>Reference No.</td><td>'+e.ref+'</td></tr><tr><td>Date</td><td>'+e.date+'</td></tr><tr><td>Time</td><td>'+e.time+'</td></tr><tr><td>Location</td><td>'+e.location+'</td></tr><tr><td>Applicant</td><td>AMAN, ELISHA JOHN M.</td></tr><tr><td>Program</td><td>Master in National Security Administration</td></tr></table><p>Present this permit with a valid government-issued ID on the examination date.</p></body></html>');
+  w.document.close(); w.print();
+}
+
+function openModal(id){ var el=document.getElementById(id); if(!el) return; el.classList.add('open'); el.style.display='flex'; }
+function closeModal(id){ var el=document.getElementById(id); if(!el) return; el.classList.remove('open'); el.style.display=''; }
+
+function apSaveProfile(){
+  var first = document.getElementById('apMaFirstName').value.trim();
+  var mid   = document.getElementById('apMaMiddleName').value.trim();
+  var last  = document.getElementById('apMaLastName').value.trim();
+  if(!first||!last){ showApToast('First name and last name are required.'); return; }
+  var fullName = (first + ' ' + (mid ? mid+' ' : '') + last).replace(/\s+/g,' ').trim();
+  document.getElementById('apMaName').textContent = fullName;
+  var email = sessionStorage.getItem('ndcpEmail')||'';
+  var accounts = JSON.parse(localStorage.getItem('ndcpApplicantAccounts')||'[]');
+  var idx = accounts.findIndex(function(a){ return a.email===email; });
+  var extra = {
+    firstName: first,
+    middleName: mid,
+    lastName: last,
+    sex: (document.getElementById('apMaSex')||{value:''}).value,
+    dob: (document.getElementById('apMaDob')||{value:''}).value,
+    mobile: (document.getElementById('apMaMobile')||{value:''}).value
+  };
+  if(idx>=0){ Object.assign(accounts[idx], extra); }
+  else { accounts.push(Object.assign({email:email}, extra)); }
+  localStorage.setItem('ndcpApplicantAccounts', JSON.stringify(accounts));
+  showApToast('Profile updated successfully!');
+  apResetProfileViewMode();
+}
+
+function apHandlePhotoUpload(input){
+  if(!input.files||!input.files[0]) return;
+  var reader = new FileReader();
+  reader.onload = function(e){
+    var av = document.getElementById('apMaAvatar');
+    av.style.backgroundImage = 'url('+e.target.result+')';
+    av.style.backgroundSize = 'cover';
+    av.style.backgroundPosition = 'center';
+    av.textContent = '';
+    showApToast('Profile photo updated!');
+  };
+  reader.readAsDataURL(input.files[0]);
+}
+
+function apPwdStrength(val){
+  var wrap = document.getElementById('apPwStrengthWrap');
+  wrap.style.display = val ? 'block' : 'none';
+  var checks = {
+    len:     val.length >= 8,
+    upper:   /[A-Z]/.test(val),
+    lower:   /[a-z]/.test(val),
+    num:     /[0-9]/.test(val),
+    special: /[!@#$%^&*()\-_=+\[\]{};':"\\|,.<>\/?]/.test(val)
+  };
+  document.getElementById('apReqLen').classList.toggle('met', checks.len);
+  document.getElementById('apReqUpper').classList.toggle('met', checks.upper);
+  document.getElementById('apReqLower').classList.toggle('met', checks.lower);
+  document.getElementById('apReqNum').classList.toggle('met', checks.num);
+  document.getElementById('apReqSpecial').classList.toggle('met', checks.special);
+  var score = Object.values(checks).filter(Boolean).length;
+  var colors = ['','#ef4444','#f97316','#eab308','#84cc16','#16a34a'];
+  for(var i=1;i<=5;i++){
+    document.getElementById('apPwBar'+i).style.background = i<=score ? colors[score] : '#e5e7eb';
+  }
+  apPwdMatch();
+}
+
+function apPwdMatch(){
+  var nw = document.getElementById('apMaNewPwd').value;
+  var conf = document.getElementById('apMaConfirmPwd').value;
+  var el = document.getElementById('apPwMatchIndicator');
+  if(!conf){ el.style.display='none'; return; }
+  var matched = nw === conf;
+  el.style.display = 'flex';
+  el.style.color = matched ? '#16a34a' : '#dc2626';
+  el.innerHTML = matched
+    ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Passwords match'
+    : '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> Passwords do not match';
+}
+
+var apToastTimer;
+function showApToast(msg){
+  var t = document.getElementById('apToast');
+  t.textContent = msg; t.style.display = 'block';
+  clearTimeout(apToastTimer);
+  apToastTimer = setTimeout(function(){ t.style.display='none'; }, 3000);
+}
+
+/* Load account profile from localStorage for dynamically created accounts */
+(function(){
+  var email = sessionStorage.getItem('ndcpEmail') || '';
+  if(!email) return;
+  var accounts = JSON.parse(localStorage.getItem('ndcpApplicantAccounts')||'[]');
+  var acct = accounts.find(function(a){ return a.email === email.toLowerCase(); });
+  if(!acct) return;
+  /* Fill email fields */
+  document.querySelectorAll('#apMaEmail, [value="applicant@ndcp.edu.ph"]').forEach(function(el){
+    el.value = acct.email;
+  });
+  /* Fill sidebar name / avatar */
+  var nameEl = document.querySelector('.ap-sb-name');
+  var avatarEl = document.querySelector('.ap-sidebar-avatar');
+  var roleEl = document.querySelector('.ap-sb-role');
+  if(nameEl) nameEl.textContent = acct.name || acct.email;
+  if(avatarEl) avatarEl.textContent = (acct.name || acct.email).charAt(0).toUpperCase();
+  if(roleEl) roleEl.textContent = acct.program || 'Applicant';
+})();
+
+function apClearAndReset(){
+  if(!confirm('This will clear all uploaded documents and your saved draft. Continue?')) return;
+  var email = sessionStorage.getItem('ndcpEmail') || '';
+  /* remove draft for this account (and all others to be safe) */
+  Object.keys(localStorage).forEach(function(k){ if(k.startsWith('ndcpDraft_')) localStorage.removeItem(k); });
+  /* remove any submitted application for this account */
+  if(email){
+    var apps = JSON.parse(localStorage.getItem('ndcpApplications')||'[]');
+    localStorage.setItem('ndcpApplications', JSON.stringify(apps.filter(function(a){ return a.email !== email; })));
+  }
+  location.reload();
+}
+
+loadDraftFromStorage();
+renderRequirements();
+apSyncStatus();
+renderRequirements(); /* re-render after apSyncStatus syncs doc statuses */
+</script>
+</body>
+</html>

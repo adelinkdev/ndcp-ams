@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1B2B6B"/><stop offset="50%" stop-color="#152259"/>
+      <stop offset="100%" stop-color="#0d1a3e"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="320" fill="url(#bg)"/>
+  <!-- decorative diagonal lines -->
+  <line x1="0" y1="0" x2="400" y2="320" stroke="rgba(255,255,255,0.03)" stroke-width="80"/>
+  <line x1="900" y1="0" x2="1280" y2="320" stroke="rgba(255,255,255,0.025)" stroke-width="60"/>
+  <!-- standing figures (military officers) -->
+  <g fill="rgba(255,255,255,0.12)">
+    <!-- officer 1 -->
+    <circle cx="200" cy="130" r="32"/>
+    <path d="M165,165 L160,310 L240,310 L235,165 Q218,155 200,155 Q182,155 165,165Z"/>
+    <!-- officer 2 (center, slightly larger) -->
+    <circle cx="400" cy="120" r="36"/>
+    <path d="M360,158 L354,310 L446,310 L440,158 Q422,146 400,146 Q378,146 360,158Z"/>
+    <!-- officer 3 -->
+    <circle cx="600" cy="128" r="32"/>
+    <path d="M565,163 L560,310 L640,310 L635,163 Q618,153 600,153 Q582,153 565,163Z"/>
+    <!-- officer 4 -->
+    <circle cx="800" cy="125" r="34"/>
+    <path d="M763,161 L757,310 L843,310 L837,161 Q820,149 800,149 Q780,149 763,161Z"/>
+    <!-- officer 5 -->
+    <circle cx="980" cy="132" r="30"/>
+    <path d="M947,164 L942,310 L1018,310 L1013,164 Q998,155 980,155 Q962,155 947,164Z"/>
+    <!-- officer 6 -->
+    <circle cx="1130" cy="128" r="30"/>
+    <path d="M1097,160 L1092,310 L1168,310 L1163,160 Q1148,152 1130,152 Q1112,152 1097,160Z"/>
+  </g>
+  <!-- medals/stars on officers -->
+  <g fill="rgba(255,220,0,0.2)">
+    <polygon points="200,172 203,181 212,181 205,186 208,195 200,190 192,195 195,186 188,181 197,181"/>
+    <polygon points="400,164 403,173 412,173 405,178 408,187 400,182 392,187 395,178 388,173 397,173"/>
+  </g>
+  <!-- flag / banner element -->
+  <rect x="1200" y="0" width="8" height="280" fill="rgba(255,255,255,0.08)"/>
+  <polygon points="1208,20 1270,50 1208,80" fill="rgba(255,255,255,0.1)"/>
+  <!-- ndcp building outline subtle -->
+  <path d="M0,280 L60,220 L120,240 L180,200 L240,220 L300,180 L360,200 L420,160 L480,200 L540,180 L600,200 L640,180 L640,320 L0,320Z" fill="rgba(255,255,255,0.04)"/>
+</svg>

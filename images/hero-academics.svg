@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="380" viewBox="0 0 1280 380">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1B2B6B"/><stop offset="100%" stop-color="#0d1a3e"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="380" fill="url(#bg)"/>
+  <!-- classroom table lines perspective -->
+  <line x1="0" y1="280" x2="1280" y2="250" stroke="rgba(255,255,255,0.05)" stroke-width="2"/>
+  <line x1="0" y1="320" x2="1280" y2="300" stroke="rgba(255,255,255,0.04)" stroke-width="2"/>
+  <!-- seated student silhouettes row -->
+  <g fill="rgba(255,255,255,0.12)">
+    <circle cx="150" cy="220" r="30"/><rect x="118" y="250" width="64" height="80" rx="10"/>
+    <circle cx="310" cy="215" r="28"/><rect x="280" y="243" width="60" height="80" rx="10"/>
+    <circle cx="460" cy="222" r="30"/><rect x="428" y="252" width="64" height="80" rx="10"/>
+    <circle cx="610" cy="210" r="28"/><rect x="580" y="238" width="60" height="80" rx="10"/>
+    <circle cx="760" cy="218" r="30"/><rect x="728" y="248" width="64" height="80" rx="10"/>
+    <circle cx="920" cy="212" r="28"/><rect x="890" y="240" width="60" height="80" rx="10"/>
+    <circle cx="1070" cy="220" r="30"/><rect x="1038" y="250" width="64" height="80" rx="10"/>
+    <circle cx="1200" cy="215" r="26"/><rect x="1172" y="241" width="56" height="80" rx="10"/>
+  </g>
+  <!-- microphone at podium center -->
+  <g transform="translate(640,180)" fill="rgba(255,255,255,0.18)">
+    <rect x="-40" y="0" width="80" height="80" rx="6"/>
+    <rect x="-6" y="-40" width="12" height="40" rx="4"/>
+    <rect x="-20" y="-50" width="40" height="20" rx="10"/>
+  </g>
+  <!-- light beams from top -->
+  <polygon points="580,0 640,0 500,200" fill="rgba(255,255,255,0.03)"/>
+  <polygon points="640,0 720,0 820,200" fill="rgba(255,255,255,0.025)"/>
+  <!-- decorative lines top right -->
+  <line x1="1000" y1="0" x2="1280" y2="100" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+  <line x1="1050" y1="0" x2="1280" y2="80" stroke="rgba(255,255,255,0.03)" stroke-width="1"/>
+</svg>

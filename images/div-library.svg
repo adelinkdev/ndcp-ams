@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="200" viewBox="0 0 400 200">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1d348a"/><stop offset="100%" stop-color="#0f2460"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="200" fill="url(#bg)"/>
+  <!-- bookshelves -->
+  <rect x="30" y="150" width="340" height="6" rx="2" fill="rgba(255,255,255,0.15)"/>
+  <rect x="30" y="95" width="340" height="6" rx="2" fill="rgba(255,255,255,0.1)"/>
+  <!-- books row 1 (bottom shelf) -->
+  <rect x="40" y="110" width="18" height="40" rx="2" fill="rgba(255,255,255,0.3)"/>
+  <rect x="62" y="115" width="14" height="35" rx="2" fill="rgba(255,255,255,0.18)"/>
+  <rect x="80" y="108" width="22" height="42" rx="2" fill="rgba(255,255,255,0.25)"/>
+  <rect x="106" y="118" width="12" height="32" rx="2" fill="rgba(255,255,255,0.2)"/>
+  <rect x="122" y="112" width="20" height="38" rx="2" fill="rgba(255,255,255,0.3)"/>
+  <rect x="146" y="116" width="16" height="34" rx="2" fill="rgba(255,255,255,0.15)"/>
+  <rect x="166" y="110" width="24" height="40" rx="2" fill="rgba(255,255,255,0.22)"/>
+  <rect x="194" y="114" width="18" height="36" rx="2" fill="rgba(255,255,255,0.28)"/>
+  <rect x="216" y="109" width="14" height="41" rx="2" fill="rgba(255,255,255,0.18)"/>
+  <rect x="234" y="115" width="20" height="35" rx="2" fill="rgba(255,255,255,0.32)"/>
+  <rect x="258" y="112" width="16" height="38" rx="2" fill="rgba(255,255,255,0.2)"/>
+  <rect x="278" y="108" width="22" height="42" rx="2" fill="rgba(255,255,255,0.25)"/>
+  <rect x="304" y="116" width="14" height="34" rx="2" fill="rgba(255,255,255,0.18)"/>
+  <rect x="322" y="110" width="20" height="40" rx="2" fill="rgba(255,255,255,0.28)"/>
+  <rect x="346" y="114" width="16" height="36" rx="2" fill="rgba(255,255,255,0.15)"/>
+  <!-- books row 2 (top shelf) -->
+  <rect x="50" y="58" width="16" height="37" rx="2" fill="rgba(255,255,255,0.22)"/>
+  <rect x="70" y="62" width="20" height="33" rx="2" fill="rgba(255,255,255,0.15)"/>
+  <rect x="94" y="56" width="14" height="39" rx="2" fill="rgba(255,255,255,0.28)"/>
+  <rect x="112" y="60" width="18" height="35" rx="2" fill="rgba(255,255,255,0.2)"/>
+  <rect x="134" y="55" width="22" height="40" rx="2" fill="rgba(255,255,255,0.3)"/>
+  <rect x="160" y="62" width="12" height="33" rx="2" fill="rgba(255,255,255,0.18)"/>
+  <rect x="176" y="57" width="20" height="38" rx="2" fill="rgba(255,255,255,0.25)"/>
+  <rect x="200" y="60" width="16" height="35" rx="2" fill="rgba(255,255,255,0.22)"/>
+  <!-- reading lamp -->
+  <line x1="340" y1="40" x2="340" y2="100" stroke="rgba(255,255,255,0.3)" stroke-width="3"/>
+  <ellipse cx="340" cy="40" rx="30" ry="10" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>
+  <line x1="310" y1="50" x2="370" y2="50" stroke="rgba(255,255,255,0.1)" stroke-width="12" stroke-linecap="round" opacity="0.5"/>
+</svg>

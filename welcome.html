@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Account Created - NDCP Academic Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; font-family: 'Plus Jakarta Sans', sans-serif; background: #fff; color: #111827; display: flex; flex-direction: column; }
+
+  /* Thin top nav */
+  .w-header {
+    height: 60px; background: #1B2B6B; display: flex; align-items: center; justify-content: space-between; padding: 0 1.75rem;
+    flex-shrink: 0;
+  }
+  .w-header-logo { display: flex; align-items: center; gap: 0.6rem; }
+  .w-header-logo img { width: 36px; height: 36px; object-fit: contain; }
+  .w-header-logo span { color: #fff; font-size: 0.88rem; font-weight: 800; }
+  .w-header-user { display: flex; align-items: center; gap: 0.6rem; }
+  .w-header-avatar { width: 32px; height: 32px; border-radius: 50%; background: #C9A227; color: #0a1540; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 0.85rem; }
+  .w-header-name { color: rgba(255,255,255,0.85); font-size: 0.82rem; font-weight: 700; }
+
+  /* Main centered content */
+  .w-main {
+    flex: 1; display: flex; align-items: center; justify-content: center; padding: 2rem;
+  }
+  .w-card {
+    width: 100%; max-width: 560px; text-align: center;
+  }
+  .w-icon-wrap {
+    width: 90px; height: 90px; border-radius: 50%;
+    background: #dcfce7; display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1.75rem;
+  }
+  .w-icon-wrap svg { width: 44px; height: 44px; stroke: #22c55e; fill: none; stroke-width: 2.5; }
+  .w-title { font-size: 1.75rem; font-weight: 900; color: #111827; margin-bottom: 0.5rem; }
+  .w-sub { font-size: 0.95rem; color: #6b7280; margin-bottom: 1.5rem; }
+  .w-info-box {
+    background: #EFF6FF; border-radius: 10px; padding: 1rem 1.25rem;
+    font-size: 0.88rem; font-weight: 600; color: #1e40af; margin-bottom: 2rem;
+    line-height: 1.5;
+  }
+  .btn-go {
+    display: inline-block; padding: 0.85rem 2.5rem;
+    background: #1B2B6B; color: #fff; font-size: 0.95rem; font-weight: 800;
+    border-radius: 10px; text-decoration: none; border: none; cursor: pointer;
+    font-family: inherit; transition: background 0.2s;
+  }
+  .btn-go:hover { background: #243580; }
+  </style>
+</head>
+<body>
+
+<header class="w-header">
+  <div class="w-header-logo">
+    <img src="images/logo-ndcp.png" alt="NDCP" onerror="this.style.display='none'">
+    <span>Academic Portal</span>
+  </div>
+  <div class="w-header-user">
+    <div class="w-header-avatar">E</div>
+    <span class="w-header-name">AMAN, ELISHA JOHN</span>
+  </div>
+</header>
+
+<main class="w-main">
+  <div class="w-card">
+    <div class="w-icon-wrap">
+      <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <h1 class="w-title">Account Created Successfully!</h1>
+    <p class="w-sub">Welcome to the Application Portal</p>
+    <div class="w-info-box">You can now start your application.</div>
+    <a href="application-panel.html" class="btn-go">Go to Application Panel</a>
+  </div>
+</main>
+
+</body>
+</html>

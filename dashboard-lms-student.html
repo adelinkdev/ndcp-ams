@@ -1,0 +1,662 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Portal - NDCP Academic Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; background: #F0F2F9; color: #111827; }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+  .fade-up { animation: fadeUp 0.45s ease both; }
+  .fade-up-1{animation-delay:.05s}.fade-up-2{animation-delay:.1s}.fade-up-3{animation-delay:.15s}.fade-up-4{animation-delay:.2s}
+
+  .shell { display:flex; height:100vh; overflow:hidden; }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    width:72px; flex-shrink:0;
+    background:linear-gradient(180deg,#0d1f3c 0%,#1a3a5c 60%,#1e4976 100%);
+    display:flex; flex-direction:column; align-items:center;
+    padding:0; position:relative; z-index:50;
+    transition:width .28s cubic-bezier(.4,0,.2,1);
+    box-shadow:4px 0 24px rgba(13,31,60,.18);
+  }
+  .sidebar.expanded { width:240px; }
+  .sidebar-top {
+    width:100%; display:flex; align-items:center; justify-content:center; flex-shrink:0;
+    padding:.75rem 0; border-bottom:1px solid rgba(255,255,255,.07);
+  }
+  .sidebar.expanded .sidebar-top { justify-content:flex-start; padding:.88rem .85rem .88rem 1.35rem; gap:.7rem; }
+  .sidebar-logo { display:none; align-items:center; flex-shrink:0; }
+  .sidebar.expanded .sidebar-logo { display:flex; }
+  .sidebar-logo img { width:36px; height:36px; object-fit:contain; }
+  .sidebar-logo-text { display:none; color:#fff; font-size:.95rem; font-weight:800; white-space:nowrap; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+  .sidebar.expanded .sidebar-logo-text { display:block; }
+  .sidebar-toggle {
+    width:42px; height:42px; flex-shrink:0; display:flex; align-items:center; justify-content:center;
+    border:none; background:rgba(255,255,255,.07); border-radius:10px;
+    cursor:pointer; color:rgba(255,255,255,.5); transition:all .2s;
+  }
+  .sidebar-toggle:hover { background:rgba(255,255,255,.14); color:rgba(255,255,255,.9); }
+  .sidebar-toggle svg { width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:2.5; transition:transform .28s; }
+  .sidebar.expanded .sidebar-toggle { margin-left:auto; width:30px; height:30px; border-radius:7px; }
+  .sidebar.expanded .sidebar-toggle svg { transform:rotate(180deg); }
+  .sidebar-nav { flex:1; width:100%; padding:.5rem 0; display:flex; flex-direction:column; overflow-y:auto; overflow-x:hidden; }
+  .sidebar-direct {
+    width:100%; display:flex; align-items:center; justify-content:center;
+    padding:.78rem 0; gap:0; border:none; background:none; cursor:pointer;
+    font-family:inherit; font-size:.82rem; font-weight:700;
+    color:rgba(255,255,255,.55); transition:color .2s,background .2s; position:relative;
+  }
+  .sidebar-direct:hover { color:rgba(255,255,255,.88); background:rgba(255,255,255,.05); }
+  .sidebar-direct.active { color:#fff; background:rgba(255,255,255,.09); }
+  .sidebar-direct.active::before { content:''; position:absolute; left:0; top:50%; transform:translateY(-50%); height:60%; width:3px; background:#10b981; border-radius:0 3px 3px 0; }
+  .sidebar-direct svg { width:20px; height:20px; stroke:currentColor; fill:none; stroke-width:1.8; flex-shrink:0; }
+  .sd-label { display:none; flex:1; text-align:left; font-size:.82rem; }
+  .sidebar.expanded .sidebar-direct { justify-content:flex-start; padding:.72rem 1.25rem; gap:.7rem; }
+  .sidebar.expanded .sd-label { display:block; }
+  .sidebar-bottom {
+    width:100%; padding:.9rem 0; border-top:1px solid rgba(255,255,255,.07);
+    display:flex; justify-content:center; align-items:center;
+  }
+  .sidebar-avatar { width:36px; height:36px; border-radius:50%; background:linear-gradient(135deg,#10b981,#059669); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:.95rem; cursor:pointer; flex-shrink:0; }
+  .sidebar-bottom-info { display:none; flex:1; min-width:0; }
+  .sidebar.expanded .sidebar-bottom { justify-content:flex-start; padding:.9rem 1.35rem; gap:.75rem; }
+  .sidebar.expanded .sidebar-bottom-info { display:block; }
+  .sb-name { color:rgba(255,255,255,.88); font-size:.8rem; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .sb-role { color:rgba(255,255,255,.35); font-size:.68rem; white-space:nowrap; }
+  .btn-signout { background:none; border:none; cursor:pointer; color:rgba(255,255,255,.25); padding:0; display:none; flex-shrink:0; }
+  .btn-signout:hover { color:rgba(255,255,255,.65); }
+  .btn-signout svg { width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:2; }
+  .sidebar.expanded .btn-signout { display:block; }
+
+  /* ── Right ── */
+  .right { flex:1; display:flex; flex-direction:column; overflow:hidden; }
+  .header {
+    height:62px; background:rgba(255,255,255,.95); backdrop-filter:blur(12px);
+    border-bottom:1px solid rgba(232,236,244,.8);
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0 2rem; flex-shrink:0; box-shadow:0 1px 8px rgba(0,0,0,.05);
+  }
+  .header-left { display:flex; align-items:center; gap:.75rem; }
+  .header-title { font-size:.95rem; font-weight:800; color:#111827; }
+  .header-breadcrumb { font-size:.75rem; color:#9ca3af; }
+  .header-right { display:flex; align-items:center; gap:.85rem; }
+  .btn-bell { position:relative; width:36px; height:36px; border-radius:10px; border:1.5px solid #e8ecf4; display:flex; align-items:center; justify-content:center; cursor:pointer; color:#6b7280; background:none; transition:all .2s; }
+  .btn-bell:hover { border-color:#10b981; color:#10b981; }
+  .btn-bell svg { width:17px; height:17px; stroke:currentColor; fill:none; stroke-width:1.8; }
+
+  /* ── Main ── */
+  .main { flex:1; overflow-y:auto; padding:1.75rem 2rem; background:#F0F2F9; }
+  .page-heading { margin-bottom:1.5rem; display:flex; align-items:flex-end; justify-content:space-between; }
+  .page-heading h1 { font-size:1.3rem; font-weight:900; color:#0d1f3c; letter-spacing:-.02em; }
+  .page-heading-sub { font-size:.78rem; color:#9ca3af; margin-top:.1rem; font-weight:500; }
+
+  /* ── Stat cards ── */
+  .stats-row { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; margin-bottom:1.5rem; }
+  .stat-card { border-radius:16px; padding:1.25rem 1.4rem; position:relative; overflow:hidden; transition:transform .2s,box-shadow .2s; }
+  .stat-card:hover { transform:translateY(-2px); box-shadow:0 12px 32px rgba(0,0,0,.12); }
+  .stat-card-1 { background:linear-gradient(135deg,#0d1f3c,#1a3a5c); }
+  .stat-card-2 { background:linear-gradient(135deg,#065f46,#059669); }
+  .stat-card-3 { background:linear-gradient(135deg,#92400e,#d97706); }
+  .stat-card-4 { background:linear-gradient(135deg,#1e1b4b,#4f46e5); }
+  .stat-card::after { content:''; position:absolute; right:-20px; bottom:-20px; width:100px; height:100px; border-radius:50%; background:rgba(255,255,255,.06); }
+  .stat-card-icon { width:40px; height:40px; border-radius:10px; background:rgba(255,255,255,.15); display:flex; align-items:center; justify-content:center; margin-bottom:.9rem; }
+  .stat-card-icon svg { width:20px; height:20px; stroke:rgba(255,255,255,.9); fill:none; stroke-width:1.8; }
+  .stat-card-val { font-size:2rem; font-weight:900; color:#fff; line-height:1; }
+  .stat-card-lbl { font-size:.72rem; color:rgba(255,255,255,.65); font-weight:700; text-transform:uppercase; letter-spacing:.06em; margin-top:.3rem; }
+  .stat-card-trend { font-size:.72rem; color:rgba(255,255,255,.75); font-weight:600; margin-top:.6rem; }
+
+  /* ── Cards ── */
+  .dash-card { background:#fff; border:1.5px solid #e8ecf4; border-radius:16px; overflow:hidden; box-shadow:0 1px 4px rgba(0,0,0,.04); margin-bottom:1.25rem; }
+  .dash-card-header { padding:1rem 1.4rem; border-bottom:1.5px solid #f1f3f9; display:flex; align-items:center; justify-content:space-between; }
+  .dash-card-header-left { display:flex; align-items:center; gap:.6rem; }
+  .dash-card-title { font-size:.85rem; font-weight:800; color:#111827; }
+  .dash-card-subtitle { font-size:.72rem; color:#9ca3af; font-weight:500; margin-top:.1rem; }
+  .dash-card-icon { width:32px; height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center; }
+  .dash-card-icon svg { width:16px; height:16px; fill:none; stroke-width:2; }
+  .dci-green { background:#f0fdf4; } .dci-green svg { stroke:#16a34a; }
+  .dci-blue  { background:#eff6ff; } .dci-blue  svg { stroke:#2563eb; }
+  .dci-amber { background:#fffbeb; } .dci-amber svg { stroke:#d97706; }
+  .dci-purple{ background:#f5f3ff; } .dci-purple svg { stroke:#7c3aed; }
+  .dash-card-body { padding:1rem 1.4rem; }
+
+  /* ── Table ── */
+  .lms-tbl { width:100%; border-collapse:collapse; font-size:.82rem; }
+  .lms-tbl thead tr { background:#f8f9fc; }
+  .lms-tbl th { padding:.75rem 1.1rem; text-align:left; font-size:.68rem; font-weight:800; text-transform:uppercase; letter-spacing:.07em; color:#6b7280; border-bottom:1.5px solid #f1f3f9; white-space:nowrap; }
+  .lms-tbl td { padding:.75rem 1.1rem; border-bottom:1px solid #f8f9ff; vertical-align:middle; }
+  .lms-tbl tbody tr:last-child td { border-bottom:none; }
+  .lms-tbl tbody tr:hover td { background:#fafbff; }
+  .td-name { font-size:.84rem; font-weight:700; color:#111827; }
+  .td-sub  { font-size:.7rem; color:#9ca3af; }
+
+  /* ── Pills ── */
+  .pill { display:inline-flex; align-items:center; gap:.25rem; padding:.22rem .65rem; border-radius:50px; font-size:.68rem; font-weight:800; white-space:nowrap; }
+  .pill-active   { background:#f0fdf4; color:#15803d; border:1px solid #bbf7d0; }
+  .pill-enrolled { background:#eff6ff; color:#1d4ed8; }
+  .pill-ongoing  { background:#fef9c3; color:#854d0e; }
+  .pill-done     { background:#f0fdf4; color:#15803d; }
+  .pill-failed   { background:#fef2f2; color:#dc2626; }
+  .pill-draft    { background:#f3f4f6; color:#374151; }
+
+  /* ── Course card ── */
+  .course-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; }
+  .course-card { background:#fff; border:1.5px solid #e8ecf4; border-radius:14px; overflow:hidden; transition:box-shadow .2s,transform .2s; }
+  .course-card:hover { box-shadow:0 8px 24px rgba(0,0,0,.1); transform:translateY(-2px); }
+  .course-card-top { height:80px; display:flex; align-items:center; justify-content:center; font-size:2rem; }
+  .course-card-body { padding:.9rem 1rem 1rem; }
+  .course-card-title { font-size:.85rem; font-weight:800; color:#111827; margin-bottom:.3rem; }
+  .course-card-sub { font-size:.72rem; color:#6b7280; margin-bottom:.65rem; }
+
+  /* ── Material card ── */
+  .mat-card { background:#fff; border:1.5px solid #e8ecf4; border-radius:12px; padding:1rem 1.1rem; display:flex; align-items:center; gap:.85rem; margin-bottom:.75rem; cursor:pointer; transition:box-shadow .2s; }
+  .mat-card:hover { box-shadow:0 4px 16px rgba(0,0,0,.08); }
+  .mat-icon { width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1.2rem; flex-shrink:0; }
+
+  /* ── My Account ── */
+  .ma-card { background:#fff; border-radius:16px; padding:2rem; margin-bottom:1.5rem; box-shadow:0 2px 8px rgba(0,0,0,.04); border:1px solid #f0f2f9; }
+  .ma-card-title { font-size:.7rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:#9ca3af; margin-bottom:1.25rem; }
+  .ma-avatar-row { display:flex; align-items:center; gap:1.5rem; padding-bottom:1.5rem; margin-bottom:1.5rem; border-bottom:1.5px solid #f3f4f6; }
+  .ma-avatar-lg { width:68px; height:68px; border-radius:50%; background:linear-gradient(135deg,#10b981,#059669); color:#fff; display:flex; align-items:center; justify-content:center; font-size:1.7rem; font-weight:900; flex-shrink:0; }
+  .ma-user-name { font-size:1.05rem; font-weight:800; color:#111827; }
+  .ma-user-role { font-size:.82rem; color:#6b7280; margin-top:.2rem; }
+  .ma-form-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; }
+  .ma-field { display:flex; flex-direction:column; gap:.4rem; }
+  .ma-label { font-size:.68rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:#6b7280; }
+  .ma-input { padding:.65rem .9rem; border:1.5px solid #e8ecf4; border-radius:10px; font-size:.88rem; font-family:inherit; color:#111827; transition:border-color .2s; outline:none; width:100%; }
+  .ma-input:not([readonly]):focus { border-color:#10b981; }
+  .ma-input[readonly] { background:#f9fafb; cursor:default; color:#6b7280; }
+  .ma-save-btn { padding:.65rem 2rem; background:#0d1f3c; color:#fff; border:none; border-radius:10px; font-size:.88rem; font-weight:800; cursor:pointer; font-family:inherit; transition:background .2s; }
+  .ma-save-btn:hover { background:#1a3a5c; }
+
+  /* ── Toast ── */
+  .toast { position:fixed; bottom:1.5rem; left:50%; transform:translateX(-50%); background:#0d1f3c; color:#fff; padding:.7rem 1.5rem; border-radius:50px; font-size:.82rem; font-weight:600; z-index:999; display:none; white-space:nowrap; box-shadow:0 8px 24px rgba(13,31,60,.35); }
+
+  /* ── Announcement item ── */
+  .ann-item { padding:.9rem 1.4rem; border-bottom:1px solid #f8f9ff; display:flex; gap:.85rem; align-items:flex-start; }
+  .ann-item:last-child { border-bottom:none; }
+  .ann-icon { width:36px; height:36px; border-radius:9px; background:#fffbeb; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+
+  /* Progress bar */
+  .att-bar-wrap { background:#f1f3f9; border-radius:50px; height:7px; width:120px; overflow:hidden; }
+  .att-bar { height:100%; border-radius:50px; }
+
+  @media(max-width:900px){ .stats-row{grid-template-columns:repeat(2,1fr);} .course-grid{grid-template-columns:repeat(2,1fr);} .ma-form-grid{grid-template-columns:1fr 1fr;} }
+  @media(max-width:600px){ .stats-row{grid-template-columns:1fr;} .course-grid{grid-template-columns:1fr;} .ma-form-grid{grid-template-columns:1fr;} }
+  </style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar" id="stuSidebar">
+    <div class="sidebar-top">
+      <div class="sidebar-logo">
+        <img src="images/logo-ndcp.png" alt="NDCP" width="36" height="36" style="object-fit:contain;" onerror="this.style.display='none'">
+      </div>
+      <span class="sidebar-logo-text">Academic Portal</span>
+      <button class="sidebar-toggle" onclick="toggleSidebar()">
+        <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+
+    <div class="sidebar-nav">
+      <button class="sidebar-direct active" id="navDashboard" onclick="showView('dashboard')">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+        <span class="sd-label">Dashboard</span>
+      </button>
+      <button class="sidebar-direct" id="navMycourses" onclick="showView('mycourses')">
+        <svg viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5"/></svg>
+        <span class="sd-label">My Courses</span>
+      </button>
+      <button class="sidebar-direct" id="navMygrades" onclick="showView('mygrades')">
+        <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <span class="sd-label">My Grades</span>
+      </button>
+      <button class="sidebar-direct" id="navMyattendance" onclick="showView('myattendance')">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span class="sd-label">Attendance</span>
+      </button>
+      <button class="sidebar-direct" id="navMymaterials" onclick="showView('mymaterials')">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span class="sd-label">Materials</span>
+      </button>
+      <button class="sidebar-direct" id="navMyannouncements" onclick="showView('myannouncements')">
+        <svg viewBox="0 0 24 24"><path d="M22 17H2a3 3 0 0 0 3-3V9a7 7 0 0 1 14 0v5a3 3 0 0 0 3 3zm-8.27 4a2 2 0 0 1-3.46 0"/></svg>
+        <span class="sd-label">Announcements</span>
+      </button>
+      <button class="sidebar-direct" id="navMyaccount" onclick="showView('myaccount')">
+        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span class="sd-label">My Account</span>
+      </button>
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="sidebar-avatar" id="sidebarAv">S</div>
+      <div class="sidebar-bottom-info">
+        <div class="sb-name" id="sbName">Student</div>
+        <div class="sb-role">Student</div>
+      </div>
+      <button class="btn-signout" onclick="location.href='signin.html'" title="Sign out">
+        <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- RIGHT SIDE -->
+  <div class="right">
+    <header class="header">
+      <div class="header-left">
+        <div class="header-title">Academic Portal</div>
+        <div class="header-breadcrumb" id="headerBreadcrumb">/ Dashboard</div>
+      </div>
+      <div class="header-right">
+        <button class="btn-bell">
+          <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="main" id="stuMain">
+
+      <!-- ══ DASHBOARD ══ -->
+      <div id="view-dashboard">
+        <div class="page-heading fade-up">
+          <div>
+            <h1 id="welcomeHeading">Welcome back!</h1>
+            <div class="page-heading-sub" id="welcomeSub">Here's your academic overview.</div>
+          </div>
+          <div style="font-size:.75rem;color:#9ca3af;font-weight:600;" id="todayDate"></div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-card stat-card-1 fade-up fade-up-1">
+            <div class="stat-card-icon"><svg viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/></svg></div>
+            <div class="stat-card-val" id="statMyCourses">0</div>
+            <div class="stat-card-lbl">Enrolled Courses</div>
+            <div class="stat-card-trend">AY 2025–2026</div>
+          </div>
+          <div class="stat-card stat-card-2 fade-up fade-up-2">
+            <div class="stat-card-icon"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+            <div class="stat-card-val" id="statMyGpa">—</div>
+            <div class="stat-card-lbl">Current GPA</div>
+            <div class="stat-card-trend">All subjects</div>
+          </div>
+          <div class="stat-card stat-card-3 fade-up fade-up-3">
+            <div class="stat-card-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+            <div class="stat-card-val" id="statMyAtt">—</div>
+            <div class="stat-card-lbl">Attendance Rate</div>
+            <div class="stat-card-trend">All courses</div>
+          </div>
+          <div class="stat-card stat-card-4 fade-up fade-up-4">
+            <div class="stat-card-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></div>
+            <div class="stat-card-val" id="statMyMats">0</div>
+            <div class="stat-card-lbl">Materials Available</div>
+            <div class="stat-card-trend">All courses</div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:2fr 1fr;gap:1.25rem;margin-bottom:1.25rem;" class="fade-up">
+          <div class="dash-card">
+            <div class="dash-card-header">
+              <div class="dash-card-header-left">
+                <div class="dash-card-icon dci-blue"><svg viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/></svg></div>
+                <div><div class="dash-card-title">My Grades</div><div class="dash-card-subtitle">Latest academic performance</div></div>
+              </div>
+              <button onclick="showView('mygrades')" style="font-size:.72rem;font-weight:700;color:#6b7280;border:none;background:none;cursor:pointer;">View All</button>
+            </div>
+            <div style="overflow-x:auto;"><table class="lms-tbl"><thead><tr><th>Course</th><th>Midterm</th><th>Finals</th><th>Grade</th><th>Remarks</th></tr></thead><tbody id="dashGradesTbody"></tbody></table></div>
+          </div>
+          <div class="dash-card">
+            <div class="dash-card-header">
+              <div class="dash-card-header-left">
+                <div class="dash-card-icon dci-amber"><svg viewBox="0 0 24 24"><path d="M22 17H2a3 3 0 0 0 3-3V9a7 7 0 0 1 14 0v5a3 3 0 0 0 3 3zm-8.27 4a2 2 0 0 1-3.46 0"/></svg></div>
+                <div><div class="dash-card-title">Announcements</div></div>
+              </div>
+            </div>
+            <div class="dash-card-body" id="dashAnn"></div>
+          </div>
+        </div>
+
+        <div class="dash-card fade-up">
+          <div class="dash-card-header">
+            <div class="dash-card-header-left">
+              <div class="dash-card-icon dci-green"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+              <div><div class="dash-card-title">Attendance Summary</div></div>
+            </div>
+          </div>
+          <div style="overflow-x:auto;"><table class="lms-tbl"><thead><tr><th>Course</th><th>Sessions</th><th>Present</th><th>Absent</th><th>Rate</th></tr></thead><tbody id="dashAttTbody"></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- ══ MY COURSES ══ -->
+      <div id="view-mycourses" style="display:none;">
+        <div class="page-heading fade-up">
+          <div><h1>My Courses</h1><div class="page-heading-sub">Courses you are enrolled in this academic year</div></div>
+        </div>
+        <div class="course-grid" id="myCoursesGrid"></div>
+      </div>
+
+      <!-- ══ MY GRADES ══ -->
+      <div id="view-mygrades" style="display:none;">
+        <div class="page-heading fade-up">
+          <div><h1>My Grades</h1><div class="page-heading-sub">Academic performance per subject</div></div>
+        </div>
+        <div class="dash-card">
+          <div style="overflow-x:auto;"><table class="lms-tbl"><thead><tr><th>Course</th><th>Instructor</th><th>Midterm</th><th>Finals</th><th>Grade</th><th>Remarks</th></tr></thead><tbody id="myGradesTbody"></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- ══ ATTENDANCE ══ -->
+      <div id="view-myattendance" style="display:none;">
+        <div class="page-heading fade-up">
+          <div><h1>My Attendance</h1><div class="page-heading-sub">Session attendance per course</div></div>
+        </div>
+        <div class="dash-card">
+          <div style="overflow-x:auto;"><table class="lms-tbl"><thead><tr><th>Course</th><th>Instructor</th><th>Sessions</th><th>Present</th><th>Absent</th><th>Rate</th></tr></thead><tbody id="myAttTbody"></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- ══ MATERIALS ══ -->
+      <div id="view-mymaterials" style="display:none;">
+        <div class="page-heading fade-up">
+          <div><h1>Learning Materials</h1><div class="page-heading-sub">Course resources uploaded by your instructors</div></div>
+        </div>
+        <div id="myMaterialsList"></div>
+      </div>
+
+      <!-- ══ ANNOUNCEMENTS ══ -->
+      <div id="view-myannouncements" style="display:none;">
+        <div class="page-heading fade-up">
+          <div><h1>Announcements</h1><div class="page-heading-sub">System-wide notices from NDCP</div></div>
+        </div>
+        <div class="dash-card" id="myAnnCard"><div class="dash-card-body" id="myAnnList"></div></div>
+      </div>
+
+      <!-- ══ MY ACCOUNT ══ -->
+      <div id="view-myaccount" style="display:none;">
+        <div class="page-heading fade-up">
+          <div><h1>My Account</h1><div class="page-heading-sub">Your student profile and security settings</div></div>
+        </div>
+        <div class="ma-card">
+          <div class="ma-card-title">Profile Information</div>
+          <div class="ma-avatar-row">
+            <div class="ma-avatar-lg" id="maAvLetter">S</div>
+            <div>
+              <div class="ma-user-name" id="maDisplayName">Student</div>
+              <div class="ma-user-role" id="maProgram">MNSA · Student</div>
+            </div>
+          </div>
+          <div class="ma-form-grid">
+            <div class="ma-field"><label class="ma-label">Full Name</label><input class="ma-input" type="text" id="maName" readonly></div>
+            <div class="ma-field"><label class="ma-label">Student ID</label><input class="ma-input" type="text" id="maStudentId" readonly></div>
+            <div class="ma-field"><label class="ma-label">Program</label><input class="ma-input" type="text" id="maProg" readonly></div>
+            <div class="ma-field"><label class="ma-label">Email Address</label><input class="ma-input" type="text" id="maEmail" readonly></div>
+            <div class="ma-field"><label class="ma-label">Status</label><input class="ma-input" type="text" readonly value="Active"></div>
+          </div>
+        </div>
+        <div class="ma-card">
+          <div class="ma-card-title">Change Password</div>
+          <div id="stuPwdViewBtns">
+            <button onclick="stuEnablePwdEdit()" style="display:flex;align-items:center;gap:0.4rem;padding:0.55rem 1.2rem;background:#fff;border:1.5px solid #1B2B6B;border-radius:10px;font-size:0.82rem;font-weight:700;color:#1B2B6B;cursor:pointer;font-family:inherit;">
+              <svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.2;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              Change Password
+            </button>
+          </div>
+          <div id="stuPwdEditSection" style="display:none;">
+            <div style="display:flex;flex-direction:column;gap:1rem;max-width:400px;">
+              <div class="ma-field"><label class="ma-label">Current Password</label><input type="password" id="maCurrPwd" class="ma-input" placeholder="Current password"></div>
+              <div class="ma-field"><label class="ma-label">New Password</label><input type="password" id="maNewPwd" class="ma-input" placeholder="At least 8 characters"></div>
+              <div class="ma-field"><label class="ma-label">Confirm New Password</label><input type="password" id="maConfirmPwd" class="ma-input" placeholder="Re-enter new password"></div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;margin-top:1.5rem;padding-top:1.25rem;border-top:1.5px solid #f3f4f6;gap:0.6rem;">
+              <button onclick="stuCancelPwdEdit()" style="padding:0.55rem 1.1rem;background:#fff;border:1.5px solid #e8ecf4;border-radius:10px;font-size:0.82rem;font-weight:700;color:#374151;cursor:pointer;font-family:inherit;">Cancel</button>
+              <button class="ma-save-btn" onclick="maSavePassword()">Save Password</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<div class="toast" id="stuToast"></div>
+
+<script>
+/* ══ Load shared data from localStorage ══ */
+var COURSES      = JSON.parse(localStorage.getItem('lmsCourses')      || '[]');
+var STUDENTS     = JSON.parse(localStorage.getItem('lmsStudents')     || '[]');
+var GRADES       = JSON.parse(localStorage.getItem('lmsGrades')       || '[]');
+var ATTENDANCE   = JSON.parse(localStorage.getItem('lmsAttendance')   || '[]');
+var MATERIALS    = JSON.parse(localStorage.getItem('lmsMaterials')    || '[]');
+var ANNOUNCEMENTS= JSON.parse(localStorage.getItem('lmsAnnouncements')|| '[]');
+
+/* ══ Current student ══ */
+var myEmail = sessionStorage.getItem('ndcpEmail') || '';
+var ME = STUDENTS.find(function(s){ return s.email && s.email.toLowerCase() === myEmail.toLowerCase(); }) || null;
+
+/* ══ My filtered data ══ */
+function myGrades(){ return ME ? GRADES.filter(function(g){ return g.studentId===ME.id; }) : []; }
+function myAtt(){    return ME ? ATTENDANCE.filter(function(a){ return a.studentId===ME.id; }) : []; }
+function myMats(){
+  if(!ME) return [];
+  var courseIds = COURSES.map(function(c){ return c.id; });
+  return MATERIALS.filter(function(m){ return courseIds.indexOf(m.courseId) !== -1; });
+}
+
+/* ══ Nav ══ */
+function showView(view){
+  document.querySelectorAll('[id^="view-"]').forEach(function(el){ el.style.display='none'; });
+  var el = document.getElementById('view-'+view); if(el) el.style.display='block';
+  document.querySelectorAll('.sidebar-direct').forEach(function(b){ b.classList.remove('active'); });
+  var navEl = document.getElementById('nav'+view.charAt(0).toUpperCase()+view.slice(1));
+  if(navEl) navEl.classList.add('active');
+  var titles = {dashboard:'Dashboard',mycourses:'My Courses',mygrades:'My Grades',myattendance:'Attendance',mymaterials:'Learning Materials',myannouncements:'Announcements',myaccount:'My Account'};
+  document.getElementById('headerBreadcrumb').textContent = '/ ' + (titles[view]||view);
+  if(view==='dashboard')      renderDashboard();
+  if(view==='mycourses')      renderMyCourses();
+  if(view==='mygrades')       renderMyGrades();
+  if(view==='myattendance')   renderMyAttendance();
+  if(view==='mymaterials')    renderMyMaterials();
+  if(view==='myannouncements')renderMyAnnouncements();
+  if(view==='myaccount')      renderMyAccount();
+}
+function toggleSidebar(){ document.getElementById('stuSidebar').classList.toggle('expanded'); }
+
+/* ══ DASHBOARD ══ */
+function renderDashboard(){
+  var grades = myGrades();
+  var att = myAtt();
+  var mats = myMats();
+  document.getElementById('statMyCourses').textContent = COURSES.length;
+  var gpa = grades.length ? (grades.reduce(function(a,g){return a+g.grade;},0)/grades.length).toFixed(1) : '—';
+  document.getElementById('statMyGpa').textContent = gpa;
+  var totalS=0,totalP=0;
+  att.forEach(function(a){totalS+=a.sessions;totalP+=a.present;});
+  document.getElementById('statMyAtt').textContent = totalS ? Math.round(totalP/totalS*100)+'%' : '—';
+  document.getElementById('statMyMats').textContent = mats.length;
+
+  /* Grades table */
+  document.getElementById('dashGradesTbody').innerHTML = grades.slice(0,4).map(function(g){
+    var c=COURSES.find(function(x){return x.id===g.courseId;})||{code:'',title:'Unknown'};
+    var rc=g.remarks==='Passed'?'pill pill-done':g.remarks==='Failed'?'pill pill-failed':'pill pill-draft';
+    return '<tr><td><div class="td-name">'+c.code+'</div><div class="td-sub">'+c.title+'</div></td>'
+      +'<td>'+g.midterm+'</td><td>'+g.finals+'</td>'
+      +'<td style="font-weight:800;color:'+(g.grade>=75?'#15803d':'#dc2626')+';">'+g.grade.toFixed(1)+'</td>'
+      +'<td><span class="'+rc+'">'+g.remarks+'</span></td></tr>';
+  }).join('') || '<tr><td colspan="5" style="padding:1.5rem;text-align:center;color:#9ca3af;">No grades yet.</td></tr>';
+
+  /* Attendance table */
+  document.getElementById('dashAttTbody').innerHTML = att.slice(0,4).map(function(a){
+    var c=COURSES.find(function(x){return x.id===a.courseId;})||{code:'',title:'Unknown'};
+    var rate=a.sessions?Math.round(a.present/a.sessions*100):0;
+    var barColor=rate>=90?'#10b981':rate>=75?'#f59e0b':'#ef4444';
+    return '<tr><td><div class="td-name">'+c.code+'</div><div class="td-sub">'+c.title+'</div></td>'
+      +'<td>'+a.sessions+'</td><td>'+a.present+'</td><td>'+a.absent+'</td>'
+      +'<td><div style="display:flex;align-items:center;gap:.5rem;"><div class="att-bar-wrap"><div class="att-bar" style="width:'+rate+'%;background:'+barColor+';"></div></div><span style="font-size:.72rem;font-weight:800;color:'+barColor+';">'+rate+'%</span></div></td></tr>';
+  }).join('') || '<tr><td colspan="5" style="padding:1.5rem;text-align:center;color:#9ca3af;">No attendance records yet.</td></tr>';
+
+  /* Announcements */
+  document.getElementById('dashAnn').innerHTML = ANNOUNCEMENTS.slice(0,3).map(function(a){
+    return '<div style="padding:.6rem 0;border-bottom:1px solid #f8f9ff;">'
+      +'<div style="font-size:.8rem;font-weight:700;color:#374151;">'+a.title+'</div>'
+      +'<div style="font-size:.7rem;color:#9ca3af;margin-top:.1rem;">'+new Date(a.postedAt).toLocaleDateString('en-PH')+'</div></div>';
+  }).join('') || '<div style="color:#9ca3af;font-size:.8rem;">No announcements.</div>';
+}
+
+/* ══ MY COURSES ══ */
+function renderMyCourses(){
+  var colors=['#dbeafe','#dcfce7','#fef3c7','#ede9fe','#ccfbf1'];
+  var icons=['📘','📗','📙','📕','📒'];
+  document.getElementById('myCoursesGrid').innerHTML = COURSES.map(function(c,i){
+    var gradeEntry = myGrades().find(function(g){return g.courseId===c.id;});
+    var attEntry   = myAtt().find(function(a){return a.courseId===c.id;});
+    var rate = attEntry&&attEntry.sessions ? Math.round(attEntry.present/attEntry.sessions*100)+'%' : '—';
+    return '<div class="course-card"><div class="course-card-top" style="background:'+colors[i%colors.length]+';">'+icons[i%icons.length]+'</div>'
+      +'<div class="course-card-body">'
+      +'<div class="course-card-title">'+c.code+'</div>'
+      +'<div class="course-card-sub">'+c.title+'</div>'
+      +'<div class="course-card-sub">'+c.instructor+'</div>'
+      +'<div style="display:flex;justify-content:space-between;margin-top:.5rem;font-size:.72rem;font-weight:700;">'
+      +'<span style="color:#6b7280;">Grade: <span style="color:'+(gradeEntry?( gradeEntry.grade>=75?'#15803d':'#dc2626'):'#9ca3af')+'">'+(gradeEntry?gradeEntry.grade.toFixed(1):'—')+'</span></span>'
+      +'<span style="color:#6b7280;">Att: <span style="color:#0d9488;">'+rate+'</span></span>'
+      +'</div></div></div>';
+  }).join('') || '<div style="color:#9ca3af;grid-column:1/-1;padding:2rem;text-align:center;">No courses available yet.</div>';
+}
+
+/* ══ MY GRADES ══ */
+function renderMyGrades(){
+  var grades = myGrades();
+  document.getElementById('myGradesTbody').innerHTML = grades.map(function(g){
+    var c=COURSES.find(function(x){return x.id===g.courseId;})||{code:'',title:'Unknown',instructor:''};
+    var rc=g.remarks==='Passed'?'pill pill-done':g.remarks==='Failed'?'pill pill-failed':'pill pill-draft';
+    return '<tr><td><div class="td-name">'+c.code+'</div><div class="td-sub">'+c.title+'</div></td>'
+      +'<td><div class="td-sub">'+c.instructor+'</div></td>'
+      +'<td>'+g.midterm+'</td><td>'+g.finals+'</td>'
+      +'<td style="font-weight:800;color:'+(g.grade>=75?'#15803d':'#dc2626')+';">'+g.grade.toFixed(1)+'</td>'
+      +'<td><span class="'+rc+'">'+g.remarks+'</span></td></tr>';
+  }).join('') || '<tr><td colspan="6" style="padding:2rem;text-align:center;color:#9ca3af;">No grades recorded yet.</td></tr>';
+}
+
+/* ══ ATTENDANCE ══ */
+function renderMyAttendance(){
+  var att = myAtt();
+  document.getElementById('myAttTbody').innerHTML = att.map(function(a){
+    var c=COURSES.find(function(x){return x.id===a.courseId;})||{code:'',title:'Unknown',instructor:''};
+    var rate=a.sessions?Math.round(a.present/a.sessions*100):0;
+    var barColor=rate>=90?'#10b981':rate>=75?'#f59e0b':'#ef4444';
+    return '<tr><td><div class="td-name">'+c.code+'</div><div class="td-sub">'+c.title+'</div></td>'
+      +'<td><div class="td-sub">'+c.instructor+'</div></td>'
+      +'<td>'+a.sessions+'</td><td>'+a.present+'</td><td>'+a.absent+'</td>'
+      +'<td><div style="display:flex;align-items:center;gap:.5rem;"><div class="att-bar-wrap"><div class="att-bar" style="width:'+rate+'%;background:'+barColor+';"></div></div><span style="font-size:.78rem;font-weight:800;color:'+barColor+';">'+rate+'%</span></div></td></tr>';
+  }).join('') || '<tr><td colspan="6" style="padding:2rem;text-align:center;color:#9ca3af;">No attendance records yet.</td></tr>';
+}
+
+/* ══ MATERIALS ══ */
+function renderMyMaterials(){
+  var mats = myMats();
+  var icons={Lecture:'📋',Reading:'📄',Video:'🎬',Assignment:'📝',Exam:'📊'};
+  var colors={Lecture:'#dbeafe',Reading:'#ede9fe',Video:'#dcfce7',Assignment:'#fef3c7',Exam:'#fee2e2'};
+  var grouped={};
+  mats.forEach(function(m){
+    var c=COURSES.find(function(x){return x.id===m.courseId;})||{code:'Unknown',title:''};
+    var key=c.code+'||'+c.title;
+    if(!grouped[key]) grouped[key]=[];
+    grouped[key].push({m:m,c:c});
+  });
+  var html='';
+  Object.keys(grouped).forEach(function(key){
+    var parts=key.split('||');
+    html+='<div class="dash-card" style="margin-bottom:1rem;">'
+      +'<div class="dash-card-header"><div class="dash-card-header-left">'
+      +'<div class="dash-card-icon dci-blue"><svg viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/></svg></div>'
+      +'<div><div class="dash-card-title">'+parts[0]+'</div><div class="dash-card-subtitle">'+parts[1]+'</div></div>'
+      +'</div></div><div class="dash-card-body">';
+    grouped[key].forEach(function(item){
+      html+='<div class="mat-card"><div class="mat-icon" style="background:'+(colors[item.m.type]||'#f3f4f6')+'">'+(icons[item.m.type]||'📁')+'</div>'
+        +'<div style="flex:1;min-width:0;"><div style="font-size:.84rem;font-weight:700;color:#111827;">'+item.m.title+'</div>'
+        +'<div style="font-size:.7rem;color:#9ca3af;">'+item.m.type+' · '+new Date(item.m.uploadedAt).toLocaleDateString('en-PH')+'</div></div>'
+        +'<span class="pill pill-active" style="font-size:.65rem;">'+item.m.type+'</span></div>';
+    });
+    html+='</div></div>';
+  });
+  document.getElementById('myMaterialsList').innerHTML = html || '<div class="dash-card"><div class="dash-card-body" style="text-align:center;color:#9ca3af;padding:2rem;">No materials available yet.</div></div>';
+}
+
+/* ══ ANNOUNCEMENTS ══ */
+function renderMyAnnouncements(){
+  document.getElementById('myAnnList').innerHTML = ANNOUNCEMENTS.map(function(a){
+    return '<div class="ann-item"><div class="ann-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2"><path d="M22 17H2a3 3 0 0 0 3-3V9a7 7 0 0 1 14 0v5a3 3 0 0 0 3 3zm-8.27 4a2 2 0 0 1-3.46 0"/></svg></div>'
+      +'<div><div style="font-size:.85rem;font-weight:700;color:#111827;">'+a.title+'</div>'
+      +'<div style="font-size:.78rem;color:#6b7280;margin-top:.2rem;line-height:1.5;">'+a.body+'</div>'
+      +'<div style="font-size:.68rem;color:#9ca3af;margin-top:.35rem;">'+a.audience+' · '+new Date(a.postedAt).toLocaleDateString('en-PH')+'</div></div></div>';
+  }).join('') || '<div style="color:#9ca3af;text-align:center;padding:2rem;">No announcements yet.</div>';
+}
+
+/* ══ MY ACCOUNT ══ */
+function stuResetPwdViewMode(){
+  document.getElementById('stuPwdViewBtns').style.display='';
+  document.getElementById('stuPwdEditSection').style.display='none';
+  document.getElementById('maCurrPwd').value='';
+  document.getElementById('maNewPwd').value='';
+  document.getElementById('maConfirmPwd').value='';
+}
+function stuEnablePwdEdit(){
+  document.getElementById('stuPwdViewBtns').style.display='none';
+  document.getElementById('stuPwdEditSection').style.display='';
+}
+function stuCancelPwdEdit(){ stuResetPwdViewMode(); }
+function renderMyAccount(){
+  if(!ME) return;
+  document.getElementById('maName').value = ME.name;
+  document.getElementById('maStudentId').value = ME.studentId||'—';
+  document.getElementById('maProg').value = ME.program;
+  document.getElementById('maEmail').value = ME.email;
+  document.getElementById('maDisplayName').textContent = ME.name;
+  document.getElementById('maProgram').textContent = ME.program+' · Student';
+  document.getElementById('maAvLetter').textContent = ME.name.charAt(0);
+  stuResetPwdViewMode();
+}
+function maSavePassword(){
+  var curr=document.getElementById('maCurrPwd').value,nw=document.getElementById('maNewPwd').value,conf=document.getElementById('maConfirmPwd').value;
+  if(!curr||!nw||!conf){showToast('Please fill all password fields.');return;}
+  if(nw.length<8){showToast('New password must be at least 8 characters.');return;}
+  if(nw!==conf){showToast('Passwords do not match.');return;}
+  var students=JSON.parse(localStorage.getItem('lmsStudents')||'[]');
+  var me=students.find(function(s){return s.email&&s.email.toLowerCase()===myEmail.toLowerCase();});
+  if(!me){showToast('Account not found.');return;}
+  if(me.password&&me.password!==curr){showToast('Current password is incorrect.');return;}
+  me.password=nw;
+  localStorage.setItem('lmsStudents',JSON.stringify(students));
+  showToast('Password changed successfully.');
+  stuResetPwdViewMode();
+}
+
+/* ══ Toast ══ */
+var toastTimer;
+function showToast(msg){
+  var t=document.getElementById('stuToast');t.textContent=msg;t.style.display='block';
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.style.display='none';},3000);
+}
+
+/* ══ Init ══ */
+document.getElementById('todayDate').textContent = new Date().toLocaleDateString('en-PH',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+(function init(){
+  if(ME){
+    document.getElementById('welcomeHeading').textContent = 'Welcome back, '+ME.name.split(',')[1].trim()+'!';
+    document.getElementById('welcomeSub').textContent = ME.program+' Student — '+new Date().getFullYear()+' Academic Year';
+    document.getElementById('sbName').textContent = ME.name;
+    document.getElementById('sidebarAv').textContent = ME.name.charAt(0);
+  }
+})();
+renderDashboard();
+</script>
+</body>
+</html>
+

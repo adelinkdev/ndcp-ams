@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="200" viewBox="0 0 400 200">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#122050"/><stop offset="100%" stop-color="#0d1a3e"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="200" fill="url(#bg)"/>
+  <!-- gear large -->
+  <g transform="translate(200,100)" opacity="0.15">
+    <circle r="55" fill="none" stroke="white" stroke-width="12"/>
+    <circle r="30" fill="none" stroke="white" stroke-width="8"/>
+    <rect x="-8" y="-70" width="16" height="30" rx="4" fill="white"/>
+    <rect x="-8" y="40" width="16" height="30" rx="4" fill="white"/>
+    <rect x="-70" y="-8" width="30" height="16" rx="4" fill="white"/>
+    <rect x="40" y="-8" width="30" height="16" rx="4" fill="white"/>
+    <rect x="-57" y="-57" width="22" height="22" rx="4" fill="white" transform="rotate(45 -57 -57) translate(-11,-11)"/>
+    <rect x="35" y="-57" width="22" height="22" rx="4" fill="white" transform="rotate(45 35 -57) translate(-11,-11)"/>
+    <rect x="-57" y="35" width="22" height="22" rx="4" fill="white" transform="rotate(45 -57 35) translate(-11,-11)"/>
+    <rect x="35" y="35" width="22" height="22" rx="4" fill="white" transform="rotate(45 35 35) translate(-11,-11)"/>
+  </g>
+  <!-- two people/handshake -->
+  <circle cx="130" cy="80" r="22" fill="rgba(255,255,255,0.15)"/>
+  <path d="M100,105 Q95,145 115,160 L145,160 Q165,145 160,105 Q145,98 130,98 Q115,98 100,105Z" fill="rgba(255,255,255,0.12)"/>
+  <circle cx="270" cy="80" r="22" fill="rgba(255,255,255,0.15)"/>
+  <path d="M240,105 Q235,145 255,160 L285,160 Q305,145 300,105 Q285,98 270,98 Q255,98 240,105Z" fill="rgba(255,255,255,0.12)"/>
+  <!-- hands meeting in middle -->
+  <ellipse cx="200" cy="130" rx="30" ry="12" fill="rgba(255,255,255,0.2)" transform="rotate(-15 200 130)"/>
+  <ellipse cx="200" cy="128" rx="28" ry="11" fill="rgba(255,255,255,0.15)" transform="rotate(15 200 128)"/>
+</svg>

@@ -1,0 +1,433 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In - NDCP Academic Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=21">
+  <style>
+    html, body { height: 100%; overflow: hidden; }
+    .auth-page {
+      grid-template-columns: 1fr 1fr;
+      min-height: 100vh;
+      margin-top: 0;
+      height: 100vh;
+      background:
+        linear-gradient(rgba(6,14,46,0.87), rgba(6,14,46,0.87)),
+        url('images/signin-bg.jpg') center/cover no-repeat;
+    }
+    .auth-panel-left {
+      top: 0;
+      height: 100vh;
+      background: transparent;
+    }
+    .auth-panel-right {
+      height: 100vh;
+      overflow-y: auto;
+      background: transparent;
+    }
+  </style>
+</head>
+<body>
+
+<main class="auth-page">
+
+  <!-- LEFT PANEL — Information -->
+  <div class="auth-panel-left">
+    <div class="auth-left-brand">
+      <div class="logo-group">
+        <img src="images/logo-ph.png" alt="Bagong Pilipinas" class="nav-logo" onerror="this.style.display='none'">
+        <img src="images/logo-ndcp.png" alt="NDCP" class="nav-logo" onerror="this.style.display='none'">
+        <div class="brand-text">
+          <span class="brand-name" style="color:#fff;">Academic Portal</span>
+          <span class="brand-tagline" style="color:rgba(255,255,255,0.4);">Admission is an Honor</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-left-main">
+      <h2>Welcome Back to Academic Portal</h2>
+      <p>Sign in to your workspace to manage your enrollment, academic records, and program information.</p>
+      <div class="auth-left-divider"></div>
+      <div class="auth-left-features">
+        <div class="auth-left-feat">
+          <div class="auth-left-feat-icon">
+            <svg viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/></svg>
+          </div>
+          <div class="auth-left-feat-text">
+            <strong>Graduate Degree (MNSA)</strong>
+            <span>Master in National Security Administration</span>
+          </div>
+        </div>
+        <div class="auth-left-feat">
+          <div class="auth-left-feat-icon">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6M9 12h6M9 15h4"/></svg>
+          </div>
+          <div class="auth-left-feat-text">
+            <strong>Executive Certificate (ECSS)</strong>
+            <span>Strategic Studies for senior leaders</span>
+          </div>
+        </div>
+        <div class="auth-left-feat">
+          <div class="auth-left-feat-icon">
+            <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+          </div>
+          <div class="auth-left-feat-text">
+            <strong>For Government Officials</strong>
+            <span>Military, civilian &amp; executive sector professionals</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-left-quote">
+      <p>"Shaping strategic leaders for national security since 1963."</p>
+      <cite>— National Defense College of the Philippines</cite>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL — Sign In Form -->
+  <div class="auth-panel-right">
+    <div class="auth-card">
+
+      <div style="margin-bottom:1.75rem;">
+        <h2 class="auth-heading">Sign In</h2>
+        <p class="auth-subheading" style="margin-bottom:0;">Enter your credentials to access your workspace</p>
+      </div>
+
+      <form id="signinForm" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="email">Email / Username</label>
+          <div class="input-wrap">
+            <span class="input-icon">
+              <svg viewBox="0 0 24 24" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+            </span>
+            <input type="text" id="email" class="form-input" placeholder="Enter your email or username" autocomplete="username">
+          </div>
+          <span class="field-error" id="emailError"></span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <div class="input-wrap">
+            <span class="input-icon">
+              <svg viewBox="0 0 24 24" stroke-width="1.8"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            </span>
+            <input type="password" id="password" class="form-input" placeholder="Enter your password" autocomplete="current-password">
+            <button type="button" class="input-eye" id="togglePwd" aria-label="Toggle password">
+              <svg id="eyeIcon" viewBox="0 0 24 24" stroke-width="1.8"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <span class="field-error" id="passwordError"></span>
+        </div>
+
+        <div class="forgot-row">
+          <a href="#" class="forgot-link" onclick="openForgotModal();return false;">Forgot Password?</a>
+        </div>
+
+        <div class="form-checkbox-wrap">
+          <input type="checkbox" id="privacyConsent">
+          <label for="privacyConsent">
+            <span style="display:block;font-weight:600;color:#111827;margin-bottom:0.25rem;">
+              I agree to the <a href="#" onclick="openLegalModal('privacy-notice.html','Privacy Notice');return false;">Privacy Notice</a> &amp; <a href="#" onclick="openLegalModal('terms-of-use.html','Terms of Use');return false;">Terms of Use</a>
+            </span>
+            <span style="display:block;font-size:0.73rem;color:#6b7280;line-height:1.5;">
+              Pursuant to R.A. 10173, I consent to the collection and processing of my personal information by NDCP.
+            </span>
+          </label>
+        </div>
+        <span class="field-error" id="consentError"></span>
+
+        <div id="credentialError" style="display:none;align-items:center;gap:0.6rem;background:#fef2f2;border:1.5px solid #fecaca;border-radius:10px;padding:0.75rem 1rem;margin-top:1rem;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.5" flex-shrink="0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <span style="font-size:0.82rem;color:#dc2626;font-weight:600;"></span>
+        </div>
+        <button type="submit" id="signInBtn" class="btn btn-primary btn-full" style="margin-top:1.25rem;opacity:0.45;cursor:not-allowed;" disabled>Sign In</button>
+        <p class="auth-footer-text">Don't have an account? <a href="create-account.html">Create Account</a></p>
+        <p class="auth-footer-text" style="margin-top:0.5rem;"><a href="index.html" style="color:#9ca3af;font-weight:500;">&#8592; Back to Home</a></p>
+      </form>
+    </div>
+  </div>
+
+</main>
+
+<script>
+  document.getElementById('togglePwd').addEventListener('click', function() {
+    const f = document.getElementById('password');
+    const icon = document.getElementById('eyeIcon');
+    if (f.type === 'password') {
+      f.type = 'text';
+      icon.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>';
+    } else {
+      f.type = 'password';
+      icon.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+    }
+  });
+
+  // Enable Sign In only when all three fields are satisfied
+  var signInBtn = document.getElementById('signInBtn');
+  function checkSignInReady() {
+    var emailOk   = document.getElementById('email').value.trim() !== '';
+    var passOk    = document.getElementById('password').value !== '';
+    var consentOk = document.getElementById('privacyConsent').checked;
+    var ready = emailOk && passOk && consentOk;
+    signInBtn.disabled       = !ready;
+    signInBtn.style.opacity  = ready ? '1' : '0.45';
+    signInBtn.style.cursor   = ready ? 'pointer' : 'not-allowed';
+  }
+  document.getElementById('email').addEventListener('input', checkSignInReady);
+  document.getElementById('password').addEventListener('input', checkSignInReady);
+  document.getElementById('privacyConsent').addEventListener('change', checkSignInReady);
+
+  // Credential error banner
+  function showCredentialError(msg) {
+    var el = document.getElementById('credentialError');
+    el.querySelector('span').textContent = msg;
+    el.style.display = 'flex';
+  }
+  function hideCredentialError() {
+    document.getElementById('credentialError').style.display = 'none';
+  }
+  document.getElementById('email').addEventListener('input', hideCredentialError);
+  document.getElementById('password').addEventListener('input', hideCredentialError);
+
+  document.getElementById('signinForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    hideCredentialError();
+
+    var email    = document.getElementById('email').value.trim();
+    var password = document.getElementById('password').value;
+
+    signInBtn.textContent = 'Signing in…';
+    signInBtn.disabled    = true;
+    signInBtn.style.opacity = '0.7';
+
+    // Role-based prototype credentials
+    var USERS = [
+      { email: 'applicant@ndcp.edu.ph',  password: 'NDCP@2026', role: 'Applicant',   redirect: 'application-panel.html' },
+      { email: 'registrar@ndcp.edu.ph',  password: 'NDCP@2026', role: 'Registrar',   redirect: 'dashboard-registrar.html' },
+      { email: 'superadmin@ndcp.edu.ph', password: 'NDCP@2026', role: 'Super Admin',  redirect: 'dashboard-admin.html' },
+      { email: 'lmsadmin@ndcp.edu.ph',   password: 'NDCP@2026', role: 'LMS Super Admin', redirect: 'dashboard-lms.html', _lms: true },
+    ];
+    setTimeout(function() {
+      /* Check static credentials first */
+      var match = USERS.find(function(u){ return u.email === email && u.password === password; });
+      /* Check dynamically created registrar accounts */
+      if(!match){
+        var regUsers = JSON.parse(localStorage.getItem('ndcpRegistrarUsers')||'[]');
+        var dynUser = regUsers.find(function(u){ return u.email===email && u.password===password && u.status==='Active'; });
+        if(dynUser) match={email:dynUser.email,role:'Registrar',redirect:'dashboard-registrar.html'};
+      }
+      /* Check dynamically created LMS accounts */
+      if(!match){
+        var lmsUsers = JSON.parse(localStorage.getItem('ndcpLmsUsers')||'[]');
+        var lmsUser = lmsUsers.find(function(u){ return u.email.toLowerCase()===email.toLowerCase() && u.password===password && u.status==='Active'; });
+        if(lmsUser) match={email:lmsUser.email,role:'LMS Super Admin',redirect:'dashboard-lms.html',_lms:true,_mustChange:lmsUser.mustChangePassword};
+      }
+      /* Check LMS student accounts */
+      if(!match){
+        var lmsStudents = JSON.parse(localStorage.getItem('lmsStudents')||'[]');
+        var lmsStu = lmsStudents.find(function(u){ return u.email&&u.email.toLowerCase()===email.toLowerCase() && u.password===password && u.status==='Active'; });
+        if(lmsStu) match={email:lmsStu.email,role:'LMS Student',redirect:'dashboard-lms-student.html'};
+      }
+      /* Check dynamically created applicant accounts */
+      if(!match){
+        var appAccounts = JSON.parse(localStorage.getItem('ndcpApplicantAccounts')||'[]');
+        var appUser = appAccounts.find(function(u){ return u.email===email.toLowerCase() && u.password===password; });
+        if(appUser) match={email:appUser.email,role:'Applicant',redirect:'application-panel.html'};
+      }
+      if (match) {
+        sessionStorage.setItem('ndcpRole', match.role);
+        sessionStorage.setItem('ndcpEmail', match.email);
+        /* Set subRole for registrars */
+        var regUsers2 = JSON.parse(localStorage.getItem('ndcpRegistrarUsers')||'[]');
+        if(match.role==='Registrar'){
+          var me = regUsers2.find(function(u){return u.email===match.email;});
+          sessionStorage.setItem('ndcpSubRole', me ? me.subRole : 'regular');
+          /* Check if first login — force password change */
+          if(me && me.mustChangePassword){
+            signInBtn.textContent = 'Sign In';
+            signInBtn.disabled = false;
+            signInBtn.style.opacity = '1';
+            showChangePwOverlay(match.email, match.redirect);
+            return;
+          }
+        }
+        /* Set subRole for LMS users */
+        if(match._lms){
+          sessionStorage.setItem('ndcpSubRole', 'lms-super');
+          if(match._mustChange){
+            signInBtn.textContent = 'Sign In';
+            signInBtn.disabled = false;
+            signInBtn.style.opacity = '1';
+            showChangePwOverlayLms(match.email, match.redirect);
+            return;
+          }
+        }
+        window.location.href = match.redirect;
+      } else {
+        showCredentialError('Incorrect email or password. Please try again.');
+        signInBtn.textContent = 'Sign In';
+        checkSignInReady();
+      }
+    }, 1000);
+  });
+
+  /* ── Force Password Change ── */
+  var pendingChangePwEmail = null, pendingChangePwRedirect = null;
+  var pendingChangePwSystem = 'rms';
+  function showChangePwOverlay(email, redirect){
+    pendingChangePwEmail = email;
+    pendingChangePwRedirect = redirect;
+    pendingChangePwSystem = 'rms';
+    document.getElementById('cpError').style.display='none';
+    document.getElementById('cpNewPw').value='';
+    document.getElementById('cpConfirmPw').value='';
+    document.getElementById('changePwOverlay').style.display='flex';
+  }
+  function showChangePwOverlayLms(email, redirect){
+    pendingChangePwEmail = email;
+    pendingChangePwRedirect = redirect;
+    pendingChangePwSystem = 'lms';
+    document.getElementById('cpError').style.display='none';
+    document.getElementById('cpNewPw').value='';
+    document.getElementById('cpConfirmPw').value='';
+    document.getElementById('changePwOverlay').style.display='flex';
+  }
+  function submitNewPassword(){
+    var newPw = document.getElementById('cpNewPw').value;
+    var confirmPw = document.getElementById('cpConfirmPw').value;
+    var errEl = document.getElementById('cpError');
+    if(newPw.length < 8){errEl.textContent='Password must be at least 8 characters.';errEl.style.display='block';return;}
+    if(newPw !== confirmPw){errEl.textContent='Passwords do not match.';errEl.style.display='block';return;}
+    var storageKey = pendingChangePwSystem === 'lms' ? 'ndcpLmsUsers' : 'ndcpRegistrarUsers';
+    var users = JSON.parse(localStorage.getItem(storageKey)||'[]');
+    var u = users.find(function(x){return x.email.toLowerCase()===pendingChangePwEmail.toLowerCase();});
+    if(u){ u.password=newPw; u.mustChangePassword=false; localStorage.setItem(storageKey,JSON.stringify(users)); }
+    document.getElementById('changePwOverlay').style.display='none';
+    window.location.href = pendingChangePwRedirect;
+  }
+</script>
+
+<!-- CHANGE PASSWORD OVERLAY (first login) -->
+<div id="changePwOverlay" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(6,14,46,0.75);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:1.5rem;">
+  <div style="background:#fff;border-radius:20px;width:100%;max-width:420px;padding:2rem 2rem 1.75rem;box-shadow:0 24px 64px rgba(0,0,0,0.3);">
+    <!-- Icon -->
+    <div style="width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#060e2e,#1B2B6B);display:flex;align-items:center;justify-content:center;margin-bottom:1.25rem;">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C9A227" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    </div>
+    <div style="font-size:1.15rem;font-weight:900;color:#111827;margin-bottom:0.35rem;">Set Your New Password</div>
+    <div style="font-size:0.8rem;color:#9ca3af;margin-bottom:1.5rem;line-height:1.5;">Your account was set up with a temporary password. Please create a new password to continue.</div>
+    <div style="margin-bottom:1rem;">
+      <label style="display:block;font-size:0.72rem;font-weight:800;text-transform:uppercase;letter-spacing:0.07em;color:#374151;margin-bottom:0.4rem;">New Password</label>
+      <input type="password" id="cpNewPw" placeholder="At least 8 characters" style="width:100%;padding:0.7rem 1rem;border:1.5px solid #e8ecf4;border-radius:10px;font-family:inherit;font-size:0.88rem;color:#111827;outline:none;box-sizing:border-box;" onfocus="this.style.borderColor='#1B2B6B'" onblur="this.style.borderColor='#e8ecf4'">
+    </div>
+    <div style="margin-bottom:1rem;">
+      <label style="display:block;font-size:0.72rem;font-weight:800;text-transform:uppercase;letter-spacing:0.07em;color:#374151;margin-bottom:0.4rem;">Confirm Password</label>
+      <input type="password" id="cpConfirmPw" placeholder="Re-enter your new password" style="width:100%;padding:0.7rem 1rem;border:1.5px solid #e8ecf4;border-radius:10px;font-family:inherit;font-size:0.88rem;color:#111827;outline:none;box-sizing:border-box;" onfocus="this.style.borderColor='#1B2B6B'" onblur="this.style.borderColor='#e8ecf4'" onkeydown="if(event.key==='Enter')submitNewPassword()">
+    </div>
+    <div id="cpError" style="display:none;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:0.55rem 0.85rem;font-size:0.78rem;color:#dc2626;margin-bottom:0.85rem;"></div>
+    <button onclick="submitNewPassword()" style="width:100%;padding:0.8rem;background:linear-gradient(135deg,#1B2B6B,#2D4A9E);border:none;border-radius:12px;font-family:inherit;font-size:0.88rem;font-weight:800;color:#fff;cursor:pointer;letter-spacing:0.02em;">Set Password &amp; Continue</button>
+  </div>
+</div>
+
+<!-- LEGAL MODAL -->
+<div id="legalModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(6,14,46,0.72);display:none;align-items:center;justify-content:center;padding:1.5rem;">
+  <div style="background:#fff;border-radius:16px;width:92vw;max-width:1100px;height:90vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,0.3);">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:1.25rem 2rem;border-bottom:1px solid #e8ecf4;flex-shrink:0;">
+      <span id="legalModalTitle" style="font-size:1.05rem;font-weight:800;color:#1B2B6B;"></span>
+      <button onclick="closeLegalModal()" style="background:none;border:none;cursor:pointer;font-size:1.4rem;color:#6b7280;line-height:1;padding:0.2rem 0.5rem;border-radius:6px;" onmouseover="this.style.background='#f3f4f6'" onmouseout="this.style.background='none'">&times;</button>
+    </div>
+    <iframe id="legalModalFrame" src="" style="flex:1;border:none;min-height:0;" title="Legal Document"></iframe>
+  </div>
+</div>
+
+<script>
+  function openLegalModal(src, title) {
+    var modal = document.getElementById('legalModal');
+    document.getElementById('legalModalTitle').textContent = title;
+    document.getElementById('legalModalFrame').src = src + '?embed=1';
+    modal.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+  }
+  function closeLegalModal() {
+    var modal = document.getElementById('legalModal');
+    modal.style.display = 'none';
+    document.getElementById('legalModalFrame').src = '';
+    document.body.style.overflow = '';
+  }
+  document.getElementById('legalModal').addEventListener('click', function(e) {
+    if (e.target === this) closeLegalModal();
+  });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') { closeLegalModal(); closeForgotModal(); }
+  });
+</script>
+
+<!-- FORGOT PASSWORD MODAL -->
+<div id="forgotModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(6,14,46,0.72);align-items:center;justify-content:center;padding:1.5rem;">
+  <div style="background:#fff;border-radius:16px;width:92vw;max-width:460px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,0.3);">
+    <!-- Header -->
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:1.25rem 1.75rem;border-bottom:1px solid #e8ecf4;">
+      <span style="font-size:1.05rem;font-weight:800;color:#1B2B6B;">Reset Password</span>
+      <button onclick="closeForgotModal()" style="background:none;border:none;cursor:pointer;font-size:1.4rem;color:#6b7280;line-height:1;padding:0.2rem 0.5rem;border-radius:6px;" onmouseover="this.style.background='#f3f4f6'" onmouseout="this.style.background='none'">&times;</button>
+    </div>
+    <!-- Body -->
+    <div style="padding:1.75rem 1.75rem 2rem;" id="forgotBody">
+      <p style="font-size:0.88rem;color:#6b7280;margin:0 0 1.5rem;line-height:1.6;">Enter your registered email address and we will send you a link to reset your password.</p>
+      <label style="display:block;font-size:0.75rem;font-weight:700;color:#374151;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:0.5rem;">Email Address</label>
+      <div style="position:relative;">
+        <span style="position:absolute;left:1rem;top:50%;transform:translateY(-50%);color:#9ca3af;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,12 2,6"/></svg>
+        </span>
+        <input type="email" id="forgotEmail" placeholder="yourname@email.com" style="width:100%;padding:0.75rem 1rem 0.75rem 2.5rem;border:1.5px solid #e5e7eb;border-radius:10px;font-size:0.9rem;font-family:inherit;outline:none;box-sizing:border-box;transition:border-color 0.2s;" onfocus="this.style.borderColor='#1B2B6B'" onblur="this.style.borderColor='#e5e7eb'">
+      </div>
+      <span id="forgotError" style="display:block;font-size:0.7rem;color:#dc2626;margin-top:0.4rem;min-height:1rem;"></span>
+      <button onclick="submitForgot()" style="margin-top:1rem;width:100%;padding:0.85rem;background:#1B2B6B;color:#fff;border:none;border-radius:10px;font-size:0.95rem;font-weight:700;font-family:inherit;cursor:pointer;transition:background 0.2s;" onmouseover="this.style.background='#243580'" onmouseout="this.style.background='#1B2B6B'">Send Reset Link</button>
+    </div>
+    <!-- Success state (hidden initially) -->
+    <div style="padding:2rem 1.75rem 2.25rem;text-align:center;display:none;" id="forgotSuccess">
+      <div style="width:56px;height:56px;background:#ecfdf5;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <p style="font-size:1rem;font-weight:700;color:#1B2B6B;margin:0 0 0.5rem;">Reset Link Sent!</p>
+      <p style="font-size:0.85rem;color:#6b7280;margin:0 0 1.5rem;line-height:1.6;">If that email is registered, you will receive a password reset link shortly. Check your inbox.</p>
+      <button onclick="closeForgotModal()" style="padding:0.7rem 2rem;background:#1B2B6B;color:#fff;border:none;border-radius:10px;font-size:0.9rem;font-weight:700;font-family:inherit;cursor:pointer;">Done</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  function openForgotModal() {
+    document.getElementById('forgotBody').style.display = 'block';
+    document.getElementById('forgotSuccess').style.display = 'none';
+    document.getElementById('forgotEmail').value = '';
+    document.getElementById('forgotError').textContent = '';
+    var m = document.getElementById('forgotModal');
+    m.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+  }
+  function closeForgotModal() {
+    document.getElementById('forgotModal').style.display = 'none';
+    document.body.style.overflow = '';
+  }
+  function submitForgot() {
+    var email = document.getElementById('forgotEmail').value.trim();
+    var err   = document.getElementById('forgotError');
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      err.textContent = 'Please enter a valid email address.';
+      return;
+    }
+    err.textContent = '';
+    document.getElementById('forgotBody').style.display = 'none';
+    document.getElementById('forgotSuccess').style.display = 'block';
+  }
+  document.getElementById('forgotModal').addEventListener('click', function(e) {
+    if (e.target === this) closeForgotModal();
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,1067 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account - Academic Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=21">
+  <style>
+    html, body { height: 100%; overflow: hidden; }
+    .auth-page {
+      grid-template-columns: 1fr 1fr;
+      min-height: 100vh;
+      margin-top: 0;
+      height: 100vh;
+      background:
+        linear-gradient(rgba(6,14,46,0.87), rgba(6,14,46,0.87)),
+        url('images/signin-bg.jpg') center/cover no-repeat;
+    }
+    .auth-panel-left {
+      top: 0;
+      height: 100vh;
+      background: transparent;
+    }
+    .auth-panel-right {
+      height: 100vh;
+      overflow-y: auto;
+      background: transparent;
+    }
+    .step { display: none; }
+    .step.active { display: block; }
+
+    .invite-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      background: #f3f4f6;
+      border-radius: 12px;
+      padding: 0.9rem 1rem;
+      margin-bottom: 1.2rem;
+      border: 1.5px solid #e5e7eb;
+    }
+    .invite-icon {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: #9ca3af;
+      color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.8rem; font-weight: 700;
+      flex-shrink: 0;
+    }
+    .invite-text { font-size: 0.78rem; color: #374151; line-height: 1.5; }
+    .invite-text strong { color: #1a1a2e; }
+
+    /* Name grid */
+    .name-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.6rem; }
+    .name-row .form-group { margin-bottom: 0; }
+
+    /* Birthday */
+    .birthday-row { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 0.6rem; }
+    .birthday-row .form-group { margin-bottom: 0; }
+
+    /* Sex + Mobile */
+    .sex-mobile-row { display: grid; grid-template-columns: 1fr 1.6fr; gap: 0.6rem; }
+    .sex-mobile-row .form-group { margin-bottom: 0; }
+
+    /* Password strength */
+    .pw-bar { flex: 1; height: 5px; border-radius: 50px; background: #e5e7eb; transition: background 0.3s; }
+    .pw-req { font-size: 0.74rem; color: #9ca3af; display: flex; align-items: center; gap: 0.4rem; transition: color 0.2s; }
+    .pw-req::before { content: ''; width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid #d1d5db; flex-shrink: 0; transition: all 0.2s; }
+    .pw-req.met { color: #16a34a; }
+    .pw-req.met::before { background: #16a34a; border-color: #16a34a; }
+
+    .form-select {
+      width: 100%;
+      padding: 0.78rem 1rem;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 50px;
+      font-size: 0.88rem;
+      color: #374151;
+      background: #f9fafb;
+      outline: none;
+      font-family: inherit;
+      cursor: pointer;
+      appearance: auto;
+      transition: border-color 0.2s;
+    }
+    .form-select:focus { border-color: #1B2B6B; background: #fff; }
+
+    /* Mobile prefix */
+    .mobile-wrap {
+      display: flex;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 50px;
+      overflow: hidden;
+      background: #f9fafb;
+      transition: border-color 0.2s;
+    }
+    .mobile-wrap:focus-within { border-color: #1B2B6B; background: #fff; }
+    .mobile-prefix {
+      padding: 0.78rem 0.9rem;
+      background: #f3f4f6;
+      border-right: 1.5px solid #e5e7eb;
+      font-size: 0.84rem;
+      color: #374151;
+      white-space: nowrap;
+      display: flex; align-items: center;
+    }
+    .mobile-input {
+      border: none; outline: none;
+      padding: 0.78rem 0.9rem;
+      font-size: 0.88rem; color: #374151;
+      background: transparent; width: 100%;
+      font-family: inherit;
+    }
+
+    .step-gap { display: flex; flex-direction: column; gap: 1rem; }
+
+    .plain-input {
+      width: 100%;
+      padding: 0.78rem 1rem;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 50px;
+      font-size: 0.88rem;
+      color: #374151;
+      background: #f9fafb;
+      outline: none;
+      font-family: inherit;
+      transition: border-color 0.2s;
+    }
+    .plain-input:focus { border-color: #1B2B6B; background: #fff; }
+    .plain-input::placeholder { color: #9ca3af; }
+
+    /* code icon input */
+    .code-wrap { position: relative; }
+    .code-icon {
+      position: absolute; left: 1rem; top: 50%; transform: translateY(-50%);
+      font-size: 0.78rem; font-family: monospace; color: #9ca3af;
+      pointer-events: none; z-index: 1;
+    }
+    .code-input { padding-left: 2.8rem !important; }
+
+    /* email icon */
+    .email-wrap { position: relative; }
+    .email-icon {
+      position: absolute; left: 1rem; top: 50%; transform: translateY(-50%);
+      pointer-events: none; z-index: 1;
+      display: flex; align-items: center;
+    }
+    .email-icon svg { width: 16px; height: 16px; stroke: #9ca3af; fill: none; stroke-width: 1.8; }
+    .email-input { padding-left: 2.8rem !important; }
+
+    /* Review section */
+    .review-section { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1.25rem; }
+    .review-group { border: 1.5px solid #E8ECF4; border-radius: 14px; overflow: hidden; }
+    .review-group-header {
+      display: flex; align-items: center; justify-content: space-between;
+      background: #F3F5FA; padding: 0.6rem 1rem;
+      border-bottom: 1px solid #E8ECF4;
+    }
+    .review-group-title { font-size: 0.65rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #0F1F5C; }
+    .review-edit-btn {
+      font-size: 0.72rem; font-weight: 700; color: #0F1F5C;
+      background: none; border: none; cursor: pointer; padding: 0;
+      text-decoration: underline;
+    }
+    .review-edit-btn:hover { color: #C9A227; }
+    .review-row {
+      display: flex; align-items: baseline; gap: 0.5rem;
+      padding: 0.55rem 1rem; border-bottom: 1px solid #F0F2F7;
+    }
+    .review-row:last-child { border-bottom: none; }
+    .review-label { font-size: 0.72rem; color: #9CA3AF; font-weight: 600; min-width: 90px; flex-shrink: 0; }
+    .review-value { font-size: 0.82rem; color: #1a1a2e; font-weight: 600; word-break: break-all; }
+
+    /* Success */
+    .success-hero {
+      background: linear-gradient(135deg, #060e2e, #1B2B6B);
+      border-radius: 16px;
+      padding: 2rem 1.5rem 1.75rem;
+      text-align: center;
+      margin-bottom: 1.25rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .success-hero::before {
+      content: '';
+      position: absolute;
+      top: -40px; right: -40px;
+      width: 130px; height: 130px;
+      background: rgba(255,255,255,0.04);
+      border-radius: 50%;
+    }
+    .success-hero::after {
+      content: '';
+      position: absolute;
+      bottom: -30px; left: -30px;
+      width: 100px; height: 100px;
+      background: rgba(255,255,255,0.03);
+      border-radius: 50%;
+    }
+    .success-check {
+      width: 56px; height: 56px; border-radius: 50%;
+      background: rgba(34,197,94,0.18);
+      border: 2px solid rgba(34,197,94,0.4);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 1rem;
+    }
+    .success-hero h3 {
+      font-size: 1.15rem; font-weight: 800; color: #fff;
+      margin: 0 0 0.35rem; letter-spacing: -0.01em;
+    }
+    .success-hero p {
+      font-size: 0.78rem; color: rgba(255,255,255,0.55);
+      margin: 0; line-height: 1.5;
+    }
+    .success-info-card {
+      background: #F8F9FC;
+      border: 1.5px solid #E8ECF4;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 1.25rem;
+    }
+    .success-info-row {
+      display: flex; align-items: center; gap: 0.75rem;
+      padding: 0.7rem 1rem;
+      border-bottom: 1px solid #F0F2F7;
+    }
+    .success-info-row:last-child { border-bottom: none; }
+    .success-info-icon {
+      width: 28px; height: 28px; border-radius: 8px;
+      background: #EFF2FC; display: flex; align-items: center;
+      justify-content: center; flex-shrink: 0;
+    }
+    .success-info-icon svg { width:14px;height:14px;stroke:#1B2B6B;fill:none;stroke-width:2.2; }
+    .success-info-label { font-size: 0.65rem; font-weight: 700; color: #9CA3AF; text-transform: uppercase; letter-spacing: 0.07em; }
+    .success-info-value { font-size: 0.82rem; font-weight: 700; color: #111827; }
+    .success-note {
+      display: flex; align-items: flex-start; gap: 0.6rem;
+      background: #FFF7ED; border: 1.5px solid #FED7AA;
+      border-radius: 10px; padding: 0.75rem 1rem;
+      margin-bottom: 1.25rem;
+      font-size: 0.75rem; color: #92400E; line-height: 1.5;
+    }
+    .btn-go-panel {
+      width: 100%; padding: 0.78rem 1rem;
+      background: linear-gradient(135deg, #1B2B6B, #2D4A9E);
+      color: #fff; font-family: inherit;
+      font-size: 0.88rem; font-weight: 800;
+      border: none; border-radius: 12px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+      transition: opacity 0.2s;
+      text-decoration: none;
+    }
+    .btn-go-panel:hover { opacity: 0.88; }
+  </style>
+</head>
+<body>
+
+
+<main class="auth-page">
+  <!-- LEFT PANEL -->
+  <div class="auth-panel-left">
+    <div class="auth-left-brand">
+      <div class="logo-group">
+        <img src="images/logo-ph.png" alt="Bagong Pilipinas" class="nav-logo" onerror="this.style.display='none'">
+        <img src="images/logo-ndcp.png" alt="NDCP" class="nav-logo" onerror="this.style.display='none'">
+        <div class="brand-text">
+          <span class="brand-name" style="color:#fff;">Academic Portal</span>
+          <span class="brand-tagline" style="color:rgba(255,255,255,0.4);">Admission is an Honor</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-left-main">
+      <h2>Create Your Account</h2>
+      <p>Complete the steps below to register for the NDCP Academic Portal.</p>
+      <div class="auth-left-divider"></div>
+      <div class="auth-step-list" id="stepList">
+        <div class="auth-step-item active" id="lstep1">
+          <div class="auth-step-num">1</div>
+          <div class="auth-step-label">
+            <strong>Verification</strong>
+            <span>Invitation code &amp; email</span>
+          </div>
+        </div>
+        <div class="auth-step-item" id="lstep2">
+          <div class="auth-step-num">2</div>
+          <div class="auth-step-label">
+            <strong>Personal Information</strong>
+            <span>Name, birthday &amp; contact</span>
+          </div>
+        </div>
+        <div class="auth-step-item" id="lstep3">
+          <div class="auth-step-num">3</div>
+          <div class="auth-step-label">
+            <strong>Academic Program</strong>
+            <span>Program &amp; sector selection</span>
+          </div>
+        </div>
+        <div class="auth-step-item" id="lstep4">
+          <div class="auth-step-num">4</div>
+          <div class="auth-step-label">
+            <strong>Credentials</strong>
+            <span>Username &amp; password</span>
+          </div>
+        </div>
+        <div class="auth-step-item" id="lstep5">
+          <div class="auth-step-num">5</div>
+          <div class="auth-step-label">
+            <strong>Review &amp; Confirm</strong>
+            <span>Verify your details</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-left-quote">
+      <p>"Admission is an Honor — a privilege earned through service and distinction."</p>
+      <cite>— NDCP Academic Portal</cite>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="auth-panel-right">
+  <div class="auth-card" style="max-width:460px;">
+
+    <!-- STEP 1 -->
+    <div class="step active" id="step1">
+      <h2 class="auth-heading">Create Account</h2>
+      <p class="auth-subheading">Enter the code from your administrator</p>
+
+      <div class="invite-banner">
+        <div class="invite-icon">!</div>
+        <p class="invite-text"><strong>Invitation only.</strong> Enter the verification code sent to your email to create your account.</p>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Invitation Code</label>
+        <div class="code-wrap">
+          <span class="code-icon">&lt;/&gt;</span>
+          <input type="text" id="inviteCode" class="plain-input code-input" placeholder="Enter Code" autocomplete="off">
+        </div>
+        <span class="field-error" id="inviteCodeError"></span>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <div class="email-wrap">
+          <span class="email-icon">
+            <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg>
+          </span>
+          <input type="email" id="regEmail" class="plain-input email-input" placeholder="Enter your email" autocomplete="email">
+        </div>
+        <span class="field-error" id="regEmailError"></span>
+      </div>
+
+      <div class="progress-dots">
+        <div class="dot active"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
+      </div>
+
+      <button class="btn btn-primary btn-full" id="btnStep1" onclick="goToStep(2)" disabled style="opacity:0.45;cursor:not-allowed;">Continue</button>
+      <p class="auth-footer-text">Already have an account? <a href="signin.html">Sign In</a></p>
+      <p class="auth-footer-text" style="margin-top:0.5rem;"><a href="index.html" style="color:#9ca3af;font-weight:500;">&#8592; Back to Home</a></p>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="step" id="step2">
+      <h2 class="auth-heading">Personal Information</h2>
+      <p class="auth-subheading">Enter the code from your administrator</p>
+
+      <div class="step-gap">
+        <div class="form-group" style="margin-bottom:0;">
+          <div class="name-row">
+            <div class="form-group">
+              <label class="form-label">First Name</label>
+              <input type="text" id="firstName" class="plain-input" placeholder="Juan">
+              <span class="field-error" id="firstNameError"></span>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Middle</label>
+              <input type="text" id="middleName" class="plain-input" placeholder="Santos">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Last Name</label>
+              <input type="text" id="lastName" class="plain-input" placeholder="Dela Cruz">
+              <span class="field-error" id="lastNameError"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">Birthday</label>
+          <div class="birthday-row">
+            <div class="form-group">
+              <select id="birthMonth" class="form-select">
+                <option value="">January</option>
+                <option>January</option><option>February</option><option>March</option>
+                <option>April</option><option>May</option><option>June</option>
+                <option>July</option><option>August</option><option>September</option>
+                <option>October</option><option>November</option><option>December</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <select id="birthDay" class="form-select">
+                <option value="">Day</option>
+                <script>for(var d=1;d<=31;d++) document.write('<option>'+d+'</option>')</script>
+              </select>
+            </div>
+            <div class="form-group">
+              <select id="birthYear" class="form-select">
+                <option value="">Year</option>
+                <script>var y=new Date().getFullYear()-16;for(;y>=1940;y--) document.write('<option>'+y+'</option>')</script>
+              </select>
+            </div>
+          </div>
+          <span class="field-error" id="birthdayError"></span>
+        </div>
+
+        <div class="sex-mobile-row">
+          <div class="form-group">
+            <label class="form-label">Sex</label>
+            <select id="sex" class="form-select">
+              <option value="">Select</option>
+              <option>Male</option><option>Female</option>
+            </select>
+            <span class="field-error" id="sexError"></span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Mobile</label>
+            <div class="mobile-wrap">
+              <span class="mobile-prefix">+63</span>
+              <input type="tel" id="mobile" class="mobile-input" placeholder="9XX XXX XXX" maxlength="10">
+            </div>
+            <span class="field-error" id="mobileError"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="progress-dots">
+        <div class="dot active"></div><div class="dot active"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
+      </div>
+      <div class="auth-actions">
+        <button class="btn-back" onclick="goToStep(1)">&#8592; Back</button>
+        <button class="btn-continue" id="btnStep2" onclick="goToStep(3)" disabled style="opacity:0.45;cursor:not-allowed;">Continue</button>
+      </div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="step" id="step3">
+      <h2 class="auth-heading">Academic Programs</h2>
+      <p class="auth-subheading">Choose your programs</p>
+
+      <div class="form-group">
+        <label class="form-label">Program/Course <span style="color:#dc2626">*</span></label>
+        <select id="program" class="form-select" style="border-radius:12px;">
+          <option value="">Select</option>
+          <option value="MNSA">Master in National Security Administration (MNSA)</option>
+          <option value="ECSS">Executive Certificate in Strategic Studies (ECSS)</option>
+        </select>
+        <span class="field-error" id="programError"></span>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Sector <span style="color:#dc2626">*</span></label>
+        <select id="sector" class="form-select" style="border-radius:12px;">
+          <option value="">Select</option>
+          <option value="military">Military</option>
+          <option value="government">Government</option>
+          <option value="private">Private Sector</option>
+          <option value="academe">Academe</option>
+          <option value="ngo">NGO / CSO</option>
+          <option value="international">International</option>
+        </select>
+        <span class="field-error" id="sectorError"></span>
+      </div>
+
+      <div class="progress-dots">
+        <div class="dot active"></div><div class="dot active"></div><div class="dot active"></div><div class="dot"></div><div class="dot"></div>
+      </div>
+      <div class="auth-actions">
+        <button class="btn-back" onclick="goToStep(2)">&#8592; Back</button>
+        <button class="btn-continue" id="btnStep3" onclick="goToStep(4)" disabled style="opacity:0.45;cursor:not-allowed;">Continue</button>
+      </div>
+    </div>
+
+    <!-- STEP 4 -->
+    <div class="step" id="step4">
+      <h2 class="auth-heading">Set up Credentials</h2>
+      <p class="auth-subheading">Choose your login details</p>
+
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <div class="input-wrap">
+          <span class="input-icon">
+            <svg viewBox="0 0 24 24" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          </span>
+          <input type="text" id="username" class="form-input" placeholder="Enter your email or username" autocomplete="username">
+        </div>
+        <span class="field-error" id="usernameError"></span>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <div class="input-wrap">
+          <span class="input-icon">
+            <svg viewBox="0 0 24 24" stroke-width="1.8"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          </span>
+          <input type="password" id="newPassword" class="form-input" placeholder="Enter your password" autocomplete="new-password">
+          <button type="button" class="input-eye" onclick="togglePass('newPassword', this)">
+            <svg viewBox="0 0 24 24" stroke-width="1.8"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <span class="field-error" id="newPasswordError"></span>
+
+        <!-- Password strength -->
+        <div id="pwStrengthWrap" style="margin-top:0.6rem;display:none;">
+          <div style="display:flex;gap:4px;margin-bottom:0.55rem;">
+            <div class="pw-bar" id="pwBar1"></div>
+            <div class="pw-bar" id="pwBar2"></div>
+            <div class="pw-bar" id="pwBar3"></div>
+            <div class="pw-bar" id="pwBar4"></div>
+            <div class="pw-bar" id="pwBar5"></div>
+          </div>
+          <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:0.28rem;">
+            <li class="pw-req" id="req-len">At least 8 characters</li>
+            <li class="pw-req" id="req-upper">One uppercase letter</li>
+            <li class="pw-req" id="req-lower">One lowercase letter</li>
+            <li class="pw-req" id="req-num">One number</li>
+            <li class="pw-req" id="req-special">One special character (!@#$%)</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Confirm Password</label>
+        <div class="input-wrap">
+          <span class="input-icon">
+            <svg viewBox="0 0 24 24" stroke-width="1.8"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          </span>
+          <input type="password" id="confirmPassword" class="form-input" placeholder="Re-enter your password" autocomplete="new-password">
+          <button type="button" class="input-eye" onclick="togglePass('confirmPassword', this)">
+            <svg viewBox="0 0 24 24" stroke-width="1.8"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <span class="field-error" id="confirmPasswordError"></span>
+        <div id="pwMatchIndicator" style="display:none;align-items:center;gap:0.4rem;margin-top:0.45rem;font-size:0.78rem;font-weight:600;"></div>
+      </div>
+
+      <div class="form-checkbox-wrap">
+        <input type="checkbox" id="credConsent">
+        <label for="credConsent">
+          <span style="display:block;font-weight:600;color:#111827;margin-bottom:0.25rem;">
+            I agree to the <a href="#" onclick="openLegalModal('privacy-notice.html','Privacy Notice');return false;">Privacy Notice</a> &amp; <a href="#" onclick="openLegalModal('terms-of-use.html','Terms of Use');return false;">Terms of Use</a>
+          </span>
+          <span style="display:block;font-size:0.73rem;color:#6b7280;line-height:1.5;">
+            Pursuant to R.A. 10173, I consent to the collection and processing of my personal information by NDCP.
+          </span>
+        </label>
+      </div>
+      <span class="field-error" id="credConsentError"></span>
+
+      <div class="progress-dots">
+        <div class="dot active"></div><div class="dot active"></div><div class="dot active"></div><div class="dot active"></div><div class="dot"></div>
+      </div>
+      <div class="auth-actions">
+        <button class="btn-back" onclick="goToStep(3)">&#8592; Back</button>
+        <button class="btn-continue" id="btnStep4" onclick="goToStep(5)" disabled style="opacity:0.45;cursor:not-allowed;">Review &amp; Confirm</button>
+      </div>
+    </div>
+
+    <!-- STEP 5: Review & Confirm -->
+    <div class="step" id="step5">
+      <h2 class="auth-heading">Review &amp; Confirm</h2>
+      <p class="auth-subheading">Please verify all your details before submitting</p>
+
+      <div class="review-section">
+        <div class="review-group">
+          <div class="review-group-header">
+            <span class="review-group-title">Verification</span>
+            <button class="review-edit-btn" onclick="goToStep(1)">Edit</button>
+          </div>
+          <div class="review-row"><span class="review-label">Invitation Code</span><span class="review-value" id="rv-code">—</span></div>
+          <div class="review-row"><span class="review-label">Email</span><span class="review-value" id="rv-email">—</span></div>
+        </div>
+
+        <div class="review-group">
+          <div class="review-group-header">
+            <span class="review-group-title">Personal Information</span>
+            <button class="review-edit-btn" onclick="goToStep(2)">Edit</button>
+          </div>
+          <div class="review-row"><span class="review-label">Full Name</span><span class="review-value" id="rv-name">—</span></div>
+          <div class="review-row"><span class="review-label">Birthday</span><span class="review-value" id="rv-birthday">—</span></div>
+          <div class="review-row"><span class="review-label">Sex</span><span class="review-value" id="rv-sex">—</span></div>
+          <div class="review-row"><span class="review-label">Mobile</span><span class="review-value" id="rv-mobile">—</span></div>
+        </div>
+
+        <div class="review-group">
+          <div class="review-group-header">
+            <span class="review-group-title">Academic Program</span>
+            <button class="review-edit-btn" onclick="goToStep(3)">Edit</button>
+          </div>
+          <div class="review-row"><span class="review-label">Program</span><span class="review-value" id="rv-program">—</span></div>
+          <div class="review-row"><span class="review-label">Sector</span><span class="review-value" id="rv-sector">—</span></div>
+        </div>
+
+        <div class="review-group">
+          <div class="review-group-header">
+            <span class="review-group-title">Credentials</span>
+            <button class="review-edit-btn" onclick="goToStep(4)">Edit</button>
+          </div>
+          <div class="review-row"><span class="review-label">Username</span><span class="review-value" id="rv-username">—</span></div>
+          <div class="review-row"><span class="review-label">Password</span><span class="review-value" id="rv-password">—</span></div>
+        </div>
+      </div>
+
+      <div class="progress-dots">
+        <div class="dot active"></div><div class="dot active"></div><div class="dot active"></div><div class="dot active"></div><div class="dot active"></div>
+      </div>
+      <div class="auth-actions">
+        <button class="btn-back" onclick="goToStep(4)">&#8592; Back</button>
+        <button class="btn-continue" id="submitBtn" onclick="submitForm()">Submit</button>
+      </div>
+    </div>
+
+    <!-- STEP 6: Success -->
+    <div class="step" id="step6">
+
+      <!-- Hero banner -->
+      <div class="success-hero">
+        <div class="success-check">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.8"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <h3>Account Created Successfully!</h3>
+        <p>Your NDCP Academic Portal account is ready.<br>Sign in with your credentials to begin.</p>
+      </div>
+
+      <!-- Account summary -->
+      <div class="success-info-card">
+        <div class="success-info-row">
+          <div class="success-info-icon">
+            <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </div>
+          <div>
+            <div class="success-info-label">Full Name</div>
+            <div class="success-info-value" id="sc-name">—</div>
+          </div>
+        </div>
+        <div class="success-info-row">
+          <div class="success-info-icon">
+            <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          </div>
+          <div>
+            <div class="success-info-label">Email Address</div>
+            <div class="success-info-value" id="sc-email">—</div>
+          </div>
+        </div>
+        <div class="success-info-row">
+          <div class="success-info-icon">
+            <svg viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+          </div>
+          <div>
+            <div class="success-info-label">Program</div>
+            <div class="success-info-value" id="sc-program">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Note -->
+      <div class="success-note">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2.2" style="flex-shrink:0;margin-top:1px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span>Please sign in using your registered email and password. Your invitation code has been marked as used.</span>
+      </div>
+
+      <!-- CTA -->
+      <a href="signin.html" class="btn-go-panel">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+        Sign In to Application Panel
+      </a>
+
+    </div>
+
+  </div>
+  </div><!-- end auth-panel-right -->
+</main>
+
+
+<script>
+  function showStep(n) {
+    document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+    document.getElementById('step' + n).classList.add('active');
+    for (var i = 1; i <= 5; i++) {
+      var el = document.getElementById('lstep' + i);
+      if (!el) continue;
+      el.classList.remove('active', 'done');
+      if (i < n) el.classList.add('done');
+      else if (i === n) el.classList.add('active');
+    }
+    document.querySelector('.auth-panel-right').scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function populateReview() {
+    var code = document.getElementById('inviteCode').value;
+    document.getElementById('rv-code').textContent = code ? code.substring(0,3) + '***' : '—';
+    document.getElementById('rv-email').textContent = document.getElementById('regEmail').value || '—';
+
+    var fn = document.getElementById('firstName').value;
+    var mn = document.getElementById('middleName').value;
+    var ln = document.getElementById('lastName').value;
+    document.getElementById('rv-name').textContent = [fn, mn, ln].filter(Boolean).join(' ') || '—';
+
+    var month = document.getElementById('birthMonth').value;
+    var day = document.getElementById('birthDay').value;
+    var year = document.getElementById('birthYear').value;
+    document.getElementById('rv-birthday').textContent = (month && day && year) ? month + ' ' + day + ', ' + year : '—';
+    document.getElementById('rv-sex').textContent = document.getElementById('sex').value || '—';
+    var mob = document.getElementById('mobile').value;
+    document.getElementById('rv-mobile').textContent = mob ? '+63 ' + mob : '—';
+
+    var prog = document.getElementById('program');
+    document.getElementById('rv-program').textContent = prog.options[prog.selectedIndex]?.text || '—';
+    var sec = document.getElementById('sector');
+    document.getElementById('rv-sector').textContent = sec.options[sec.selectedIndex]?.text || '—';
+
+    document.getElementById('rv-username').textContent = document.getElementById('username').value || '—';
+    var pass = document.getElementById('newPassword').value;
+    document.getElementById('rv-password').textContent = pass ? '•'.repeat(Math.min(pass.length, 10)) : '—';
+  }
+
+  function clearErrors() {
+    document.querySelectorAll('.field-error').forEach(el => el.textContent = '');
+  }
+
+  function goToStep(n) {
+    clearErrors();
+    if (n === 2 && !validateStep1()) return;
+    if (n === 3 && !validateStep2()) return;
+    if (n === 4 && !validateStep3()) return;
+    if (n === 5 && !validateStep4()) return;
+    if (n === 5) populateReview();
+    showStep(n);
+  }
+
+  // Valid invitation codes (prototype)
+  var VALID_CODES = ['NDCP05', 'NDCP-ECSS-01'];
+  function getStoredCodes(){ return JSON.parse(localStorage.getItem('ndcpInviteCodes')||'[]'); }
+  function findValidStoredCode(code){
+    var now=new Date();
+    return getStoredCodes().find(function(c){
+      return c.code===code.toUpperCase() && c.status!=='Used' && (!c.expiresAt||new Date(c.expiresAt)>=now);
+    });
+  }
+  function isCodeValid(code){
+    if(VALID_CODES.includes(code)||VALID_CODES.includes(code.toUpperCase())) return true;
+    return !!findValidStoredCode(code);
+  }
+  function markCodeUsed(code,email){
+    var codes=getStoredCodes();
+    var c=codes.find(function(x){return x.code===code.toUpperCase();});
+    if(c){ c.status='Used'; c.usedBy=email; localStorage.setItem('ndcpInviteCodes',JSON.stringify(codes)); }
+  }
+
+  function setBtn(id, ready) {
+    var btn = document.getElementById(id);
+    if (!btn) return;
+    btn.disabled       = !ready;
+    btn.style.opacity  = ready ? '1' : '0.45';
+    btn.style.cursor   = ready ? 'pointer' : 'not-allowed';
+  }
+
+  function checkStep1() {
+    var code  = document.getElementById('inviteCode').value.trim();
+    var email = document.getElementById('regEmail').value.trim();
+    var codeOk  = isCodeValid(code);
+    var emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    setBtn('btnStep1', codeOk && emailOk);
+    // Show code error live if typed something wrong
+    var codeErr = document.getElementById('inviteCodeError');
+    if (code && !codeOk) {
+      codeErr.textContent = 'Invalid invitation code.';
+    } else {
+      codeErr.textContent = '';
+    }
+  }
+
+  function checkStep2() {
+    var fn  = document.getElementById('firstName').value.trim();
+    var ln  = document.getElementById('lastName').value.trim();
+    var bm  = document.getElementById('birthMonth').value;
+    var bd  = document.getElementById('birthDay').value;
+    var by  = document.getElementById('birthYear').value;
+    var sex = document.getElementById('sex').value;
+    var mob = document.getElementById('mobile').value.replace(/\s/g,'');
+    setBtn('btnStep2', fn && ln && bm && bd && by && sex && /^9\d{9}$/.test(mob));
+  }
+
+  function checkStep3() {
+    var prog = document.getElementById('program').value;
+    var sec  = document.getElementById('sector').value;
+    setBtn('btnStep3', prog && sec);
+  }
+
+  function checkStep4() {
+    var user    = document.getElementById('username').value.trim();
+    var pass    = document.getElementById('newPassword').value;
+    var confirm = document.getElementById('confirmPassword').value;
+    var consent = document.getElementById('credConsent').checked;
+    setBtn('btnStep4', user && pass.length >= 8 && pass === confirm && consent);
+  }
+
+  // Attach live listeners
+  ['inviteCode','regEmail'].forEach(function(id) {
+    document.getElementById(id).addEventListener('input', checkStep1);
+  });
+  ['firstName','middleName','lastName','birthMonth','birthDay','birthYear','sex','mobile'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', checkStep2);
+  });
+  ['program','sector'].forEach(function(id) {
+    document.getElementById(id).addEventListener('change', checkStep3);
+  });
+  ['username','newPassword','confirmPassword'].forEach(function(id) {
+    document.getElementById(id).addEventListener('input', checkStep4);
+  });
+  document.getElementById('credConsent').addEventListener('change', checkStep4);
+
+  // Confirm password match indicator
+  document.getElementById('confirmPassword').addEventListener('input', function() {
+    var pass    = document.getElementById('newPassword').value;
+    var confirm = this.value;
+    var el      = document.getElementById('pwMatchIndicator');
+    if (!confirm) { el.style.display = 'none'; return; }
+    var matched = pass === confirm;
+    el.style.display  = 'flex';
+    el.style.color    = matched ? '#16a34a' : '#dc2626';
+    el.innerHTML = matched
+      ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Passwords match'
+      : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> Passwords do not match';
+  });
+
+  // Password strength meter
+  document.getElementById('newPassword').addEventListener('input', function() {
+    var val = this.value;
+    var wrap = document.getElementById('pwStrengthWrap');
+    wrap.style.display = val ? 'block' : 'none';
+
+    var checks = {
+      len:     val.length >= 8,
+      upper:   /[A-Z]/.test(val),
+      lower:   /[a-z]/.test(val),
+      num:     /[0-9]/.test(val),
+      special: /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(val)
+    };
+
+    ['len','upper','lower','num','special'].forEach(function(k) {
+      document.getElementById('req-' + k).classList.toggle('met', checks[k]);
+    });
+
+    var score = Object.values(checks).filter(Boolean).length;
+    var colors = ['', '#ef4444', '#f97316', '#eab308', '#84cc16', '#16a34a'];
+    for (var i = 1; i <= 5; i++) {
+      document.getElementById('pwBar' + i).style.background = i <= score ? colors[score] : '#e5e7eb';
+    }
+  });
+
+  function validateStep1() {
+    let ok = true;
+    var code = document.getElementById('inviteCode').value.trim();
+    if (!code) {
+      document.getElementById('inviteCodeError').textContent = 'Invitation code is required.';
+      ok = false;
+    } else if (!isCodeValid(code)) {
+      document.getElementById('inviteCodeError').textContent = 'Invalid, already used, or expired invitation code.';
+      ok = false;
+    }
+    const email = document.getElementById('regEmail').value.trim();
+    if (!email) {
+      document.getElementById('regEmailError').textContent = 'Email address is required.';
+      ok = false;
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      document.getElementById('regEmailError').textContent = 'Please enter a valid email address.';
+      ok = false;
+    }
+    return ok;
+  }
+
+  function validateStep2() {
+    let ok = true;
+    if (!document.getElementById('firstName').value.trim()) {
+      document.getElementById('firstNameError').textContent = 'Required.';
+      ok = false;
+    }
+    if (!document.getElementById('lastName').value.trim()) {
+      document.getElementById('lastNameError').textContent = 'Required.';
+      ok = false;
+    }
+    if (!document.getElementById('birthDay').value || !document.getElementById('birthYear').value) {
+      document.getElementById('birthdayError').textContent = 'Please complete your birthday.';
+      ok = false;
+    }
+    if (!document.getElementById('sex').value) {
+      document.getElementById('sexError').textContent = 'Required.';
+      ok = false;
+    }
+    const mob = document.getElementById('mobile').value.replace(/\s/g,'');
+    if (!mob) {
+      document.getElementById('mobileError').textContent = 'Mobile number is required.';
+      ok = false;
+    } else if (!/^9\d{9}$/.test(mob)) {
+      document.getElementById('mobileError').textContent = 'Enter a valid number (e.g. 9123456789).';
+      ok = false;
+    }
+    return ok;
+  }
+
+  function validateStep3() {
+    let ok = true;
+    if (!document.getElementById('program').value) {
+      document.getElementById('programError').textContent = 'Please select a program.';
+      ok = false;
+    }
+    if (!document.getElementById('sector').value) {
+      document.getElementById('sectorError').textContent = 'Please select a sector.';
+      ok = false;
+    }
+    return ok;
+  }
+
+  function validateStep4() {
+    let ok = true;
+    if (!document.getElementById('username').value.trim()) {
+      document.getElementById('usernameError').textContent = 'Username is required.';
+      ok = false;
+    }
+    const pass = document.getElementById('newPassword').value;
+    if (pass.length < 8) {
+      document.getElementById('newPasswordError').textContent = 'Password must be at least 8 characters.';
+      ok = false;
+    }
+    if (pass !== document.getElementById('confirmPassword').value) {
+      document.getElementById('confirmPasswordError').textContent = 'Passwords do not match.';
+      ok = false;
+    }
+    if (!document.getElementById('credConsent').checked) {
+      document.getElementById('credConsentError').textContent = 'You must agree to the Privacy Policy.';
+      ok = false;
+    }
+    return ok;
+  }
+
+  function submitForm() {
+    clearErrors();
+    const btn = document.getElementById('submitBtn');
+    btn.textContent = 'Submitting…';
+    btn.disabled = true;
+    setTimeout(() => {
+      btn.textContent = 'Submit';
+      btn.disabled = false;
+
+      var code     = document.getElementById('inviteCode').value.trim().toUpperCase();
+      var email    = document.getElementById('regEmail').value.trim().toLowerCase();
+      var fn       = document.getElementById('firstName').value.trim();
+      var mn       = document.getElementById('middleName').value.trim();
+      var ln       = document.getElementById('lastName').value.trim();
+      var fullName = [ln.toUpperCase(), fn + (mn ? ' ' + mn.charAt(0)+'.' : '')].filter(Boolean).join(', ');
+      var program  = document.getElementById('program').value;
+      var sector   = document.getElementById('sector').options[document.getElementById('sector').selectedIndex].text;
+      var password = document.getElementById('newPassword').value;
+
+      /* Save account to localStorage so signin.html can authenticate it */
+      var accounts = JSON.parse(localStorage.getItem('ndcpApplicantAccounts')||'[]');
+      /* Prevent duplicate emails */
+      accounts = accounts.filter(function(a){ return a.email !== email; });
+      var bm=document.getElementById('birthMonth').value;
+      var bd=document.getElementById('birthDay').value;
+      var by=document.getElementById('birthYear').value;
+      var dobStr=bm&&bd&&by?(bm+'/'+bd+'/'+by):'';
+      accounts.push({
+        email:      email,
+        password:   password,
+        name:       fullName,
+        firstName:  fn,
+        middleName: document.getElementById('middleName').value.trim(),
+        lastName:   ln,
+        sex:        document.getElementById('sex').value,
+        dob:        dobStr,
+        mobile:     '+63 '+document.getElementById('mobile').value.replace(/\s/g,''),
+        program:    program,
+        sector:     sector,
+        createdAt:  new Date().toISOString()
+      });
+      localStorage.setItem('ndcpApplicantAccounts', JSON.stringify(accounts));
+
+      markCodeUsed(code, email);
+
+      /* Populate success summary */
+      var progEl = document.getElementById('program');
+      var progText = progEl.options[progEl.selectedIndex] ? progEl.options[progEl.selectedIndex].text : program;
+      document.getElementById('sc-name').textContent = fullName || '—';
+      document.getElementById('sc-email').textContent = email || '—';
+      document.getElementById('sc-program').textContent = progText || '—';
+
+      showStep(6);
+    }, 900);
+  }
+
+  function togglePass(id, btn) {
+    const f = document.getElementById(id);
+    const svg = btn.querySelector('svg');
+    if (f.type === 'password') {
+      f.type = 'text';
+      svg.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>';
+    } else {
+      f.type = 'password';
+      svg.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+    }
+  }
+</script>
+
+<!-- LEGAL MODAL -->
+<div id="legalModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(6,14,46,0.72);align-items:center;justify-content:center;padding:1.5rem;">
+  <div style="background:#fff;border-radius:16px;width:92vw;max-width:1100px;height:90vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,0.3);">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:1.25rem 2rem;border-bottom:1px solid #e8ecf4;flex-shrink:0;">
+      <span id="legalModalTitle" style="font-size:1.05rem;font-weight:800;color:#0F1F5C;"></span>
+      <button onclick="closeLegalModal()" style="background:none;border:none;cursor:pointer;font-size:1.4rem;color:#6b7280;line-height:1;padding:0.2rem 0.5rem;border-radius:6px;" onmouseover="this.style.background='#f3f4f6'" onmouseout="this.style.background='none'">&times;</button>
+    </div>
+    <iframe id="legalModalFrame" src="" style="flex:1;border:none;min-height:0;" title="Legal Document"></iframe>
+  </div>
+</div>
+
+<script>
+  function openLegalModal(src, title) {
+    document.getElementById('legalModalTitle').textContent = title;
+    document.getElementById('legalModalFrame').src = src + '?embed=1';
+    var m = document.getElementById('legalModal');
+    m.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+  }
+  function closeLegalModal() {
+    document.getElementById('legalModal').style.display = 'none';
+    document.getElementById('legalModalFrame').src = '';
+    document.body.style.overflow = '';
+  }
+  document.getElementById('legalModal').addEventListener('click', function(e) {
+    if (e.target === this) closeLegalModal();
+  });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeLegalModal();
+  });
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
