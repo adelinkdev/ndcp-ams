@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TeamViewer QuickSupport — Student Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+  background: #d1d5db;
+  color: #111;
+  font-size: 11pt;
+  line-height: 1.65;
+}
+
+/* ── PAGE SHELL ── */
+.page {
+  width: 210mm;
+  min-height: 297mm;
+  background: #fff;
+  margin: 12mm auto;
+  position: relative;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.18);
+  display: flex;
+  flex-direction: column;
+  page-break-after: always;
+}
+
+/* ── COVER PAGE ── */
+.cover {
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 297mm;
+  position: relative;
+  overflow: hidden;
+}
+.cover-top-bar {
+  width: 100%;
+  background: #1B2B6B;
+  padding: 10mm 14mm 8mm;
+  text-align: center;
+  position: relative;
+}
+.cover-top-bar::after {
+  content: '';
+  display: block;
+  width: 60px;
+  height: 3px;
+  background: #C9A227;
+  margin: 6mm auto 0;
+}
+.cover-republic {
+  font-size: 8pt;
+  font-weight: 600;
+  color: rgba(255,255,255,0.7);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 1mm;
+}
+.cover-org {
+  font-size: 13pt;
+  font-weight: 800;
+  color: #fff;
+  line-height: 1.25;
+  margin-bottom: 1mm;
+}
+.cover-address {
+  font-size: 7.5pt;
+  color: rgba(255,255,255,0.55);
+  letter-spacing: 0.04em;
+}
+.cover-logos {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8mm;
+  margin: 10mm 0 8mm;
+}
+.cover-logos img {
+  width: 24mm;
+  height: 24mm;
+  object-fit: contain;
+}
+.cover-logo-placeholder {
+  width: 24mm; height: 24mm;
+  border-radius: 50%;
+  background: #e5e7eb;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 7pt; color: #9ca3af; font-weight: 600;
+}
+.cover-label {
+  font-size: 7.5pt;
+  font-weight: 800;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: #C9A227;
+  margin-bottom: 2mm;
+  text-align: center;
+}
+.cover-title {
+  font-size: 28pt;
+  font-weight: 900;
+  color: #1B2B6B;
+  text-align: center;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  margin-bottom: 3mm;
+}
+.cover-subtitle {
+  font-size: 10pt;
+  color: #6b7280;
+  text-align: center;
+  margin-bottom: 10mm;
+}
+.cover-divider {
+  width: 40mm;
+  height: 2px;
+  background: #C9A227;
+  margin: 0 auto 10mm;
+}
+.cover-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 20mm;
+  width: 100%;
+}
+.cover-property {
+  border: 1.5pt solid #1B2B6B;
+  border-radius: 3mm;
+  padding: 6mm 10mm;
+  text-align: center;
+  margin-bottom: 10mm;
+}
+.cover-property-label {
+  font-size: 7pt;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #9ca3af;
+  margin-bottom: 2mm;
+}
+.cover-property-name {
+  font-size: 11pt;
+  font-weight: 800;
+  color: #1B2B6B;
+  line-height: 1.4;
+}
+.cover-property-addr {
+  font-size: 8pt;
+  color: #6b7280;
+  margin-top: 1mm;
+}
+.cover-bottom-bar {
+  width: 100%;
+  padding: 5mm 14mm;
+  background: #f9fafb;
+  border-top: 1pt solid #e5e7eb;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.cover-est {
+  font-size: 8pt;
+  color: #9ca3af;
+  font-weight: 600;
+}
+.cover-version {
+  font-size: 7pt;
+  color: #9ca3af;
+}
+
+/* ── RUNNING HEADER ── */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5mm 14mm 3mm;
+  border-bottom: 0.75pt solid #e5e7eb;
+}
+.page-header-left {
+  font-size: 8pt;
+  color: #6b7280;
+  font-weight: 600;
+}
+.page-header-left span { color: #1B2B6B; }
+.page-header-right {
+  font-size: 8pt;
+  color: #6b7280;
+  text-align: right;
+}
+
+/* ── PAGE CONTENT ── */
+.page-content {
+  flex: 1;
+  padding: 8mm 14mm 6mm;
+}
+
+/* ── PAGE FOOTER ── */
+.page-footer {
+  padding: 3mm 14mm 4mm;
+  border-top: 0.75pt solid #e5e7eb;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.page-footer-left { font-size: 7pt; color: #9ca3af; }
+.page-footer-right { font-size: 7pt; color: #9ca3af; }
+
+/* ── SECTION HEADING ── */
+.section-heading {
+  font-size: 9pt;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #1B2B6B;
+  margin-bottom: 5mm;
+  padding-bottom: 2mm;
+  border-bottom: 2pt solid #C9A227;
+  display: inline-block;
+}
+
+/* ── STEP ── */
+.step-block { margin-bottom: 7mm; }
+.step-title {
+  font-size: 12pt;
+  font-weight: 800;
+  color: #1B2B6B;
+  margin-bottom: 2mm;
+}
+.step-desc {
+  font-size: 9.5pt;
+  color: #374151;
+  margin-bottom: 4mm;
+  line-height: 1.65;
+}
+
+/* ── SUB-STEPS ── */
+.substep {
+  display: flex;
+  gap: 3mm;
+  margin-bottom: 3mm;
+  align-items: flex-start;
+}
+.substep-num {
+  font-size: 9pt;
+  font-weight: 800;
+  color: #1B2B6B;
+  min-width: 8mm;
+  flex-shrink: 0;
+  padding-top: 0.5mm;
+}
+.substep-text {
+  font-size: 9.5pt;
+  color: #374151;
+  line-height: 1.6;
+  flex: 1;
+}
+.substep-text strong { color: #111; }
+
+/* ── NOTE ── */
+.note {
+  background: #f8fafc;
+  border-left: 3pt solid #C9A227;
+  padding: 3mm 4mm;
+  margin: 4mm 0;
+  font-size: 8.5pt;
+  color: #4b5563;
+  line-height: 1.6;
+}
+.note strong { color: #1B2B6B; }
+
+/* ── WARNING ── */
+.warning {
+  background: #fff7ed;
+  border-left: 3pt solid #f97316;
+  padding: 3mm 4mm;
+  margin: 4mm 0;
+  font-size: 8.5pt;
+  color: #9a3412;
+  line-height: 1.6;
+}
+.warning strong { color: #7c2d12; }
+
+/* ── SCREENSHOT MOCK ── */
+.screenshot {
+  border: 1pt solid #d1d5db;
+  border-radius: 3mm;
+  overflow: hidden;
+  margin: 4mm 0 2mm;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.08);
+}
+.screenshot-caption {
+  font-size: 7.5pt;
+  color: #6b7280;
+  text-align: center;
+  margin-bottom: 4mm;
+  font-style: italic;
+}
+
+/* window bar */
+.win-bar {
+  background: #1B2B6B;
+  padding: 2.5mm 4mm;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.win-bar-title {
+  font-size: 8pt;
+  color: #fff;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 2mm;
+}
+.win-bar-title svg { width: 12px; height: 12px; stroke: #fff; fill: none; stroke-width: 2; }
+.win-controls { display: flex; gap: 2mm; }
+.win-controls span { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,0.25); display: block; }
+.win-controls span.close { background: rgba(255,255,255,0.5); }
+
+/* TV QuickSupport body */
+.tv-body {
+  background: #f5f7fa;
+  padding: 5mm 6mm;
+}
+.tv-status {
+  display: flex;
+  align-items: center;
+  gap: 2mm;
+  font-size: 8pt;
+  color: #16a34a;
+  font-weight: 700;
+  margin-bottom: 4mm;
+}
+.tv-status-dot { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; }
+.tv-field-label {
+  font-size: 7.5pt;
+  font-weight: 700;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 1mm;
+}
+.tv-field-label .arrow { color: #dc2626; font-weight: 800; margin-left: 2mm; }
+.tv-id-box {
+  background: #fff;
+  border: 1.5pt solid #d1d5db;
+  border-radius: 2mm;
+  padding: 3mm 4mm;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 3mm;
+}
+.tv-id-num { font-size: 18pt; font-weight: 900; color: #111; letter-spacing: 0.08em; }
+.tv-pw-box {
+  background: #fff;
+  border: 1.5pt solid #1B2B6B;
+  border-radius: 2mm;
+  padding: 3mm 4mm;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 3mm;
+}
+.tv-pw-num { font-size: 18pt; font-weight: 900; color: #1B2B6B; letter-spacing: 0.08em; }
+.tv-copy-btn {
+  font-size: 7pt;
+  font-weight: 700;
+  color: #374151;
+  background: #f3f4f6;
+  border: 1pt solid #e5e7eb;
+  border-radius: 1.5mm;
+  padding: 1.5mm 3mm;
+}
+.tv-footnote {
+  font-size: 7.5pt;
+  color: #9ca3af;
+  text-align: center;
+  margin-top: 2mm;
+}
+
+/* Popup mock */
+.popup-wrap {
+  background: rgba(0,0,0,0.25);
+  padding: 6mm;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 3mm;
+  overflow: hidden;
+}
+.popup-box {
+  background: #fff;
+  border-radius: 3mm;
+  padding: 5mm 6mm;
+  width: 60mm;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+}
+.popup-icon {
+  width: 10mm; height: 10mm;
+  background: #eff6ff;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 2.5mm;
+}
+.popup-icon svg { width: 18px; height: 18px; stroke: #2563eb; fill: none; stroke-width: 2; }
+.popup-title { font-size: 9pt; font-weight: 800; color: #111; margin-bottom: 1.5mm; }
+.popup-desc { font-size: 7.5pt; color: #6b7280; margin-bottom: 2.5mm; }
+.popup-user {
+  background: #f8fafc;
+  border-radius: 2mm;
+  padding: 2mm 3mm;
+  font-size: 8pt;
+  font-weight: 700;
+  color: #374151;
+  margin-bottom: 2.5mm;
+}
+.popup-btns { display: flex; gap: 2mm; }
+.popup-btn-allow {
+  flex: 1; background: #16a34a; color: #fff;
+  border-radius: 2mm; padding: 2mm;
+  font-size: 8pt; font-weight: 800; text-align: center;
+}
+.popup-btn-deny {
+  flex: 1; background: #f3f4f6; color: #374151;
+  border: 1pt solid #e5e7eb;
+  border-radius: 2mm; padding: 2mm;
+  font-size: 8pt; font-weight: 700; text-align: center;
+}
+
+/* Desktop icon mock */
+.desktop-mock {
+  background: linear-gradient(135deg, #1e3a5f 0%, #2d5a8e 100%);
+  padding: 6mm;
+  display: flex;
+  gap: 5mm;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+.desktop-icon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5mm;
+  cursor: pointer;
+  width: 18mm;
+}
+.desktop-icon-img {
+  width: 11mm; height: 11mm;
+  background: #0070c9;
+  border-radius: 2.5mm;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 8pt; font-weight: 900;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+}
+.desktop-icon-img.highlighted {
+  background: #0070c9;
+  box-shadow: 0 0 0 2pt rgba(255,255,255,0.6), 0 2px 8px rgba(0,0,0,0.4);
+}
+.desktop-icon-label {
+  font-size: 6.5pt;
+  color: #fff;
+  text-align: center;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+  line-height: 1.3;
+}
+
+/* Start menu mock */
+.start-mock {
+  background: #fff;
+  border: 1pt solid #d1d5db;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.start-search {
+  background: #f3f4f6;
+  padding: 2.5mm 4mm;
+  font-size: 8.5pt;
+  color: #9ca3af;
+  border-bottom: 1pt solid #e5e7eb;
+  display: flex; align-items: center; gap: 2mm;
+}
+.start-search svg { width: 12px; height: 12px; stroke: #9ca3af; fill: none; stroke-width: 2; }
+.start-row {
+  display: flex;
+  align-items: center;
+  gap: 3mm;
+  padding: 2.5mm 4mm;
+  border-bottom: 0.5pt solid #f3f4f6;
+}
+.start-row.highlighted { background: #eff6ff; }
+.start-row-icon {
+  width: 8mm; height: 8mm;
+  background: #0070c9;
+  border-radius: 2mm;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 6.5pt; font-weight: 900; flex-shrink: 0;
+}
+.start-row-name { font-size: 8.5pt; color: #374151; font-weight: 500; }
+.start-row.highlighted .start-row-name { color: #1B2B6B; font-weight: 700; }
+
+/* TOC */
+.toc-row {
+  display: flex;
+  align-items: baseline;
+  gap: 2mm;
+  padding: 2.5mm 0;
+  border-bottom: 0.5pt dotted #e5e7eb;
+}
+.toc-num { font-size: 9.5pt; font-weight: 800; color: #1B2B6B; min-width: 8mm; }
+.toc-title { font-size: 9.5pt; color: #374151; flex: 1; }
+.toc-section { font-size: 8pt; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #C9A227; margin: 5mm 0 2mm; }
+
+/* Security checklist */
+.sec-item {
+  display: flex;
+  gap: 3mm;
+  margin-bottom: 4mm;
+  align-items: flex-start;
+  padding-bottom: 4mm;
+  border-bottom: 0.5pt solid #f0f0f0;
+}
+.sec-num {
+  width: 7mm; height: 7mm;
+  border-radius: 50%;
+  background: #1B2B6B;
+  color: #fff;
+  font-size: 8pt; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; margin-top: 0.5mm;
+}
+.sec-body { flex: 1; }
+.sec-title { font-size: 10pt; font-weight: 800; color: #1B2B6B; margin-bottom: 1mm; }
+.sec-desc { font-size: 9pt; color: #4b5563; line-height: 1.6; }
+.sec-tag {
+  display: inline-block;
+  background: #fef9ee;
+  border: 1pt solid #C9A227;
+  color: #92400e;
+  border-radius: 10pt;
+  padding: 0.5mm 2.5mm;
+  font-size: 6.5pt;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-left: 2mm;
+  vertical-align: middle;
+}
+.sec-tag.required {
+  background: #fef2f2;
+  border-color: #fca5a5;
+  color: #991b1b;
+}
+
+/* FAQ */
+.faq-item { margin-bottom: 5mm; }
+.faq-q { font-size: 10pt; font-weight: 800; color: #1B2B6B; margin-bottom: 1.5mm; }
+.faq-a { font-size: 9.5pt; color: #374151; line-height: 1.65; }
+
+@media print {
+  @page { size: A4 portrait; margin: 0; }
+  body { background: #fff; margin: 0; padding: 0; }
+  .page {
+    margin: 0 auto;
+    box-shadow: none;
+    width: 210mm;
+    min-height: unset !important;
+    height: 297mm !important;
+    max-height: 297mm !important;
+    overflow: hidden !important;
+    page-break-after: always;
+    page-break-inside: avoid;
+    break-inside: avoid;
+    display: block !important;
+  }
+  .cover { min-height: unset !important; }
+  /* Reduce base font size for print so more content fits */
+  body { font-size: 9pt !important; line-height: 1.5 !important; }
+  .step-title { font-size: 10.5pt !important; }
+  .step-desc { font-size: 9pt !important; line-height: 1.5 !important; }
+  .substep-text { font-size: 9pt !important; line-height: 1.5 !important; }
+  /* Tighten content padding so more fits per page */
+  .page-content { padding: 5mm 12mm 4mm !important; }
+  .page-header { padding: 4mm 12mm 2mm !important; }
+  .page-footer { padding: 2mm 12mm 3mm !important; }
+  .step-block { margin-bottom: 4mm !important; }
+  .step-desc { margin-bottom: 2mm !important; }
+  .substep { margin-bottom: 1.5mm !important; }
+  .section-heading { margin-bottom: 3mm !important; font-size: 8pt !important; }
+  .screenshot { margin: 2mm 0 1mm !important; }
+  .screenshot-caption { margin-bottom: 2mm !important; font-size: 7pt !important; }
+  .note, .warning { margin: 2mm 0 !important; padding: 2mm 3mm !important; font-size: 8pt !important; }
+  /* Scale down CSS mockups in print */
+  .desktop-mock { padding: 3mm !important; gap: 3mm !important; }
+  .desktop-icon { width: 14mm !important; }
+  .desktop-icon-img { width: 9mm !important; height: 9mm !important; font-size: 7pt !important; }
+  .desktop-icon-label { font-size: 5.5pt !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     COVER PAGE
+══════════════════════════════════════════ -->
+<div class="page cover">
+  <div class="cover-top-bar">
+    <div class="cover-republic">Republic of the Philippines</div>
+    <div class="cover-org">National Defense College of the Philippines</div>
+    <div class="cover-address">Camp General Emilio Aguinaldo, Quezon City</div>
+  </div>
+
+  <div class="cover-body">
+    <div class="cover-logos">
+      <img src="images/logo-ph.png" alt="PH Logo" onerror="this.outerHTML='<div class=cover-logo-placeholder>PH</div>'">
+      <img src="images/logo-ndcp.png" alt="NDCP Logo" onerror="this.outerHTML='<div class=cover-logo-placeholder>NDCP</div>'">
+    </div>
+
+    <div class="cover-label">Student Guide</div>
+    <div class="cover-title">STUDENT MANUAL</div>
+    <div class="cover-subtitle">TeamViewer QuickSupport &nbsp;·&nbsp; Remote Assistance Guide</div>
+    <div class="cover-divider"></div>
+
+    <div class="cover-property">
+      <div class="cover-property-label">Property of</div>
+      <div class="cover-property-name">National Defense College of the Philippines</div>
+      <div class="cover-property-addr">Camp General Emilio Aguinaldo, Quezon City</div>
+    </div>
+  </div>
+
+  <div class="cover-bottom-bar">
+    <div class="cover-est">NDCP &nbsp;·&nbsp; Est. 1963</div>
+    <div class="cover-version">AMS IT Support &nbsp;·&nbsp; December 2026</div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     TABLE OF CONTENTS
+══════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-header">
+    <div class="page-header-left"><span>TeamViewer QuickSupport</span> &nbsp;|&nbsp; Student Manual</div>
+    <div class="page-header-right">National Defense College of the Philippines</div>
+  </div>
+  <div class="page-content">
+    <div class="section-heading">Table of Contents</div>
+
+    <div class="toc-section">Getting Started</div>
+    <div class="toc-row"><div class="toc-num">1.</div><div class="toc-title">Open TeamViewer QuickSupport</div></div>
+
+    <div class="toc-section">Remote Session</div>
+    <div class="toc-row"><div class="toc-num">2.</div><div class="toc-title">Find Your ID and Password</div></div>
+    <div class="toc-row"><div class="toc-num">3.</div><div class="toc-title">Send Your ID and Password to the Support Team</div></div>
+    <div class="toc-row"><div class="toc-num">4.</div><div class="toc-title">Accept the Connection Request</div></div>
+    <div class="toc-row"><div class="toc-num">5.</div><div class="toc-title">End the Session</div></div>
+
+    <div class="toc-section">After the Session — Security Checklist</div>
+    <div class="toc-row"><div class="toc-num">6.</div><div class="toc-title">Close TeamViewer QuickSupport</div></div>
+    <div class="toc-row"><div class="toc-num">7.</div><div class="toc-title">Change Your Computer Login Password</div></div>
+    <div class="toc-row"><div class="toc-num">8.</div><div class="toc-title">Change Passwords for Accounts Accessed During the Session</div></div>
+    <div class="toc-row"><div class="toc-num">9.</div><div class="toc-title">Check Recently Opened Files</div></div>
+    <div class="toc-row"><div class="toc-num">10.</div><div class="toc-title">Report Anything Suspicious</div></div>
+
+    <div class="toc-section">Frequently Asked Questions</div>
+  </div>
+  <div class="page-footer">
+    <div class="page-footer-left">Page 1 of 7</div>
+    <div class="page-footer-right">National Defense College of the Philippines</div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     GETTING STARTED
+══════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-header">
+    <div class="page-header-left"><span>TeamViewer QuickSupport</span> &nbsp;|&nbsp; Student Manual</div>
+    <div class="page-header-right">National Defense College of the Philippines</div>
+  </div>
+  <div class="page-content">
+
+    <div class="section-heading">Getting Started</div>
+
+    <div class="step-block">
+      <div class="step-title">1. Open TeamViewer QuickSupport</div>
+      <div class="step-desc">This process explains how to open the TeamViewer QuickSupport application. TeamViewer QuickSupport is already installed on your laptop provided by NDCP.</div>
+
+      <div class="substep">
+        <div class="substep-num">1.1</div>
+        <div class="substep-text">Look for the <strong>TeamViewer QuickSupport</strong> icon on your Desktop. It is a blue icon with the letters "TV".</div>
+      </div>
+
+      <div class="screenshot">
+        <div class="desktop-mock">
+          <div class="desktop-icon">
+            <div class="desktop-icon-img">E</div>
+            <div class="desktop-icon-label">Microsoft Edge</div>
+          </div>
+          <div class="desktop-icon">
+            <div class="desktop-icon-img" style="background:#107c41;">X</div>
+            <div class="desktop-icon-label">Microsoft Excel</div>
+          </div>
+          <div class="desktop-icon">
+            <div class="desktop-icon-img highlighted" style="background:transparent;padding:0;">
+              <img src="data:image/png;base64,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" alt="TeamViewer" style="width:100%;height:100%;object-fit:contain;border-radius:2.5mm;">
+            </div>
+            <div class="desktop-icon-label" style="background:rgba(255,255,255,0.15);padding:0.5mm 2mm;border-radius:1mm;">TeamViewer QuickSupport</div>
+          </div>
+          <div class="desktop-icon">
+            <div class="desktop-icon-img" style="background:#d13438;">W</div>
+            <div class="desktop-icon-label">Microsoft Word</div>
+          </div>
+        </div>
+      </div>
+      <div class="screenshot-caption">Figure 1.1 — TeamViewer QuickSupport icon on the Desktop (highlighted)</div>
+
+      <div class="substep">
+        <div class="substep-num">1.2</div>
+        <div class="substep-text"><strong>Double-click</strong> the TeamViewer QuickSupport icon to open it.</div>
+      </div>
+
+      <div class="substep">
+        <div class="substep-num">1.3</div>
+        <div class="substep-text">If you cannot find it on the Desktop, click the <strong>Start Menu</strong> (Windows button ⊞), type <strong>"TeamViewer"</strong> in the search bar, then click <strong>TeamViewer QuickSupport</strong> from the results.</div>
+      </div>
+
+      <div class="substep">
+        <div class="substep-num">1.4</div>
+        <div class="substep-text">Click <strong>TeamViewer QuickSupport</strong> from the search results to open it.</div>
+      </div>
+
+      <div class="note">
+        <strong>Note:</strong> If Windows asks <em>"Do you want to allow this app to make changes to your device?"</em> — click <strong>Yes</strong> to continue.
+      </div>
+    </div>
+
+  </div>
+  <div class="page-footer">
+    <div class="page-footer-left">Page 2 of 7</div>
+    <div class="page-footer-right">National Defense College of the Philippines</div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     REMOTE SESSION — Steps 2 & 3
+══════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-header">
+    <div class="page-header-left"><span>TeamViewer QuickSupport</span> &nbsp;|&nbsp; Student Manual</div>
+    <div class="page-header-right">National Defense College of the Philippines</div>
+  </div>
+  <div class="page-content">
+
+    <div class="section-heading">Remote Session</div>
+
+    <div class="step-block">
+      <div class="step-title">2. Find Your ID and Password</div>
+      <div class="step-desc">Once TeamViewer QuickSupport is open, your unique <strong>ID</strong> and a temporary <strong>Password</strong> will be displayed. These are the two numbers you need to share with the support team.</div>
+
+      <div class="substep">
+        <div class="substep-num">2.1</div>
+        <div class="substep-text">Look at the TeamViewer QuickSupport window. You will see two fields: <strong>Your ID</strong> and <strong>Password</strong>.</div>
+      </div>
+
+      <div class="screenshot">
+        <img src="data:image/jpeg;base64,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iE45+GfEKNELScc/DPiE45+GfEKNELScc/DPiE45+GfEKNELScc/DPiE45+GfEKNELScc/DPiE45+GfEKNELScc/DPiE45+GfEKNELScc/DPiE45+GfEKNELScc/DPiE45+GfEKNELScc/DPiE45+GfEKNELScc/DPiE45+GfEKNELScc/DPiE45+GfEKNELScc/DPiE45+GfEKNELScc/DPiE45+GfEKNELScc/DPiE45+GfEKNELScc/DPiE45+GfEKNELSic9sZ8QpI5Gv9U8+0HrWMhzkEHBHUUotlovMT97A7xXpRRERBQPkKfg9XfrlR/FCr+VBeQp+D1d+uT/AMUKv1e3tHvWPm5bH5cCIi8TqKCp+8Z/o/0p1BU/eM/Kf6VglGiLQazq6u1UtPfYZZvNaCQvr4GcxJTkYe7HaWcnjuDh2pdJEW36Li7Tfb01rYPs6e5XSrYbjJTvnbCyjgecRxBxBy7A6vbu5hbSx6qpLvOWUtPMGeYNrQ55APN7mFhHYQWFWcoudaqSnQIuYsWqpbzW0lPSWiUNmoYK6WV87Q2Fku8AdWXOBZ1DGefMY56nX10udLX3WnpLhU0zGWyB7OE4Ase6oDHOBxyO0kZSpukjPy866u9BB6ii5VzKzT+obRTsutfX0dymfTyxVsvFdG8Rue17HYBA9EgjqOQuqQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQS0vqu/N/QUyhpfVf8Am/oKZSWhERQUF5Cv4P1365UfxQq/VQXkLfg/XfrlR/FCr9Xt7S71j5uWx+XAiIvE6igqfvGflP8ASnUFT94z8p/pWCUaxbxQxXS01dtqHPZDVwPgkcwgODXNIJGcjPNZSJMWkTU20ty07FVVcVZS3KvttWyn82dNSuZuki6w1we1w5HmCACOeCFjO0fQR+b/AGfW3C3NipfNHinkb/mi3F215e1xzkuO5uHczzXRorOeteMkZbmn0/p2isj2upJah+2igogJXA+hEX7TyA9L0zk/6UV/0vQ3mWrlnqauGSqpWUznROb6DWSCQOG5p55Hbkdy3qJMzM2kZNNQafbDc47lXXSvutVC1zYHVXDa2EO9YtbGxjcnGNxBOOWVuURAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBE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dauGqssVC2obTvgFS6tmpJ4SSDndG1wljyATE4AEgc12aJOaK5vWk9WPpr5b6Ge0Tw3mGIy1c73xvilbG1j8RNaQ4O25HpN256isG327UdVcNbWy10tmkpq6rFNNNVyPa6HNNG1ztgYRMMHk0uZ28+atRFKiZmZ4xXoRlVcJtVtstl/pdS6ottip7XWQup6OjfLcJnse3bTbQ87WO4owc7Tt55581sqXSV+0+8ixfZdxZUWyCgmNfI+IxGJpaHt2sfvaQ4kx+j1esrARXF713x1+5MPuxUa3dIchojSM2nKmpaalk8BttHRQy8+KTC2QOLuXIHcMYJXPy6G1DLYLFTyOgbV2IyRQNprvPTCqic3aHGVkYdE7qO0B46xntVnokzc3KRERFQ4PS+i6u1XazV8gpm+bCukqW+dTVD+LUGMgiSXLnHDDlx29fJozhdtQuqn0kbq2CGCoI/yRxSmRjT3OLWk+AUyKzNqIiKAiIgIiIKC8hb8H679cqP4oVfqoLyFfwfrv1yo/ihV+r39qd82nNy2Py4ERF4HUREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQf/9k=" alt="TeamViewer QuickSupport window" style="height:48mm;width:auto;display:block;margin:0 auto;">
+      </div>
+      <div class="screenshot-caption">Figure 2.1 — Actual TeamViewer window — share the <strong>Your ID</strong> and <strong>Password</strong> shown on the right panel (your numbers will be different)</div>
+
+      <div class="substep">
+        <div class="substep-num">2.2</div>
+        <div class="substep-text">Take note of both your <strong>ID</strong> (a 9-digit number) and your <strong>Password</strong> (a short code). You will share these in the next step.</div>
+      </div>
+
+      <div class="note">
+        <strong>Note:</strong> Your ID number stays the same every time. Your Password is temporary — it changes every time you open TeamViewer QuickSupport.
+      </div>
+    </div>
+
+    <div class="step-block">
+      <div class="step-title">3. Send Your ID and Password to the Support Team</div>
+      <div class="step-desc">Share your <strong>ID</strong> and <strong>Password</strong> with the NDCP support staff through the communication channel they specified — via chat, phone call, or email.</div>
+
+      <div class="substep">
+        <div class="substep-num">3.1</div>
+        <div class="substep-text">Read your <strong>ID</strong> number and <strong>Password</strong> to the support staff, or type it in the chat/message they are using to contact you.</div>
+      </div>
+
+      <div class="substep">
+        <div class="substep-num">3.2</div>
+        <div class="substep-text">Wait for the support staff to confirm that they received both numbers.</div>
+      </div>
+
+      <div class="warning">
+        <strong>Important:</strong> Only share your ID and Password with the <strong>official NDCP support team</strong>. Never share it with unknown callers, messages from strangers, or anyone you do not recognize.
+      </div>
+    </div>
+
+  </div>
+  <div class="page-footer">
+    <div class="page-footer-left">Page 3 of 7</div>
+    <div class="page-footer-right">National Defense College of the Philippines</div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     REMOTE SESSION — Steps 4 & 5
+══════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-header">
+    <div class="page-header-left"><span>TeamViewer QuickSupport</span> &nbsp;|&nbsp; Student Manual</div>
+    <div class="page-header-right">National Defense College of the Philippines</div>
+  </div>
+  <div class="page-content">
+
+    <div class="step-block">
+      <div class="step-title">4. Accept the Connection Request</div>
+      <div class="step-desc">Once the support staff enters your ID and Password on their end, a pop-up window will appear on your screen asking you to confirm the connection.</div>
+
+      <div class="substep">
+        <div class="substep-num">4.1</div>
+        <div class="substep-text">A pop-up window will appear on your screen showing the name of the person requesting access. <strong>Read the name carefully</strong> before proceeding.</div>
+      </div>
+
+
+
+      <div class="substep">
+        <div class="substep-num">4.2</div>
+        <div class="substep-text">If you recognize the name shown, click <strong>Allow</strong> to give the support team access to your screen.</div>
+      </div>
+
+      <div class="substep">
+        <div class="substep-num">4.3</div>
+        <div class="substep-text">If you do <strong>not</strong> recognize the name, click <strong>Deny</strong> and immediately inform the Registrar's Office.</div>
+      </div>
+
+      <div class="note">
+        <strong>Note:</strong> You can watch everything the support staff does on your screen in real time. Nothing is hidden from you during the session.
+      </div>
+    </div>
+
+    <div class="step-block">
+      <div class="step-title">5. End the Session</div>
+      <div class="step-desc">Once the support session is finished, close TeamViewer QuickSupport immediately to end the connection.</div>
+
+      <div class="substep">
+        <div class="substep-num">5.1</div>
+        <div class="substep-text">Confirm with the support staff that their work is done and the session is finished.</div>
+      </div>
+
+      <div class="substep">
+        <div class="substep-num">5.2</div>
+        <div class="substep-text">Click the <strong>X</strong> button on the TeamViewer QuickSupport window to close it. The connection ends immediately.</div>
+      </div>
+
+      <div class="substep">
+        <div class="substep-num">5.3</div>
+        <div class="substep-text">Proceed to the <strong>After the Session — Security Checklist</strong> on the next page.</div>
+      </div>
+
+      <div class="note">
+        <strong>Note:</strong> Once you close TeamViewer QuickSupport, no one can reconnect to your computer. A new password is required for every session.
+      </div>
+    </div>
+
+  </div>
+  <div class="page-footer">
+    <div class="page-footer-left">Page 4 of 7</div>
+    <div class="page-footer-right">National Defense College of the Philippines</div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     SECURITY CHECKLIST — Steps 6–8
+══════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-header">
+    <div class="page-header-left"><span>TeamViewer QuickSupport</span> &nbsp;|&nbsp; Student Manual</div>
+    <div class="page-header-right">National Defense College of the Philippines</div>
+  </div>
+  <div class="page-content">
+
+    <div class="section-heading">After the Session — Security Checklist</div>
+    <div class="step-desc" style="margin-bottom:5mm;">Follow these steps after every remote session to keep your computer and accounts secure.</div>
+
+    <div class="sec-item">
+      <div class="sec-num">6</div>
+      <div class="sec-body">
+        <div class="sec-title">Close TeamViewer QuickSupport completely <span class="sec-tag required">Required</span></div>
+        <div class="sec-desc">Click the <strong>X</strong> button to fully close the TeamViewer QuickSupport window. Do not leave it running in the background after the session ends.</div>
+      </div>
+    </div>
+
+    <div class="sec-item">
+      <div class="sec-num">7</div>
+      <div class="sec-body">
+        <div class="sec-title">Change your Windows / computer login password <span class="sec-tag">Recommended</span></div>
+        <div class="sec-desc">
+          Go to <strong>Settings → Accounts → Sign-in options</strong> and update your password. This ensures that even if someone noted your screen, they cannot log into your computer later.<br><br>
+          Your new password should have at least <strong>12 characters</strong> and include a mix of letters, numbers, and symbols.
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-item">
+      <div class="sec-num">8</div>
+      <div class="sec-body">
+        <div class="sec-title">Change passwords for accounts accessed during the session <span class="sec-tag">Recommended</span></div>
+        <div class="sec-desc">If you logged into any website or system (email, school portal, AMS, etc.) while the support team was connected, change those passwords immediately after the session.</div>
+      </div>
+    </div>
+
+  </div>
+  <div class="page-footer">
+    <div class="page-footer-left">Page 5 of 7</div>
+    <div class="page-footer-right">National Defense College of the Philippines</div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     SECURITY CHECKLIST — Steps 9–10
+══════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-header">
+    <div class="page-header-left"><span>TeamViewer QuickSupport</span> &nbsp;|&nbsp; Student Manual</div>
+    <div class="page-header-right">National Defense College of the Philippines</div>
+  </div>
+  <div class="page-content">
+
+    <div class="sec-item">
+      <div class="sec-num">9</div>
+      <div class="sec-body">
+        <div class="sec-title">Check recently opened files <span class="sec-tag">Optional</span></div>
+        <div class="sec-desc">
+          Open <strong>File Explorer</strong> and look at <strong>Recent Files</strong> (shown in the left sidebar or Quick Access). Verify that only expected files were opened during the session.<br><br>
+          If you notice any files that should not have been opened, report it to the Registrar's Office immediately.
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-item" style="border-bottom:none;">
+      <div class="sec-num">10</div>
+      <div class="sec-body">
+        <div class="sec-title">Report anything suspicious immediately <span class="sec-tag required">Important</span></div>
+        <div class="sec-desc">
+          If during the session the support staff asked you to do any of the following, it may be a scam — report it right away:
+        </div>
+        <div style="margin-top:3mm;">
+          <div class="substep" style="margin-bottom:2mm;"><div class="substep-num" style="color:#dc2626;">✗</div><div class="substep-text">Asked you to send money or buy gift cards</div></div>
+          <div class="substep" style="margin-bottom:2mm;"><div class="substep-num" style="color:#dc2626;">✗</div><div class="substep-text">Asked you to install unknown software or apps</div></div>
+          <div class="substep" style="margin-bottom:2mm;"><div class="substep-num" style="color:#dc2626;">✗</div><div class="substep-text">Asked for your bank or personal account passwords</div></div>
+          <div class="substep" style="margin-bottom:2mm;"><div class="substep-num" style="color:#dc2626;">✗</div><div class="substep-text">Kept the session going after their work was done</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="warning" style="margin-top:4mm;">
+      <strong>Report to:</strong> NDCP Registrar's Office or IT Support immediately if you experience any of the above situations.
+    </div>
+
+  </div>
+  <div class="page-footer">
+    <div class="page-footer-left">Page 6 of 7</div>
+    <div class="page-footer-right">National Defense College of the Philippines</div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     FAQ
+══════════════════════════════════════════ -->
+<div class="page" style="page-break-after:auto;">
+  <div class="page-header">
+    <div class="page-header-left"><span>TeamViewer QuickSupport</span> &nbsp;|&nbsp; Student Manual</div>
+    <div class="page-header-right">National Defense College of the Philippines</div>
+  </div>
+  <div class="page-content">
+
+    <div class="section-heading">Frequently Asked Questions</div>
+
+    <div class="faq-item">
+      <div class="faq-q">Can the support staff access my computer without my permission?</div>
+      <div class="faq-a">No. They need both your ID and your current Password to connect. The password changes every session. You also need to click "Allow" before the connection is established.</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q">Can I see what they are doing on my screen?</div>
+      <div class="faq-a">Yes. You can watch everything they do in real time. The session is fully visible — nothing is hidden from you at any point.</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q">What if I want to stop the session immediately?</div>
+      <div class="faq-a">Simply close the TeamViewer QuickSupport window at any time by clicking the X button. The connection ends immediately and the support staff is disconnected.</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q">The support team asked for my password but I already closed TeamViewer. What do I do?</div>
+      <div class="faq-a">Open TeamViewer QuickSupport again — a new password will be generated. Share the new password with the support team. Never share the old one.</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q">Someone I don't know called me and asked for my TeamViewer ID and Password. What do I do?</div>
+      <div class="faq-a">Do not share your ID or Password. Hang up and report the call immediately to the Registrar's Office or IT Support. The NDCP IT team will always contact you through official channels before requesting remote access.</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q">Does TeamViewer stay running in the background after I close it?</div>
+      <div class="faq-a">No. TeamViewer QuickSupport is not a background service. Once you close the window, it stops completely. No one can connect to your computer until you open it again and share a new password.</div>
+    </div>
+
+  </div>
+  <div class="page-footer">
+    <div class="page-footer-left">Page 7 of 7</div>
+    <div class="page-footer-right">National Defense College of the Philippines</div>
+  </div>
+</div>
+
+</body>
+</html>

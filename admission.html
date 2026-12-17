@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -7,12 +7,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=22">
+  <link rel="stylesheet" href="styles.css?v=23">
   <style>
-  /* ── Layout ── */
+  /* â”€â”€ Layout â”€â”€ */
   .admit-page { background: #F4F6FB; padding-bottom: 5rem; }
 
-  /* ── Stats bar ── */
+  /* â”€â”€ Stats bar â”€â”€ */
   .admit-stats {
     background: #fff;
     border-bottom: 1px solid #e8ecf4;
@@ -29,7 +29,7 @@
   .admit-stat-val { font-size: 1.5rem; font-weight: 900; color: #0F1F5C; line-height: 1; }
   .admit-stat-lbl { font-size: 0.72rem; color: #9ca3af; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; margin-top: 0.25rem; }
 
-  /* ── Tab nav ── */
+  /* â”€â”€ Tab nav â”€â”€ */
   .admit-nav {
     background: #fff;
     border-bottom: 1px solid #e8ecf4;
@@ -49,18 +49,18 @@
   .admit-nav-btn:hover { color: #0F1F5C; }
   .admit-nav-btn.active { color: #0F1F5C; border-bottom-color: #C9A227; }
 
-  /* ── Panels ── */
+  /* â”€â”€ Panels â”€â”€ */
   .admit-panel { display: none; }
   .admit-panel.active { display: block; }
 
-  /* ── Section wrapper ── */
+  /* â”€â”€ Section wrapper â”€â”€ */
   .admit-section { max-width: 980px; margin: 0 auto; padding: 3rem 2rem 0; }
   .admit-section-title {
     font-size: 1.5rem; font-weight: 900; color: #0F1F5C; margin: 0 0 0.4rem;
   }
   .admit-section-sub { font-size: 0.9rem; color: #6b7280; margin: 0 0 2rem; line-height: 1.6; }
 
-  /* ── Eligibility cards ── */
+  /* â”€â”€ Eligibility cards â”€â”€ */
   .elig-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; }
   .elig-card {
     background: #fff; border-radius: 14px; border: 1.5px solid #e8ecf4;
@@ -76,7 +76,7 @@
   .elig-card p { font-size: 0.84rem; color: #374151; margin: 0; line-height: 1.6; }
   .elig-card p strong { color: #0F1F5C; }
 
-  /* ── Notice box ── */
+  /* â”€â”€ Notice box â”€â”€ */
   .notice-box {
     background: #fffbeb; border: 1.5px solid #fcd34d; border-radius: 12px;
     padding: 1rem 1.25rem; display: flex; gap: 0.75rem; margin-top: 1rem;
@@ -84,7 +84,7 @@
   }
   .notice-box svg { flex-shrink: 0; margin-top: 2px; }
 
-  /* ── Program badge header ── */
+  /* â”€â”€ Program badge header â”€â”€ */
   .prog-badge-row {
     display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;
     padding: 1.25rem 1.5rem;
@@ -99,7 +99,7 @@
   .prog-badge-row h3 { color: #fff; font-size: 1rem; font-weight: 800; margin: 0; }
   .prog-badge-row p { color: rgba(255,255,255,0.65); font-size: 0.8rem; margin: 0; }
 
-  /* ── Documents ── */
+  /* â”€â”€ Documents â”€â”€ */
   .doc-category { margin-bottom: 2rem; }
   .doc-category-title {
     display: flex; align-items: center; gap: 0.6rem;
@@ -119,7 +119,7 @@
   .doc-check { width: 18px; height: 18px; border-radius: 50%; background: #ecfdf5; border: 1.5px solid #bbf7d0; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
   .doc-check svg { width: 10px; height: 10px; stroke: #16a34a; fill: none; stroke-width: 3; }
 
-  /* ── Process / Timeline ── */
+  /* â”€â”€ Process / Timeline â”€â”€ */
   .timeline { display: flex; flex-direction: column; gap: 0; }
   .timeline-item {
     display: flex; gap: 1.25rem; padding-bottom: 1.5rem; position: relative;
@@ -138,7 +138,7 @@
   .timeline-body h4 { font-size: 0.95rem; font-weight: 800; color: #0F1F5C; margin: 0 0 0.3rem; }
   .timeline-body p { font-size: 0.84rem; color: #6b7280; margin: 0; line-height: 1.6; }
 
-  /* ── Downloads section ── */
+  /* â”€â”€ Downloads section â”€â”€ */
   .downloads-hero {
     background: linear-gradient(135deg, #0a1540 0%, #0F1F5C 60%, #1a3080 100%);
     padding: 2.5rem 6rem;
@@ -196,7 +196,7 @@
   .btn-dl:hover { background: #1B2B6B; }
   .btn-dl svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 2.5; }
 
-  /* ── CTA bottom ── */
+  /* â”€â”€ CTA bottom â”€â”€ */
   .admit-cta-bottom {
     max-width: 980px; margin: 2.5rem auto 0; padding: 0 2rem;
   }
@@ -247,17 +247,25 @@
         </div>
       </div>
     </a>
-    <ul class="nav-links">
-      <li><a href="index.html">Home</a></li>
-      <li><a href="about.html">About</a></li>
-      <li><a href="program.html">Program</a></li>
-      <li><a href="admission.html" class="active">Admission</a></li>
+    <button class="nav-hamburger" id="navHamburger" onclick="toggleMobileNav()" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="index.html" onclick="closeMobileNav()">Home</a></li>
+      <li><a href="about.html" onclick="closeMobileNav()">About</a></li>
+      <li><a href="program.html" onclick="closeMobileNav()">Program</a></li>
+      <li><a href="admission.html" class="active" onclick="closeMobileNav()">Admission</a></li>
       <li class="nav-divider">|</li>
-      <li><a href="signin.html">Sign In</a></li>
-      <li><a href="create-account.html" class="nav-create">Create Account</a></li>
+      <li><a href="signin.html" onclick="closeMobileNav()">Sign In</a></li>
+      <li><a href="create-account.html" class="nav-create" onclick="closeMobileNav()">Create Account</a></li>
     </ul>
   </div>
 </nav>
+<script>
+function toggleMobileNav(){var h=document.getElementById('navHamburger'),l=document.getElementById('navLinks');h.classList.toggle('open');l.classList.toggle('open');}
+function closeMobileNav(){document.getElementById('navHamburger').classList.remove('open');document.getElementById('navLinks').classList.remove('open');}
+document.addEventListener('click',function(e){if(!e.target.closest('.navbar'))closeMobileNav();});
+</script>
 
 <!-- HERO -->
 <section class="page-hero page-hero-legal">
@@ -276,7 +284,7 @@
     <span class="admit-stat-lbl">Academic Programs</span>
   </div>
   <div class="admit-stat">
-    <span class="admit-stat-val">Jan – Mar</span>
+    <span class="admit-stat-val">Jan â€“ Mar</span>
     <span class="admit-stat-lbl">Application Period 2026</span>
   </div>
   <div class="admit-stat">
@@ -300,7 +308,7 @@
 
 <div class="admit-page">
 
-  <!-- ── MNSA ── -->
+  <!-- â”€â”€ MNSA â”€â”€ -->
   <div class="admit-panel active" id="panel-mnsa">
     <div class="admit-section">
       <div class="prog-badge-row">
@@ -311,7 +319,7 @@
         </div>
       </div>
 
-      <p class="admit-section-sub">Applicants for the MNSA program must satisfy all eligibility requirements below. Meeting these criteria does not guarantee admission — final selection is subject to NDCP's evaluation and available slots.</p>
+      <p class="admit-section-sub">Applicants for the MNSA program must satisfy all eligibility requirements below. Meeting these criteria does not guarantee admission â€” final selection is subject to NDCP's evaluation and available slots.</p>
 
       <div class="elig-grid">
         <div class="elig-card">
@@ -358,7 +366,7 @@
     </div>
   </div>
 
-  <!-- ── ECSS ── -->
+  <!-- â”€â”€ ECSS â”€â”€ -->
   <div class="admit-panel" id="panel-ecss">
     <div class="admit-section">
       <div class="prog-badge-row">
@@ -411,20 +419,20 @@
     </div>
   </div>
 
-  <!-- ── DOCUMENTS ── -->
+  <!-- â”€â”€ DOCUMENTS â”€â”€ -->
   <div class="admit-panel" id="panel-docs">
     <div class="admit-section">
       <h2 class="admit-section-title">Required Documents</h2>
-      <p class="admit-section-sub">All documents must be submitted in duplicate — one original set and one photocopy — compiled in a long brown envelope. Incomplete submissions will not be processed.</p>
+      <p class="admit-section-sub">All documents must be submitted in duplicate â€” one original set and one photocopy â€” compiled in a long brown envelope. Incomplete submissions will not be processed.</p>
 
       <div class="doc-category">
-        <div class="doc-category-title">Basic Requirements — All Applicants</div>
+        <div class="doc-category-title">Basic Requirements â€” All Applicants</div>
         <div class="doc-grid">
           <div class="doc-item"><div class="doc-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>Duly accomplished NDCP Application Form</div>
           <div class="doc-item"><div class="doc-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>Official Transcript of Records (all degrees)</div>
           <div class="doc-item"><div class="doc-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>Certified true copy of Diploma(s)</div>
           <div class="doc-item"><div class="doc-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>Service Record / Employment Record</div>
-          <div class="doc-item"><div class="doc-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>Recent 2×2 ID photo — white background, 3 copies</div>
+          <div class="doc-item"><div class="doc-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>Recent 2Ã—2 ID photo â€” white background, 3 copies</div>
           <div class="doc-item"><div class="doc-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>Medical Certificate from accredited government physician</div>
           <div class="doc-item"><div class="doc-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>NBI Clearance (not more than 6 months old)</div>
           <div class="doc-item"><div class="doc-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>Birth Certificate (PSA-authenticated)</div>
@@ -458,7 +466,7 @@
     </div>
   </div>
 
-  <!-- ── PROCESS ── -->
+  <!-- â”€â”€ PROCESS â”€â”€ -->
   <div class="admit-panel" id="panel-process">
     <div class="admit-section">
       <h2 class="admit-section-title">Application Process</h2>
@@ -475,7 +483,7 @@
         </div>
         <div class="timeline-item">
           <div class="timeline-left"><div class="timeline-num">3</div><div class="timeline-line"></div></div>
-          <div class="timeline-body"><h4>Prepare Your Documents</h4><p>Gather all required documents. Have them certified, authenticated, and compiled in a long brown envelope — one original set and one photocopy set. Download the checklist from the Downloads tab.</p></div>
+          <div class="timeline-body"><h4>Prepare Your Documents</h4><p>Gather all required documents. Have them certified, authenticated, and compiled in a long brown envelope â€” one original set and one photocopy set. Download the checklist from the Downloads tab.</p></div>
         </div>
         <div class="timeline-item">
           <div class="timeline-left"><div class="timeline-num">4</div><div class="timeline-line"></div></div>
@@ -501,12 +509,12 @@
 
       <div class="notice-box" style="margin-top:2rem;">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-        <span>For inquiries, contact the NDCP Office of the Registrar: <strong>ndcp@ndcp.edu.ph</strong> · <strong>(02) 8841-8990 to 8994</strong> · Camp Aguinaldo, EDSA, Quezon City</span>
+        <span>For inquiries, contact the NDCP Office of the Registrar: <strong>ndcp@ndcp.edu.ph</strong> Â· <strong>(02) 8841-8990 to 8994</strong> Â· Camp Aguinaldo, EDSA, Quezon City</span>
       </div>
     </div>
   </div>
 
-  <!-- ── DOWNLOADS ── -->
+  <!-- â”€â”€ DOWNLOADS â”€â”€ -->
   <div class="admit-panel" id="panel-downloads">
     <div class="downloads-hero">
       <div>
@@ -525,8 +533,8 @@
           <div class="dl-row">
             <div class="dl-file-icon pdf">PDF</div>
             <div class="dl-info">
-              <div class="dl-info-name">NDCP Application Form — MNSA</div>
-              <div class="dl-info-meta">Master in National Security Administration · Rev. 2026 · 2 pages</div>
+              <div class="dl-info-name">NDCP Application Form â€” MNSA</div>
+              <div class="dl-info-meta">Master in National Security Administration Â· Rev. 2026 Â· 2 pages</div>
             </div>
             <span class="dl-size">120 KB</span>
             <button class="btn-dl" onclick="showDlToast()">
@@ -537,8 +545,8 @@
           <div class="dl-row">
             <div class="dl-file-icon pdf">PDF</div>
             <div class="dl-info">
-              <div class="dl-info-name">NDCP Application Form — ECSS</div>
-              <div class="dl-info-meta">Executive Course on Strategic Studies · Rev. 2026 · 2 pages</div>
+              <div class="dl-info-name">NDCP Application Form â€” ECSS</div>
+              <div class="dl-info-meta">Executive Course on Strategic Studies Â· Rev. 2026 Â· 2 pages</div>
             </div>
             <span class="dl-size">118 KB</span>
             <button class="btn-dl" onclick="showDlToast()">
@@ -550,7 +558,7 @@
             <div class="dl-file-icon pdf">PDF</div>
             <div class="dl-info">
               <div class="dl-info-name">Admission Requirements Checklist</div>
-              <div class="dl-info-meta">Combined MNSA &amp; ECSS document checklist · Rev. 2026 · 1 page</div>
+              <div class="dl-info-meta">Combined MNSA &amp; ECSS document checklist Â· Rev. 2026 Â· 1 page</div>
             </div>
             <span class="dl-size">84 KB</span>
             <button class="btn-dl" onclick="showDlToast()">
@@ -569,7 +577,7 @@
             <div class="dl-file-icon pdf">PDF</div>
             <div class="dl-info">
               <div class="dl-info-name">Medical Certificate Form</div>
-              <div class="dl-info-meta">To be accomplished by an accredited government physician · Rev. 2026 · 1 page</div>
+              <div class="dl-info-meta">To be accomplished by an accredited government physician Â· Rev. 2026 Â· 1 page</div>
             </div>
             <span class="dl-size">96 KB</span>
             <button class="btn-dl" onclick="showDlToast()">
@@ -581,7 +589,7 @@
             <div class="dl-file-icon pdf">PDF</div>
             <div class="dl-info">
               <div class="dl-info-name">Agency Endorsement Letter Template</div>
-              <div class="dl-info-meta">For signature by the head of the nominating agency · Rev. 2026 · 1 page</div>
+              <div class="dl-info-meta">For signature by the head of the nominating agency Â· Rev. 2026 Â· 1 page</div>
             </div>
             <span class="dl-size">78 KB</span>
             <button class="btn-dl" onclick="showDlToast()">
@@ -593,7 +601,7 @@
             <div class="dl-file-icon docx">DOCX</div>
             <div class="dl-info">
               <div class="dl-info-name">Personal Data Sheet (CSC Form 212)</div>
-              <div class="dl-info-meta">Civil Service Commission Form 212 — required for all government applicants · 4 pages</div>
+              <div class="dl-info-meta">Civil Service Commission Form 212 â€” required for all government applicants Â· 4 pages</div>
             </div>
             <span class="dl-size">210 KB</span>
             <button class="btn-dl" onclick="showDlToast()">
@@ -605,7 +613,7 @@
             <div class="dl-file-icon pdf">PDF</div>
             <div class="dl-info">
               <div class="dl-info-name">Photo Specification Guide</div>
-              <div class="dl-info-meta">ID photo requirements, background, attire, and format standards · Rev. 2026 · 1 page</div>
+              <div class="dl-info-meta">ID photo requirements, background, attire, and format standards Â· Rev. 2026 Â· 1 page</div>
             </div>
             <span class="dl-size">62 KB</span>
             <button class="btn-dl" onclick="showDlToast()">
@@ -733,3 +741,4 @@
 </script>
 </body>
 </html>
+

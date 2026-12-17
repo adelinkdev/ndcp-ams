@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=22">
+  <link rel="stylesheet" href="styles.css?v=24">
 </head>
 <body>
 
@@ -24,16 +24,24 @@
         </div>
       </div>
     </a>
-    <ul class="nav-links">
-      <li><a href="index.html" class="active">Home</a></li>
-      <li><a href="about.html">About</a></li>
-      <li><a href="program.html">Program</a></li>
+    <button class="nav-hamburger" id="navHamburger" onclick="toggleMobileNav()" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="index.html" class="active" onclick="closeMobileNav()">Home</a></li>
+      <li><a href="about.html" onclick="closeMobileNav()">About</a></li>
+      <li><a href="program.html" onclick="closeMobileNav()">Program</a></li>
       <li class="nav-divider">|</li>
-      <li><a href="signin.html">Sign In</a></li>
-      <li><a href="create-account.html" class="nav-create">Create Account</a></li>
+      <li><a href="signin.html" onclick="closeMobileNav()">Sign In</a></li>
+      <li><a href="create-account.html" class="nav-create" onclick="closeMobileNav()">Create Account</a></li>
     </ul>
   </div>
 </nav>
+<script>
+function toggleMobileNav(){var h=document.getElementById('navHamburger'),l=document.getElementById('navLinks');h.classList.toggle('open');l.classList.toggle('open');}
+function closeMobileNav(){document.getElementById('navHamburger').classList.remove('open');document.getElementById('navLinks').classList.remove('open');}
+document.addEventListener('click',function(e){if(!e.target.closest('.navbar'))closeMobileNav();});
+</script>
 
 <!-- HERO — Full-width video background -->
 <section class="hero-gt">

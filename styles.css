@@ -24,7 +24,7 @@ img { max-width: 100%; display: block; }
   position: fixed; top: 0; left: 0; right: 0; z-index: 200;
   background: transparent;
   border-bottom: 1px solid transparent;
-  padding: 0 6rem;
+  padding: 0 4rem;
   transition: all 0.4s ease;
 }
 .nav-container {
@@ -846,13 +846,55 @@ img { max-width: 100%; display: block; }
 }
 
 @media (max-width: 600px) {
-  .nav-links { gap: 1rem; }
-  .nav-links li a { font-size: 0.78rem; }
-  .nav-divider { display: none; }
   .hero-gt-title { font-size: 2.2rem; }
   .auth-card { padding: 2rem 1.5rem; }
   .curricular-cards { grid-template-columns: 1fr; }
   .programs-grid { grid-template-columns: 1fr; }
   .mnsa-stats-grid { grid-template-columns: repeat(2, 1fr); }
   .about-stats { flex-direction: column; }
+}
+
+/* ============================================================
+   HAMBURGER MENU (mobile nav)
+   ============================================================ */
+.nav-hamburger {
+  display: none; flex-direction: column; justify-content: center; gap: 5px;
+  cursor: pointer; background: none; border: none; padding: 6px; z-index: 210;
+}
+.nav-hamburger span {
+  display: block; width: 24px; height: 2.5px;
+  background: #fff; border-radius: 2px; transition: all 0.3s ease;
+}
+.navbar--scrolled .nav-hamburger span,
+.navbar--solid .nav-hamburger span { background: #1B2B6B; }
+.nav-hamburger.open span:nth-child(1) { transform: translateY(7.5px) rotate(45deg); }
+.nav-hamburger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+.nav-hamburger.open span:nth-child(3) { transform: translateY(-7.5px) rotate(-45deg); }
+
+@media (max-width: 768px) {
+  .nav-hamburger { display: flex; }
+  .nav-links {
+    display: none; position: fixed;
+    top: 84px; left: 0; right: 0; z-index: 205;
+    flex-direction: column; align-items: stretch; gap: 0;
+    background: #fff; padding: 0.5rem 1.5rem 1.5rem;
+    border-top: 1px solid #e5e7eb;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+  }
+  .nav-links.open { display: flex; }
+  .nav-links li { width: 100%; }
+  .nav-links li a {
+    display: block; padding: 0.9rem 0;
+    color: #374151 !important; font-size: 1rem; font-weight: 600;
+    border-bottom: 1px solid #f3f4f6;
+  }
+  .nav-links li:last-child a { border-bottom: none; }
+  .nav-links li a:hover, .nav-links li a.active { color: #1B2B6B !important; }
+  .nav-divider { display: none !important; }
+  .nav-links .nav-create {
+    margin-top: 0.75rem; text-align: center; display: block !important;
+    background: #1B2B6B !important; border-color: #1B2B6B !important;
+    color: #fff !important; border-radius: 50px;
+    padding: 0.65rem 1.5rem !important;
+  }
 }

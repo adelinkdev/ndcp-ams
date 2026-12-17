@@ -1,0 +1,11 @@
+# Large media / office files — keep out of repo
+*.mp4
+*.MP4
+*.docx
+*.xlsx
+*.pptx
+*.pdf
+
+# OS junk
+.DS_Store
+Thumbs.db

@@ -539,7 +539,7 @@
   .actions-remarks-textarea { width: 100%; height: 90px; resize: none; border: 1.5px solid #e8ecf4; border-radius: 10px; padding: 0.65rem 0.75rem; font-family: inherit; font-size: 0.82rem; color: #111827; background: #F8F9FC; outline: none; transition: border-color 0.2s, box-shadow 0.2s; }
   .actions-remarks-textarea:focus { border-color: #1B2B6B; background: #fff; box-shadow: 0 0 0 3px rgba(27,43,107,0.08); }
   .actions-btns { display: flex; flex-direction: column; gap: 0.5rem; }
-  .btn-action-approve { width: 100%; padding: 0.6rem 1rem; background: linear-gradient(135deg, #15803d, #22c55e); border: none; border-radius: 10px; font-size: 0.72rem; font-weight: 800; color: #fff; cursor: pointer; font-family: inherit; letter-spacing: 0.03em; display: flex; align-items: center; justify-content: center; gap: 0.4rem; transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s; box-shadow: 0 2px 6px rgba(21,128,61,0.3); }
+  .btn-action-approve { width: 100%; padding: 0.6rem 1rem; background: linear-gradient(135deg, #15803d, #22c55e); border: none; border-radius: 10px; font-size: 0.72rem; font-weight: 800; color: #fff; cursor: pointer; font-family: inherit; letter-spacing: 0.03em; display: flex; align-items: center; justify-content: center; gap: 0.4rem; transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s; box-shadow: 0 2px 6px rgba(21,128,61,0.3); white-space: nowrap; }
   .btn-action-approve:hover { opacity: 0.92; transform: translateY(-1px); box-shadow: 0 4px 10px rgba(21,128,61,0.35); }
   .btn-action-approve svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2.5; }
   .btn-action-navy { width: 100%; padding: 0.6rem 1rem; background: linear-gradient(135deg, #1B2B6B, #2D4A9E); border: none; border-radius: 10px; font-size: 0.72rem; font-weight: 800; color: #fff; cursor: pointer; font-family: inherit; letter-spacing: 0.03em; display: flex; align-items: center; justify-content: center; gap: 0.4rem; transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s; box-shadow: 0 2px 6px rgba(27,43,107,0.3); }
@@ -831,7 +831,7 @@
         <div class="r-sb-name">Elisha John Aman</div>
         <div class="r-sb-role">Registrar</div>
       </div>
-      <button class="btn-signout-r" onclick="window.location.href='signin.html'" title="Sign out">
+      <button class="btn-signout-r" onclick="confirmSignOut()" title="Sign out">
         <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
       </button>
     </div>
@@ -1871,6 +1871,20 @@
 </div>
 
 <!-- ── EXTEND DEADLINE MODAL ── -->
+<div class="modal-overlay" id="modalSignOutConfirm">
+  <div class="modal-box modal-box-sm">
+    <div class="modal-header">
+      <h3>Sign Out</h3>
+      <button class="modal-close" onclick="closeModal('modalSignOutConfirm')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <p class="modal-desc">Are you sure you want to sign out of your account?</p>
+    <div class="modal-actions">
+      <button class="btn-modal-cancel" onclick="closeModal('modalSignOutConfirm')">Cancel</button>
+      <button class="btn-modal-confirm" style="background:#dc2626;" onclick="doSignOut()">Yes, Sign Out</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-overlay" id="modalExtendDeadline">
   <div class="modal-box modal-box-sm">
     <div class="modal-header">
@@ -1904,7 +1918,7 @@
         <span class="pdf-viewer-docbadge" id="pdfViewerDocBadge"></span>
       </div>
       <div class="pdf-viewer-controls">
-        <button class="pdf-viewer-btn pdf-viewer-btn-dl" onclick="showRToast('Download will be available after launch.')">
+        <button class="pdf-viewer-btn pdf-viewer-btn-dl" onclick="downloadPreviewDoc()">
           <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           Download
         </button>
@@ -1923,7 +1937,7 @@
         <div class="pdf-viewer-placeholder-name" id="pdfViewerPlaceholderName">document.pdf</div>
         <div class="pdf-viewer-placeholder-note">In the live system, the submitted document will be displayed here for inline review. Download is available via the button above.</div>
         <div class="pdf-viewer-placeholder-actions">
-          <button class="pdf-viewer-placeholder-btn" style="background:#1B2B6B;color:#fff;border:none;" onclick="showRToast('Download will be available after launch.')">
+          <button class="pdf-viewer-placeholder-btn" style="background:#1B2B6B;color:#fff;border:none;" onclick="downloadPreviewDoc()">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             Download
           </button>
@@ -1939,14 +1953,22 @@
   <div class="modal-box">
     <div class="modal-header">
       <h3>Add Schedule</h3>
-      <button class="modal-close" onclick="closeModal('modalSchedule')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      <button class="modal-close" onclick="var s=document.getElementById('schedType');s.disabled=false;s.style.opacity='';closeModal('modalSchedule')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
     <div class="sched-form">
       <div><label for="schedType">Type</label><select id="schedType"><option value="">Select type…</option><option>Critical Thinking</option><option>Essay Test</option><option>Panel Interview</option></select></div>
       <div><label for="schedDate">Date</label><input type="date" id="schedDate"></div>
       <div><label>Time</label><div class="sched-time-row"><select id="schedHour"><option value="">HH</option><option>01</option><option>02</option><option>03</option><option>04</option><option>05</option><option>06</option><option>07</option><option>08</option><option>09</option><option>10</option><option>11</option><option>12</option></select><select id="schedMin"><option value="">MM</option><option>00</option><option>15</option><option>30</option><option>45</option></select><select id="schedPeriod"><option>AM</option><option>PM</option></select></div></div>
       <div><label for="schedLocation">Location</label><input type="text" id="schedLocation" placeholder="e.g. NDCP Campus, Rm. 101"></div>
-      <div><label for="schedPOC">Point of Contact</label><input type="text" id="schedPOC" placeholder="e.g. Ms. Santos – 09XX-XXX-XXXX"></div>
+      <div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.3rem;">
+          <label for="schedPOC" style="margin:0;">Point of Contact</label>
+          <button type="button" onclick="openManagePOCModal()" style="font-size:0.68rem;font-weight:700;color:#1B2B6B;background:none;border:none;cursor:pointer;text-decoration:underline;padding:0;font-family:inherit;">+ Manage Contacts</button>
+        </div>
+        <select id="schedPOC" style="width:100%;padding:0.55rem 0.75rem;border:1.5px solid #e8ecf4;border-radius:10px;font-size:0.85rem;color:#374151;font-family:inherit;background:#fafbff;cursor:pointer;">
+          <option value="">Select point of contact…</option>
+        </select>
+      </div>
       <div>
         <label>Permit / Authorization Letter <span style="font-weight:400;color:#9ca3af;font-size:0.75em;">(optional)</span></label>
         <label id="schedPermitLabel" style="display:flex;align-items:center;gap:0.5rem;border:1.5px dashed #c7d2f0;border-radius:8px;padding:0.55rem 0.85rem;cursor:pointer;background:#fafbff;transition:background 0.15s;" onmouseover="this.style.background='#eff2fc'" onmouseout="this.style.background='#fafbff'">
@@ -1957,8 +1979,30 @@
       </div>
     </div>
     <div class="modal-actions">
-      <button class="btn-modal-cancel" onclick="closeModal('modalSchedule')">Cancel</button>
+      <button class="btn-modal-cancel" onclick="var s=document.getElementById('schedType');s.disabled=false;s.style.opacity='';closeModal('modalSchedule')">Cancel</button>
       <button class="btn-modal-confirm" onclick="confirmAddSchedule()">Add Schedule</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── MANAGE POC CONTACTS MODAL ── -->
+<div class="modal-overlay" id="modalManagePOC">
+  <div class="modal-box" style="max-width:420px;">
+    <div class="modal-header">
+      <h3>Manage Point of Contact</h3>
+      <button class="modal-close" onclick="closeModal('modalManagePOC')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div style="padding:0.5rem 0 0.75rem;">
+      <div style="font-size:0.78rem;color:#6b7280;margin-bottom:0.75rem;">Add or remove staff who can be assigned as point of contact for exam schedules.</div>
+      <div id="pocContactList" style="display:flex;flex-direction:column;gap:0.4rem;margin-bottom:0.9rem;max-height:200px;overflow-y:auto;"></div>
+      <div style="display:flex;gap:0.5rem;">
+        <input type="text" id="pocNewName" placeholder="Name – e.g. Ms. Santos" style="flex:1;padding:0.5rem 0.75rem;border:1.5px solid #e8ecf4;border-radius:8px;font-size:0.82rem;color:#374151;font-family:inherit;outline:none;" oninput="this.style.borderColor='#1B2B6B'" onblur="this.style.borderColor='#e8ecf4'">
+        <input type="text" id="pocNewContact" placeholder="09XX-XXX-XXXX" style="flex:1;padding:0.5rem 0.75rem;border:1.5px solid #e8ecf4;border-radius:8px;font-size:0.82rem;color:#374151;font-family:inherit;outline:none;" oninput="this.style.borderColor='#1B2B6B'" onblur="this.style.borderColor='#e8ecf4'">
+        <button onclick="addPOCContact()" style="padding:0.5rem 1rem;background:#1B2B6B;color:#fff;border:none;border-radius:8px;font-size:0.82rem;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;">Add</button>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-modal-confirm" onclick="savePOCContactsAndClose()" style="width:100%;">Done</button>
     </div>
   </div>
 </div>
@@ -2458,6 +2502,7 @@ function loadAppsFromStorage(){
         remarks: app.remarks || '',
         deadlineOverrides: app.deadlineOverrides || {},
         permits: app.permits || {},
+        permitData: app.permitData || {},
         testResults: app.testResults || {},
         batch: app.batch || ay.batchNumber,
         schoolYear: app.schoolYear || ay.schoolYear
@@ -2469,6 +2514,7 @@ function loadAppsFromStorage(){
       exists.remarks = app.remarks || exists.remarks;
       exists.deadlineOverrides = app.deadlineOverrides || exists.deadlineOverrides || {};
       exists.permits = app.permits || exists.permits || {};
+      exists.permitData = app.permitData || exists.permitData || {};
       exists.testResults = app.testResults || exists.testResults || {};
     }
   });
@@ -2500,6 +2546,7 @@ function saveAppsToStorage(){
       stored[idx].docs=a.docs;
       stored[idx].deadlineOverrides=a.deadlineOverrides||{};
       stored[idx].permits=a.permits||{};
+      stored[idx].permitData=a.permitData||{};
       stored[idx].testResults=a.testResults||{};
     }
   });
@@ -4148,6 +4195,8 @@ function confirmExtendDeadline(){
   logAudit('Deadline Extended',extDeadlineDocName+' deadline set to '+dlStr+' for '+a.name,'requirement');
   showRToast('Deadline set for '+extDeadlineDocName+'.');
 }
+var _currentPreviewFileData=null;
+var _currentPreviewFilename=null;
 function openDocPreview(filename, docName, fileData){
   document.getElementById('pdfViewerFilename').textContent=filename||'document';
   document.getElementById('pdfViewerPlaceholderName').textContent=filename||'document';
@@ -4155,6 +4204,8 @@ function openDocPreview(filename, docName, fileData){
   if(badge){badge.textContent=docName||'';badge.style.display=docName?'':'none';}
   var frame=document.getElementById('pdfViewerFrame');
   var placeholder=document.getElementById('pdfViewerPlaceholder');
+  _currentPreviewFileData=fileData||null;
+  _currentPreviewFilename=filename||'document';
   if(fileData){
     frame.src=fileData;
     frame.style.display='block';
@@ -4165,6 +4216,15 @@ function openDocPreview(filename, docName, fileData){
     placeholder.style.display='flex';
   }
   openModal('modalDocPreview');
+}
+function downloadPreviewDoc(){
+  if(!_currentPreviewFileData){showRToast('No file data available to download.');return;}
+  var a=document.createElement('a');
+  a.href=_currentPreviewFileData;
+  a.download=_currentPreviewFilename||'document';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
 }
 var editingReqId=null;
 function openEditReqModal(id){
@@ -4409,35 +4469,45 @@ function renderDetail(){
           +'<button onclick="openConfirmRemovePermit('+a.id+',\''+escapedKey+'\')" style="font-size:0.6rem;color:#dc2626;background:none;border:none;cursor:pointer;padding:0;font-family:inherit;text-decoration:underline;margin-left:0.15rem;">Remove</button>'
         +'</div>'
         :'';
-      /* action buttons */
-      var actBtns='';
-      if(!result&&!isCompleted){
-        if(sched){
-          actBtns+='<button onclick="openConfirmTestPass(\''+escapedKey+'\')" style="font-size:0.68rem;font-weight:700;color:#15803d;cursor:pointer;display:inline-flex;align-items:center;gap:0.35rem;border:1.5px solid #bbf7d0;border-radius:8px;padding:0.3rem 0.8rem;background:#f0fdf4;font-family:inherit;transition:all 0.15s;" onmouseover="this.style.background=\'#dcfce7\'" onmouseout="this.style.background=\'#f0fdf4\'">'
-            +'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Mark as Passed</button>';
-          actBtns+='<button onclick="openTestFailModal(\''+escapedKey+'\')" style="font-size:0.68rem;font-weight:700;color:#dc2626;cursor:pointer;display:inline-flex;align-items:center;gap:0.35rem;border:1.5px solid #fecaca;border-radius:8px;padding:0.3rem 0.8rem;background:#fef2f2;font-family:inherit;transition:all 0.15s;" onmouseover="this.style.background=\'#fee2e2\'" onmouseout="this.style.background=\'#fef2f2\'">'
-            +'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>Mark as Failed</button>';
-        }
-        actBtns+='<button onclick="openScheduleForTest(\''+escapedKey+'\')" style="font-size:0.68rem;font-weight:700;color:#1B2B6B;cursor:pointer;display:inline-flex;align-items:center;gap:0.35rem;border:1.5px dashed #c7d2f0;border-radius:8px;padding:0.3rem 0.8rem;background:transparent;font-family:inherit;transition:all 0.15s;" onmouseover="this.style.background=\'#eff2fc\'" onmouseout="this.style.background=\'transparent\'">'
-          +'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>'+(sched?'Edit Schedule':'Add Schedule')+'</button>';
+      /* action element (right side) — same style as submission approve/reject */
+      var actionEl='';
+      if(isPassed){
+        actionEl='<span class="doc-approved-pill"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Passed</span>';
+      } else if(isFailed){
+        actionEl='<div style="display:flex;flex-direction:column;align-items:flex-end;gap:0.4rem;flex-shrink:0;">'
+          +'<span style="display:inline-flex;align-items:center;gap:0.3rem;padding:0.3rem 0.7rem;background:#fee2e2;border-radius:50px;font-size:0.69rem;font-weight:800;color:#dc2626;white-space:nowrap;">'
+          +'<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>Failed</span>'
+          +'<button onclick="openRescheduleForTest(\''+escapedKey+'\')" class="btn-reject-doc" style="font-size:0.65rem;padding:0.28rem 0.65rem;border-color:#c4b5fd;color:#7c3aed;" onmouseover="this.style.background=\'#ede9fe\'" onmouseout="this.style.background=\'#fff\'">'
+          +'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Re-schedule</button>'
+        +'</div>';
+      } else if(!isCompleted&&sched){
+        actionEl='<div style="display:flex;flex-direction:column;align-items:flex-end;gap:0.4rem;flex-shrink:0;">'
+          +'<button class="btn-approve-doc" onclick="openConfirmTestPass(\''+escapedKey+'\')"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Mark as Passed</button>'
+          +'<button class="btn-reject-doc" onclick="openTestFailModal(\''+escapedKey+'\')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>Mark as Failed</button>'
+        +'</div>';
       }
-      /* Re-schedule button for failed tests */
-      if(isFailed){
-        actBtns+='<button onclick="openRescheduleForTest(\''+escapedKey+'\')" style="font-size:0.68rem;font-weight:700;color:#7c3aed;cursor:pointer;display:inline-flex;align-items:center;gap:0.35rem;border:1.5px solid #c4b5fd;border-radius:8px;padding:0.3rem 0.8rem;background:#faf5ff;font-family:inherit;transition:all 0.15s;" onmouseover="this.style.background=\'#ede9fe\'" onmouseout="this.style.background=\'#faf5ff\'">'
-          +'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Re-schedule</button>';
-      }
-      var actionsRow=(actBtns||permitChip)?'<div class="test-step-actions">'+actBtns+permitChip+'</div>':'';
+      /* bottom row: Edit/Add Schedule + permit chip */
+      var schedBtn='<button onclick="openScheduleForTest(\''+escapedKey+'\')" style="font-size:0.68rem;font-weight:700;color:#1B2B6B;cursor:pointer;display:inline-flex;align-items:center;gap:0.35rem;border:1.5px dashed #c7d2f0;border-radius:8px;padding:0.28rem 0.75rem;background:transparent;font-family:inherit;" onmouseover="this.style.background=\'#eff2fc\'" onmouseout="this.style.background=\'transparent\'">'
+        +'<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>'+(sched?'Edit Schedule':'Add Schedule')+'</button>';
+      var bottomRow='';
+      if(!isCompleted&&!isPassed) bottomRow='<div style="display:flex;align-items:center;gap:0.5rem;margin-top:0.5rem;flex-wrap:wrap;">'+schedBtn+permitChip+'</div>';
+      else if(permitChip) bottomRow='<div style="margin-top:0.5rem;">'+permitChip+'</div>';
+      /* row state classes — same as doc rows */
+      var rowStateCls=isPassed?'detail-doc-row doc-approved':isFailed?'detail-doc-row doc-rejected':'detail-doc-row';
       var lineHtml=idx<tests.length-1?'<div class="test-step-line"></div>':'';
       return '<div class="test-step-row">'
         +'<div class="test-step-left">'
           +'<div class="test-step-num" style="'+numStyles+'">'+(idx+1)+'</div>'
           +lineHtml
         +'</div>'
-        +'<div class="test-step-card state-'+state+'">'
-          +'<div class="test-step-header"><div class="test-step-name">'+t.key+'</div>'+statusBadge+'</div>'
-          +schedInfo
-          +failReasonHtml
-          +actionsRow
+        +'<div class="'+rowStateCls+'" style="flex:1;">'
+          +'<div class="doc-info">'
+            +'<div class="doc-req-name">'+t.key+'</div>'
+            +schedInfo
+            +failReasonHtml
+            +bottomRow
+          +'</div>'
+          +actionEl
         +'</div>'
       +'</div>';
     }).join('');
@@ -4468,6 +4538,7 @@ function renderDetail(){
   var showReqCard = (currentDetailSource === 'submissions');
   if(currentDetailSource === 'deliberation'){ testingHtml=''; schedulesHtml=''; }
   if(currentDetailSource === 'testing'){ schedulesHtml=''; }
+  if(currentDetailSource === 'submissions'){ testingHtml=''; schedulesHtml=''; }
   var reqCardHtml = showReqCard
     ? '<div class="r-card">'
         +'<div class="r-card-header">'
@@ -4500,23 +4571,64 @@ function renderDetail(){
     +'</div>'
     +reqCardHtml
     +testingHtml+schedulesHtml
-    +(currentDetailSource==='testing'||currentDetailSource==='deliberation'?'':actionBarHtml)
+    +(currentDetailSource==='testing'?'':actionBarHtml)
+    +(currentDetailSource==='testing'?buildTestingActionBar(a):'')
     +'</div>';
-  if(currentDetailSource==='submissions'){
+  if(currentDetailSource==='submissions'||currentDetailSource==='deliberation'){
     renderActionButtons();
+  }
+  if(currentDetailSource==='submissions'){
     document.getElementById('remarksTA').value=a.remarks||'';
     updateRemarksCount();
   }
+}
+
+function buildTestingActionBar(a){
+  var allTests=['Critical Thinking','Essay Test','Panel Interview'];
+  var results=a.testResults||{};
+  /* only show when ALL 3 have a decision and applicant hasn't moved to deliberation yet */
+  var allDecided=allTests.every(function(tk){ return results[tk]&&results[tk].result; });
+  var alreadyInDeliberation=['Deliberation','Accepted','Rejected'].indexOf(a.status)!==-1;
+  if(!allDecided||alreadyInDeliberation) return '';
+  var summaryRows=allTests.map(function(tk){
+    var r=results[tk];
+    var passed=r&&r.result==='passed';
+    var badge=passed
+      ?'<span style="font-size:0.68rem;font-weight:700;color:#15803d;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:6px;padding:0.2rem 0.6rem;">Passed</span>'
+      :'<span style="font-size:0.68rem;font-weight:700;color:#dc2626;background:#fef2f2;border:1px solid #fecaca;border-radius:6px;padding:0.2rem 0.6rem;">Failed</span>';
+    return '<div style="display:flex;align-items:center;justify-content:space-between;padding:0.45rem 0;border-bottom:1px solid #f1f5f9;">'
+      +'<span style="font-size:0.82rem;font-weight:600;color:#374151;">'+tk+'</span>'+badge
+    +'</div>';
+  }).join('');
+  return '<div class="r-card" style="border:1.5px solid #e0e7ff;background:#fafbff;">'
+    +'<div style="padding:1.1rem 1.5rem;">'
+      +'<div style="font-size:0.65rem;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#6b7280;margin-bottom:0.75rem;">All Tests Decided — Action Required</div>'
+      +summaryRows
+      +'<div style="margin-top:1rem;display:flex;justify-content:flex-end;">'
+        +'<button onclick="confirmProceedToDeliberation()" style="display:inline-flex;align-items:center;gap:0.5rem;padding:0.6rem 1.5rem;background:linear-gradient(135deg,#1B2B6B,#2D4A9E);border:none;border-radius:10px;font-size:0.85rem;font-weight:800;color:#fff;cursor:pointer;font-family:inherit;box-shadow:0 2px 10px rgba(27,43,107,0.2);">'
+          +'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>'
+          +'Proceed to Deliberation'
+        +'</button>'
+      +'</div>'
+    +'</div>'
+  +'</div>';
 }
 
 function attachTestPermit(id, testKey, input){
   var a=APPLICANTS.find(function(x){return x.id===id;});
   if(!a||!input.files||!input.files[0])return;
   if(!a.permits) a.permits={};
-  a.permits[testKey]=input.files[0].name;
-  saveAppsToStorage();
-  renderDetail();
-  showRToast('Permit attached for '+testKey+'.');
+  var pFile=input.files[0];
+  a.permits[testKey]=pFile.name;
+  var fr=new FileReader();
+  fr.onload=function(ev){
+    if(!a.permitData) a.permitData={};
+    a.permitData[testKey]=ev.target.result;
+    saveAppsToStorage();
+    renderDetail();
+    showRToast('Permit attached for '+testKey+'.');
+  };
+  fr.readAsDataURL(pFile);
 }
 var pendingPermitId=null, pendingPermitKey=null;
 function openConfirmRemovePermit(id, testKey){
@@ -4556,24 +4668,8 @@ function confirmMarkTestPassed(){
   updateStats();
   closeModal('modalConfirmTestPass');
   renderDetail();
-  if(allPassed){
-    /* Show deliberation confirmation modal instead of auto-advancing */
-    var tests=['Critical Thinking','Essay Test','Panel Interview'];
-    var rows=tests.map(function(tk){
-      var r=a.testResults[tk];
-      var badge=r&&r.result==='passed'
-        ?'<span style="font-size:0.68rem;font-weight:700;color:#15803d;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:6px;padding:0.15rem 0.55rem;">Passed</span>'
-        :'<span style="font-size:0.68rem;font-weight:700;color:#dc2626;background:#fef2f2;border:1px solid #fecaca;border-radius:6px;padding:0.15rem 0.55rem;">Failed</span>';
-      return '<div style="display:flex;align-items:center;justify-content:space-between;padding:0.55rem 0;border-bottom:1px solid #f1f5f9;">'
-        +'<span style="font-size:0.82rem;font-weight:600;color:#374151;">'+tk+'</span>'+badge+'</div>';
-    }).join('');
-    document.getElementById('deliberConfirmName').textContent=a.name;
-    document.getElementById('deliberConfirmRows').innerHTML=rows;
-    openModal('modalConfirmDeliberation');
-  } else {
-    showRToast(pendingTestKey+' marked as passed.');
-    logAudit(pendingTestKey+' marked as passed',pendingTestKey+' marked as passed — '+a.name,'approve');
-  }
+  showRToast(pendingTestKey+' marked as passed.');
+  logAudit(pendingTestKey+' marked as passed',pendingTestKey+' marked as passed — '+a.name,'approve');
 }
 function openTestFailModal(testKey){
   pendingTestKey=testKey;
@@ -4724,8 +4820,75 @@ function confirmAction(action){
   logAudit(entry[1].replace(/\.$/,''),entry[1].replace(/\.$/,'')+' — '+a.name,catMap[action]||'approve');
 }
 
+/* ── POC Contact Management ── */
+var POC_CONTACTS_KEY='ndcpPOCContacts';
+function loadPOCContacts(){
+  try{return JSON.parse(localStorage.getItem(POC_CONTACTS_KEY)||'[]');}catch(e){return [];}
+}
+function savePOCContacts(list){
+  localStorage.setItem(POC_CONTACTS_KEY,JSON.stringify(list));
+}
+function populatePOCSelect(){
+  var sel=document.getElementById('schedPOC');
+  var contacts=loadPOCContacts();
+  var current=sel.value;
+  sel.innerHTML='<option value="">Select point of contact…</option>';
+  contacts.forEach(function(c){
+    var opt=document.createElement('option');
+    opt.value=c.label;
+    opt.textContent=c.label;
+    sel.appendChild(opt);
+  });
+  if(current) sel.value=current;
+}
+function openManagePOCModal(){
+  renderPOCContactList();
+  openModal('modalManagePOC');
+}
+function renderPOCContactList(){
+  var contacts=loadPOCContacts();
+  var wrap=document.getElementById('pocContactList');
+  if(!contacts.length){
+    wrap.innerHTML='<div style="font-size:0.78rem;color:#9ca3af;text-align:center;padding:0.5rem 0;">No contacts added yet.</div>';
+    return;
+  }
+  wrap.innerHTML=contacts.map(function(c,i){
+    return '<div style="display:flex;align-items:center;justify-content:space-between;background:#f8faff;border:1px solid #e8ecf4;border-radius:8px;padding:0.45rem 0.75rem;">'
+      +'<div style="font-size:0.82rem;color:#374151;font-weight:600;">'+c.label+'</div>'
+      +'<button onclick="removePOCContact('+i+')" style="background:none;border:none;cursor:pointer;color:#ef4444;font-size:0.75rem;font-weight:700;padding:0 0.25rem;" title="Remove">✕</button>'
+    +'</div>';
+  }).join('');
+}
+function addPOCContact(){
+  var name=document.getElementById('pocNewName').value.trim();
+  var contact=document.getElementById('pocNewContact').value.trim();
+  if(!name){showRToast('Please enter a name.');return;}
+  var label=name+(contact?' – '+contact:'');
+  var contacts=loadPOCContacts();
+  if(contacts.some(function(c){return c.label===label;})){showRToast('This contact already exists.');return;}
+  contacts.push({label:label});
+  savePOCContacts(contacts);
+  document.getElementById('pocNewName').value='';
+  document.getElementById('pocNewContact').value='';
+  renderPOCContactList();
+}
+function removePOCContact(idx){
+  var contacts=loadPOCContacts();
+  contacts.splice(idx,1);
+  savePOCContacts(contacts);
+  renderPOCContactList();
+}
+function savePOCContactsAndClose(){
+  populatePOCSelect();
+  closeModal('modalManagePOC');
+}
+
 function openScheduleForTest(testKey){
-  document.getElementById('schedType').value = testKey;
+  populatePOCSelect();
+  var sel=document.getElementById('schedType');
+  sel.value=testKey;
+  sel.disabled=true;
+  sel.style.opacity='0.75';
   openModal('modalSchedule');
 }
 function openRescheduleForTest(testKey){
@@ -4776,16 +4939,29 @@ function confirmAddSchedule(){
   var a=APPLICANTS.find(function(x){return x.id===currentApplicantId;});if(!a)return;
   var dateStr=new Date(date).toLocaleDateString('en-PH',{year:'numeric',month:'long',day:'numeric'});
   a.schedules.push({type:type,date:dateStr,time:hour+':'+min+' '+period,location:location});
-  /* save permit if attached */
+  /* save permit if attached — read file data so applicant can view it */
   var permitInput=document.getElementById('schedPermitFile');
   if(permitInput&&permitInput.files&&permitInput.files[0]){
     if(!a.permits) a.permits={};
-    a.permits[type]=permitInput.files[0].name;
+    var pFile=permitInput.files[0];
+    a.permits[type]=pFile.name;
+    /* read as base64 so applicant can preview */
+    (function(applicant,pType,file){
+      var fr=new FileReader();
+      fr.onload=function(ev){
+        if(!applicant.permitData) applicant.permitData={};
+        applicant.permitData[pType]=ev.target.result;
+        saveAppsToStorage();
+      };
+      fr.readAsDataURL(file);
+    })(a,type,pFile);
   }
   if(a.status==='Verified')a.status='CT Scheduled';
   else if(a.status==='CT Completed')a.status='Essay Scheduled';
   else if(a.status==='Essay Completed')a.status='Panel Scheduled';
   closeModal('modalSchedule');
+  var selR=document.getElementById('schedType');
+  selR.disabled=false;selR.style.opacity='';
   ['schedType','schedDate','schedHour','schedMin','schedLocation','schedPOC'].forEach(function(id){document.getElementById(id).value='';});
   permitInput.value='';
   document.getElementById('schedPermitName').textContent='Click to attach permit file…';
@@ -4863,6 +5039,8 @@ function updateRemarksCount(){
 
 function openModal(id){document.getElementById(id).classList.add('open');}
 function closeModal(id){document.getElementById(id).classList.remove('open');}
+function confirmSignOut(){ openModal('modalSignOutConfirm'); }
+function doSignOut(){ sessionStorage.clear(); window.location.href='signin.html'; }
 
 var rToastTimer;
 function showRToast(msg){var t=document.getElementById('rToast');t.textContent=msg;t.style.display='block';clearTimeout(rToastTimer);rToastTimer=setTimeout(function(){t.style.display='none';},3000);}
@@ -4896,6 +5074,14 @@ try {
       if(roleEl) roleEl.textContent=me.subRole==='super'?'Registrar Super Admin':'Registrar';
     }
   })();
+  /* Seed default POC contacts if none saved yet */
+  if(!localStorage.getItem(POC_CONTACTS_KEY)){
+    savePOCContacts([
+      {label:'Registrar\'s Office – 09XX-XXX-XXXX'},
+      {label:'Ms. Santos – 09XX-XXX-XXXX'},
+      {label:'Mr. Reyes – 09XX-XXX-XXXX'}
+    ]);
+  }
 } catch(e) {
   console.error('Init error:', e);
 }
