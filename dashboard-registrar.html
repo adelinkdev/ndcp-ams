@@ -84,7 +84,18 @@
   .r-sidebar-group.r-collapsed .r-sg-chevron { transform: rotate(180deg); }
 
   /* Sub-nav */
-  .r-sidebar-sub-nav { width: 100%; overflow: hidden; max-height: 400px; transition: max-height 0.25s ease; }
+  .r-sidebar-sub-nav { width: 100%; overflow: hidden; max-height: 600px; transition: max-height 0.25s ease; }
+  /* Sector sub-modules (3rd level under Admission Requirements) */
+  .r-sub-item.r-sub-sector { padding: 0.36rem 1.25rem 0.36rem 3.85rem; font-size: 0.72rem; }
+  .r-sec-dot { width: 6px; height: 6px; border-radius: 50%; border: 1.5px solid currentColor; flex-shrink: 0; }
+  .r-sub-item.r-sub-sector.active .r-sec-dot { background: #C9A227; border-color: #C9A227; }
+  .req-sector-tag { background:#eef2ff; color:#3730a3; }
+  .req-sector-tag.all { background:#f1f5f9; color:#475569; }
+  .addreq-sector-box { border:1.5px solid #e8ecf4; border-radius:10px; padding:0.7rem 0.85rem; background:#F8F9FC; }
+  .addreq-sector-grid { display:grid; grid-template-columns:1fr 1fr; gap:0.35rem 1rem; margin-top:0.45rem; padding-top:0.5rem; border-top:1px dashed #e2e8f0; }
+  .addreq-form .addreq-sector-box label { display:flex; align-items:center; gap:0.5rem; font-size:0.8rem; font-weight:600; color:#374151; cursor:pointer; text-transform:none; letter-spacing:0; margin:0; }
+  .addreq-form .addreq-sector-box input[type=checkbox] { width:16px; height:16px; margin:0; accent-color:#1B2B6B; cursor:pointer; flex-shrink:0; }
+  .addreq-sector-grid input:disabled + span { color:#9ca3af; }
   .r-sidebar-group.r-collapsed .r-sidebar-sub-nav { max-height: 0; }
   .r-sidebar:not(.expanded) .r-sidebar-sub-nav { display: none; }
 
@@ -783,6 +794,11 @@
             <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
             <span>Admission Requirements</span>
           </button>
+          <!-- Sector sub-modules of Admission Requirements -->
+          <button class="r-sub-item r-sub-sector" id="rNavReqSec0" onclick="rGoToAdmReq('Military Sector')"><span class="r-sec-dot"></span><span>Military Sector</span></button>
+          <button class="r-sub-item r-sub-sector" id="rNavReqSec1" onclick="rGoToAdmReq('Civilian Government Sector')"><span class="r-sec-dot"></span><span>Civilian Government Sector</span></button>
+          <button class="r-sub-item r-sub-sector" id="rNavReqSec2" onclick="rGoToAdmReq('Private Sector')"><span class="r-sec-dot"></span><span>Private Sector</span></button>
+          <button class="r-sub-item r-sub-sector" id="rNavReqSec3" onclick="rGoToAdmReq('Foreign Students')"><span class="r-sec-dot"></span><span>Foreign Students</span></button>
         </div>
       </div>
 
@@ -1024,6 +1040,9 @@
             <select id="rStatusFilter" onchange="rFilterApplicants(document.getElementById('rSearchInput').value)" style="padding:0.5rem 0.9rem;background:#fff;border:1.5px solid #e8ecf4;border-radius:10px;font-size:0.78rem;font-weight:600;color:#374151;cursor:pointer;font-family:inherit;min-width:160px;outline:none;transition:border-color 0.2s;" onmouseover="this.style.borderColor='#1B2B6B'" onmouseout="this.style.borderColor='#e8ecf4'">
               <option value="">All Statuses</option>
             </select>
+            <select id="rSectorFilter" onchange="rFilterApplicants(document.getElementById('rSearchInput').value)" style="padding:0.5rem 0.9rem;background:#fff;border:1.5px solid #e8ecf4;border-radius:10px;font-size:0.78rem;font-weight:600;color:#374151;cursor:pointer;font-family:inherit;min-width:150px;outline:none;transition:border-color 0.2s;" onmouseover="this.style.borderColor='#1B2B6B'" onmouseout="this.style.borderColor='#e8ecf4'">
+              <option value="">All Sectors</option>
+            </select>
             <button onclick="refreshApplicants()" title="Refresh list" style="display:flex;align-items:center;gap:0.4rem;padding:0.5rem 1rem;background:#fff;border:1.5px solid #e8ecf4;border-radius:10px;font-size:0.78rem;font-weight:700;color:#374151;cursor:pointer;font-family:inherit;white-space:nowrap;transition:border-color 0.2s;" onmouseover="this.style.borderColor='#1B2B6B'" onmouseout="this.style.borderColor='#e8ecf4'">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
               Refresh
@@ -1031,7 +1050,7 @@
           </div>
           <div class="r-tbl-wrap">
             <table class="r-tbl">
-              <thead id="rApplicantsThead"><tr><th>Applicant</th><th>Program</th><th>Status</th><th>Documents</th><th>Action</th></tr></thead>
+              <thead id="rApplicantsThead"><tr><th>Applicant</th><th>Program</th><th>Sector</th><th>Status</th><th>Documents</th><th>Action</th></tr></thead>
               <tbody id="rApplicantsTbody"></tbody>
             </table>
           </div>
@@ -1041,8 +1060,8 @@
         <div class="r-tab-pane" id="rpane-requirements">
           <div class="req-mgmt-header">
             <div>
-              <div class="req-mgmt-title">Admission Requirements</div>
-              <div class="req-mgmt-sub">Documents required from each applicant</div>
+              <div class="req-mgmt-title" id="reqMgmtTitle">Admission Requirements</div>
+              <div class="req-mgmt-sub" id="reqMgmtSub">Documents required from each applicant</div>
             </div>
             <div style="display:flex;align-items:center;gap:0.6rem;">
               <!-- View toggle -->
@@ -1072,7 +1091,7 @@
           <div id="rReqListView" style="display:none;">
             <div class="req-tbl-wrap">
               <table class="req-tbl">
-                <thead><tr><th>#</th><th>Requirement Name</th><th>Doc Type</th><th>Deadline</th><th>Template</th><th>Status</th><th>Actions</th></tr></thead>
+                <thead><tr><th>#</th><th>Requirement Name</th><th>Sector</th><th>Doc Type</th><th>Deadline</th><th>Template</th><th>Status</th><th>Actions</th></tr></thead>
                 <tbody id="rReqListTbody"></tbody>
               </table>
             </div>
@@ -1703,7 +1722,7 @@
             <div>
               <label style="font-size:0.75rem;font-weight:700;color:#374151;display:block;margin-bottom:0.35rem;">Regular Class Number</label>
               <input type="number" id="newClassRcNumber" min="1" style="width:100%;padding:0.55rem 0.85rem;border:1.5px solid #e8ecf4;border-radius:10px;font-size:0.85rem;font-family:inherit;color:#111827;outline:none;box-sizing:border-box;" onfocus="this.style.borderColor='#1B2B6B'" onblur="this.style.borderColor='#e8ecf4'" placeholder="e.g. 63">
-              <div style="font-size:0.68rem;color:#9ca3af;margin-top:0.2rem;">e.g. 63 for 63rd Regular Class</div>
+              <div style="font-size:0.68rem;color:#9ca3af;margin-top:0.2rem;">e.g. 63 for Regular Class 63</div>
             </div>
             <div>
               <label style="font-size:0.75rem;font-weight:700;color:#374151;display:block;margin-bottom:0.35rem;">Academic Year</label>
@@ -2057,7 +2076,7 @@
       <button class="modal-close" onclick="closeModal('modalDeleteReq')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
     <div style="padding:1rem 1.5rem 0.5rem;">
-      <p style="margin:0;font-size:0.84rem;color:#374151;">This will permanently remove this requirement. Applicants who have already uploaded this document will not be affected, but new applications will no longer include it.</p>
+      <p id="deleteReqDesc" style="margin:0;font-size:0.84rem;color:#374151;">This will permanently remove this requirement. Applicants who have already uploaded this document will not be affected, but new applications will no longer include it.</p>
     </div>
     <div class="modal-actions">
       <button class="btn-modal-cancel" onclick="closeModal('modalDeleteReq')">Cancel</button>
@@ -2103,6 +2122,19 @@
         <label for="addReqDeadline">Submission Deadline</label>
         <input type="date" id="addReqDeadline" style="width:100%;padding:0.6rem 0.85rem;border:1.5px solid #e8ecf4;border-radius:10px;font-family:inherit;font-size:0.84rem;color:#111827;background:#F8F9FC;outline:none;box-sizing:border-box;">
         <div style="font-size:0.68rem;color:#9ca3af;margin-top:0.25rem;">Leave blank if there is no specific deadline.</div>
+      </div>
+      <div>
+        <label>Applies to Sector <span style="color:#ef4444;">*</span></label>
+        <div class="addreq-sector-box">
+          <label><input type="checkbox" id="addReqSecAll" onchange="onReqSecAllChange()"><span>All Sectors</span></label>
+          <div class="addreq-sector-grid">
+            <label><input type="checkbox" class="addReqSec" value="Military Sector"><span>Military Sector</span></label>
+            <label><input type="checkbox" class="addReqSec" value="Civilian Government Sector"><span>Civilian Government Sector</span></label>
+            <label><input type="checkbox" class="addReqSec" value="Private Sector"><span>Private Sector</span></label>
+            <label><input type="checkbox" class="addReqSec" value="Foreign Students"><span>Foreign Students</span></label>
+          </div>
+        </div>
+        <div style="font-size:0.68rem;color:#9ca3af;margin-top:0.25rem;">Only applicants from the selected sector(s) will be asked to submit this document.</div>
       </div>
       <div class="addreq-check-row">
         <input type="checkbox" id="addReqRequired" checked>
@@ -2406,16 +2438,16 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
         </div>
         <div>
-          <h3 style="margin:0;font-size:1rem;font-weight:800;color:#111827;">Mark as Passed?</h3>
+          <h3 style="margin:0;font-size:1rem;font-weight:800;color:#111827;">Mark as Completed?</h3>
           <div style="font-size:0.75rem;color:#6b7280;margin-top:0.15rem;" id="testPassTestName"></div>
         </div>
       </div>
       <button class="modal-close" onclick="closeModal('modalConfirmTestPass')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
-    <p class="modal-desc">This will record the applicant as having passed this exam and advance the application status accordingly.</p>
+    <p class="modal-desc">This will record the applicant as having completed this exam and advance the application status accordingly.</p>
     <div class="modal-actions">
       <button class="btn-modal-cancel" onclick="closeModal('modalConfirmTestPass')">Cancel</button>
-      <button class="btn-modal-confirm" style="background:#15803d;" onclick="confirmMarkTestPassed()">Confirm Passed</button>
+      <button class="btn-modal-confirm" style="background:#15803d;" onclick="confirmMarkTestPassed()">Confirm Completed</button>
     </div>
   </div>
 </div>
@@ -2480,6 +2512,27 @@ function normProgram(raw){
   if(raw.indexOf('ECSS')!==-1) return 'ECSS';
   return raw.replace(/ \(MNSA\)| \(ECSS\)/g,'').trim() || 'MNSA';
 }
+var SECTOR_LIST = ['Military Sector','Civilian Government Sector','Private Sector','Foreign Students'];
+/* maps any stored/legacy sector value onto one of the 4 official sectors */
+function normSector(raw){
+  if(!raw) return 'Unknown';
+  var s = String(raw).trim();
+  if(/armed forces|\bAFP\b|military/i.test(s)) return 'Military Sector';
+  if(/government|civilian/i.test(s)) return 'Civilian Government Sector';
+  if(/private|academe|ngo|cso/i.test(s)) return 'Private Sector';
+  if(/foreign|international/i.test(s)) return 'Foreign Students';
+  return s;
+}
+function populateSectorFilter(){
+  var sel=document.getElementById('rSectorFilter');
+  if(!sel) return;
+  var cur=sel.value;
+  var extra=[];
+  APPLICANTS.forEach(function(a){ if(a.sector && SECTOR_LIST.indexOf(a.sector)===-1 && extra.indexOf(a.sector)===-1) extra.push(a.sector); });
+  var all=SECTOR_LIST.concat(extra.sort());
+  sel.innerHTML='<option value="">All Sectors</option>'+all.map(function(s){return '<option value="'+s+'">'+s+'</option>';}).join('');
+  sel.value=all.indexOf(cur)!==-1?cur:'';
+}
 function loadAppsFromStorage(){
   var stored = [];
   try { stored = JSON.parse(localStorage.getItem('ndcpApplications')||'[]'); } catch(e){}
@@ -2494,7 +2547,7 @@ function loadAppsFromStorage(){
         name: app.name || 'Unknown',
         email: app.email,
         program: normProgram(app.program),
-        sector: app.sector || 'Unknown',
+        sector: normSector(app.sector),
         dateSubmitted: app.dateSubmitted || '—',
         status: app.status || 'Submitted',
         docs: app.docs || [],
@@ -2509,6 +2562,7 @@ function loadAppsFromStorage(){
       });
     } else {
       exists.status = app.status || exists.status;
+      if(app.sector) exists.sector = normSector(app.sector);
       exists.docs = app.docs || exists.docs;
       exists.schedules = app.schedules || exists.schedules;
       exists.remarks = app.remarks || exists.remarks;
@@ -2585,7 +2639,7 @@ function openGenerateModal(){
   /* Populate Regular Class from default academic class */
   var ay=getAcademicSettings();
   var rcNum=Number(ay.batchNumber)||0;
-  document.getElementById('invGenRegularClass').value=rcNum?ordinal(rcNum)+' Regular Class':'—';
+  document.getElementById('invGenRegularClass').value=rcNum?'Regular Class '+rcNum:'—';
   /* Build program options based on registrar assignment */
   var sel=document.getElementById('invGenProgram');
   var allPrograms=[
@@ -2693,7 +2747,7 @@ function renderInviteTable(){
       usedByCell='<span style="color:#d1d5db;font-size:0.75rem;">—</span>';
     }
     var rowStyle=st==='Used'?'background:linear-gradient(to right,rgba(16,185,129,0.05) 0%,transparent 60%);':'';
-    var rcLabel=c.regularClass?ordinal(Number(c.regularClass))+' RC':'<span style="color:#d1d5db;">—</span>';
+    var rcLabel=c.regularClass?'RC '+Number(c.regularClass):'<span style="color:#d1d5db;">—</span>';
     return '<tr style="'+rowStyle+'">'
       +'<td style="color:#9ca3af;font-weight:700;font-size:0.78rem;">'+(i+1)+'</td>'
       +'<td><span class="inv-code-mono">'+c.code+'</span></td>'
@@ -2892,7 +2946,7 @@ function renderUrApplicants(){
       +'<td><div style="font-weight:700;font-size:0.82rem;color:#111827;">'+a.name+'</div></td>'
       +'<td style="font-size:0.78rem;color:#374151;">'+a.email+'</td>'
       +'<td style="font-size:0.78rem;">'+a.program+'</td>'
-      +'<td style="font-size:0.78rem;">'+(a.batch?ordinal(Number(a.batch))+' RC':'—')+'</td>'
+      +'<td style="font-size:0.78rem;">'+(a.batch?'RC '+Number(a.batch):'—')+'</td>'
       +'<td style="font-size:0.78rem;">'+(a.schoolYear||'—')+'</td>'
       +'<td style="font-size:0.78rem;color:#6b7280;">'+a.dateSubmitted+'</td>'
       +'<td>'+statusBadge(a.status)+'</td>'
@@ -2941,7 +2995,7 @@ function viewApplicantProfile(email){
       +'<div>'
         +'<div style="font-size:0.82rem;font-weight:700;color:#111827;">Application #'+(i+1)+(isLatest?' <span style="font-size:0.65rem;background:#1B2B6B;color:#fff;padding:0.1rem 0.5rem;border-radius:999px;font-weight:700;">Latest</span>':'')+'</div>'
         +'<div style="font-size:0.72rem;color:#6b7280;margin-top:0.15rem;">'
-          +(a.batch?ordinal(Number(a.batch))+' Regular Class':'—')+' &nbsp;·&nbsp; AY '+(a.schoolYear||'—')+' &nbsp;·&nbsp; Submitted '+a.dateSubmitted
+          +(a.batch?'Regular Class '+Number(a.batch):'—')+' &nbsp;·&nbsp; AY '+(a.schoolYear||'—')+' &nbsp;·&nbsp; Submitted '+a.dateSubmitted
         +'</div>'
       +'</div>'
       +'<div>'+statusBadge(a.status)+'</div>'
@@ -2989,7 +3043,7 @@ function viewApplicantProfile(email){
         +infoRow('Sector / Agency',latest.sector)
         +infoRow('Program',latest.program)
         +infoRow('Application Date',latest.dateSubmitted)
-        +infoRow('Regular Class',(latest.batch?ordinal(Number(latest.batch))+' Regular Class':'—'))
+        +infoRow('Regular Class',(latest.batch?'Regular Class '+Number(latest.batch):'—'))
         +infoRow('Academic Year',latest.schoolYear||'—')
       +'</div>'
     +'</div>'
@@ -3418,7 +3472,7 @@ function updateAyBanner(){
   var classes=getAcademicClasses();
   var def=classes.find(function(c){return c.isDefault;})||null;
   if(def){
-    document.getElementById('ayBannerBatch').textContent=ordinal(Number(def.rcNumber))+' Regular Class';
+    document.getElementById('ayBannerBatch').textContent='Regular Class '+Number(def.rcNumber);
     document.getElementById('ayBannerYear').textContent='Academic Year '+def.schoolYear;
   } else {
     document.getElementById('ayBannerBatch').textContent='No default set';
@@ -3440,7 +3494,7 @@ function renderClassList(){
       +'<div style="display:flex;align-items:center;gap:0.75rem;flex:1;">'
         +(c.isDefault?'<span style="font-size:0.6rem;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;background:#1B2B6B;color:#fff;padding:0.2rem 0.6rem;border-radius:999px;white-space:nowrap;">Default</span>':'')
         +'<div>'
-          +'<div style="font-size:0.88rem;font-weight:800;color:#111827;">'+ordinal(Number(c.rcNumber))+' Regular Class</div>'
+          +'<div style="font-size:0.88rem;font-weight:800;color:#111827;">'+'Regular Class '+Number(c.rcNumber)+'</div>'
           +'<div style="font-size:0.72rem;color:#9ca3af;">AY '+c.schoolYear+' &nbsp;&middot;&nbsp; '+count+' applicant'+(count!==1?'s':'')+'</div>'
         +'</div>'
       +'</div>'
@@ -3471,7 +3525,7 @@ function saveNewClass(){
   closeModal('modalCreateClass');
   renderClassList();
   populateBatchFilter();
-  showRToast(ordinal(Number(rc))+' Regular Class created.');
+  showRToast('Regular Class '+Number(rc)+' created.');
 }
 function setDefaultClass(idx){
   var classes=getAcademicClasses();
@@ -3479,7 +3533,7 @@ function setDefaultClass(idx){
   saveAcademicClasses(classes);
   renderClassList();
   populateBatchFilter();
-  showRToast(ordinal(Number(classes[idx].rcNumber))+' Regular Class set as default.');
+  showRToast('Regular Class '+Number(classes[idx].rcNumber)+' set as default.');
 }
 function deleteAcademicClass(idx){
   var classes=getAcademicClasses();
@@ -3501,7 +3555,7 @@ function populateBatchFilter(){
   APPLICANTS.forEach(function(a){if(a.batch)batches[a.batch]=true;});
   var opts='<option value="">All Classes</option>';
   Object.keys(batches).sort(function(a,b){return Number(a)-Number(b);}).forEach(function(b){
-    opts+='<option value="'+b+'"'+(current===b?' selected':'')+'>'+ordinal(Number(b))+' Regular Class</option>';
+    opts+='<option value="'+b+'"'+(current===b?' selected':'')+'>'+'Regular Class '+Number(b)+'</option>';
   });
   sel.innerHTML=opts;
 }
@@ -3728,7 +3782,7 @@ function rMarkAllReadFull(){
   document.getElementById('rNotifsCount').textContent = 'All caught up';
 }
 function rClearAllNavActive(){
-  ['rNavDashboard','rNavSubmissions','rNavTesting','rNavDeliberation','rNavAdmReq','rNavMyAccount','rNavAuditTrail','rNavInviteCodes','rNavRegistrarAccounts','rNavApplicantsList','rNavPortalMessages','rNavAcademicYear'].forEach(function(id){
+  ['rNavDashboard','rNavSubmissions','rNavTesting','rNavDeliberation','rNavAdmReq','rNavReqSec0','rNavReqSec1','rNavReqSec2','rNavReqSec3','rNavMyAccount','rNavAuditTrail','rNavInviteCodes','rNavRegistrarAccounts','rNavApplicantsList','rNavPortalMessages','rNavAcademicYear'].forEach(function(id){
     var el=document.getElementById(id); if(el) el.classList.remove('active');
   });
 }
@@ -3832,13 +3886,49 @@ function rGoToDeliberation(){
   rShowView('list');
   rSwitchTab('applicants');
 }
-function rGoToAdmReq(){
+/* ── Admission requirements per sector ──
+   r.sectors = [] (or missing) → applies to All Sectors; otherwise a list of sector names */
+var currentReqSector = ''; /* '' = all requirements */
+function reqIsAllSectors(r){ return !r.sectors || !r.sectors.length || r.sectors.length===SECTOR_LIST.length; }
+function reqAppliesTo(r, sector){ return !sector || reqIsAllSectors(r) || r.sectors.indexOf(sector)!==-1; }
+function visibleReqs(){ return REQUIREMENTS.filter(function(r){ return reqAppliesTo(r, currentReqSector); }); }
+function reqSectorTagHtml(r){
+  if(reqIsAllSectors(r)) return '<span class="req-tag req-sector-tag all">All Sectors</span>';
+  return r.sectors.map(function(s){ return '<span class="req-tag req-sector-tag">'+s+'</span>'; }).join('');
+}
+function rGoToAdmReq(sector){
+  currentReqSector = (typeof sector==='string') ? sector : '';
   rClearAllNavActive();
-  document.getElementById('rNavAdmReq').classList.add('active');
-  document.getElementById('rListHeading').textContent='Admission Requirements';
-  document.getElementById('rListSubHeading').textContent='Track and verify applicant document requirements';
+  var secIdx = SECTOR_LIST.indexOf(currentReqSector);
+  document.getElementById(secIdx===-1 ? 'rNavAdmReq' : 'rNavReqSec'+secIdx).classList.add('active');
+  document.getElementById('rListHeading').textContent = currentReqSector ? 'Admission Requirements — '+currentReqSector : 'Admission Requirements';
+  document.getElementById('rListSubHeading').textContent = currentReqSector
+    ? 'Documents required from '+currentReqSector+' applicants'
+    : 'Track and verify applicant document requirements';
+  var t=document.getElementById('reqMgmtTitle'), s=document.getElementById('reqMgmtSub');
+  if(t) t.textContent = currentReqSector ? currentReqSector+' Requirements' : 'All Admission Requirements';
+  if(s) s.textContent = currentReqSector
+    ? 'Includes requirements set for All Sectors plus those specific to '+currentReqSector
+    : 'Every requirement across all sectors — pick a sector in the sidebar to see its own list';
   rShowView('list');
   rSwitchTab('requirements');
+  renderRequirementsTable();
+  if(reqViewMode==='list') renderReqListView();
+}
+function onReqSecAllChange(){
+  var all=document.getElementById('addReqSecAll').checked;
+  document.querySelectorAll('.addReqSec').forEach(function(cb){ cb.disabled=all; if(all) cb.checked=false; });
+}
+function setReqSectorInputs(sectors){
+  var all=!sectors || !sectors.length || sectors.length===SECTOR_LIST.length;
+  document.getElementById('addReqSecAll').checked=all;
+  document.querySelectorAll('.addReqSec').forEach(function(cb){ cb.checked=!all && sectors.indexOf(cb.value)!==-1; cb.disabled=all; });
+}
+function readReqSectorInputs(){
+  if(document.getElementById('addReqSecAll').checked) return [];
+  var picked=[]; document.querySelectorAll('.addReqSec').forEach(function(cb){ if(cb.checked) picked.push(cb.value); });
+  if(!picked.length) return null; /* invalid */
+  return picked.length===SECTOR_LIST.length ? [] : picked;
 }
 function rShowView(view){
   rShowMainContent();
@@ -3950,31 +4040,35 @@ function renderApplicantsTable(filter){
   }
   var statusFilter=(document.getElementById('rStatusFilter')||{}).value||'';
   var batchFilter=(document.getElementById('rBatchFilter')||{}).value||'';
+  populateSectorFilter();
+  var sectorFilter=(document.getElementById('rSectorFilter')||{}).value||'';
   var list=base.filter(function(a){
     var matchText=!filter||(a.name.toLowerCase().includes(filter.toLowerCase())||a.email.toLowerCase().includes(filter.toLowerCase()));
     var matchStatus=!statusFilter||a.status===statusFilter;
     var matchBatch=!batchFilter||String(a.batch)===batchFilter;
-    return matchText&&matchStatus&&matchBatch;
+    var matchSector=!sectorFilter||a.sector===sectorFilter;
+    return matchText&&matchStatus&&matchBatch&&matchSector;
   });
   /* ── update table header per mode ── */
   var thead=document.getElementById('rApplicantsThead');
   if(thead){
     if(currentListMode==='testing'){
-      thead.innerHTML='<tr><th>Applicant</th><th>Program</th><th>Status</th><th>Tests Progress</th><th>Schedules</th><th>Permit</th><th>Action</th></tr>';
+      thead.innerHTML='<tr><th>Applicant</th><th>Program</th><th>Sector</th><th>Status</th><th>Tests Progress</th><th>Schedules</th><th>Permit</th><th>Action</th></tr>';
     } else if(currentListMode==='deliberation'){
-      thead.innerHTML='<tr><th>Applicant</th><th>Program</th><th>Tests Completed</th><th>Date Submitted</th><th>Decision</th><th>Action</th></tr>';
+      thead.innerHTML='<tr><th>Applicant</th><th>Program</th><th>Sector</th><th>Tests Completed</th><th>Date Submitted</th><th>Decision</th><th>Action</th></tr>';
     } else {
-      thead.innerHTML='<tr><th>Applicant</th><th>Program</th><th>Status</th><th>Documents</th><th>Action</th></tr>';
+      thead.innerHTML='<tr><th>Applicant</th><th>Program</th><th>Sector</th><th>Status</th><th>Documents</th><th>Action</th></tr>';
     }
   }
-  var colSpan=currentListMode==='testing'?7:currentListMode==='deliberation'?6:5;
+  var colSpan=currentListMode==='testing'?8:currentListMode==='deliberation'?7:6;
   if(!list.length){tbody.innerHTML='<tr><td colspan="'+colSpan+'" style="text-align:center;color:#9ca3af;padding:2.5rem;">No applicants found.</td></tr>';return;}
   var TESTS_LIST=['Critical Thinking','Essay Test','Panel Interview'];
   var TESTS_DONE={'Critical Thinking':['CT Completed','Essay Scheduled','Essay Completed','Panel Scheduled','Panel Completed','Deliberation','Accepted','Rejected'],'Essay Test':['Essay Completed','Panel Scheduled','Panel Completed','Deliberation','Accepted','Rejected'],'Panel Interview':['Panel Completed','Deliberation','Accepted','Rejected']};
   tbody.innerHTML=list.map(function(a){
     var initials=(a.name.split(',')[0]||a.name).trim().charAt(0).toUpperCase();
     var avatarCell='<td><div style="display:flex;align-items:center;gap:0.65rem;"><div class="sub-avatar">'+initials+'</div><div><div class="td-name">'+a.name+'</div><div class="td-email">'+a.email+'</div></div></div></td>';
-    var progCell='<td><span class="sub-prog-chip">'+a.program+'</span></td>';
+    var progCell='<td><span class="sub-prog-chip">'+a.program+'</span></td>'
+      +'<td><span style="font-size:0.72rem;font-weight:600;color:#374151;white-space:nowrap;">'+(a.sector||'Unknown')+'</span></td>';
     var openBtn='<td><button class="btn-open-sub" onclick="openDetail('+a.id+')"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Open</button></td>';
     if(currentListMode==='testing'){
       var doneCt=TESTS_LIST.filter(function(k){return TESTS_DONE[k]&&TESTS_DONE[k].indexOf(a.status)!==-1;}).length;
@@ -4031,11 +4125,12 @@ function renderRequirementsTable(){
   var grid=document.getElementById('rReqTbody');
   var strip=document.getElementById('reqStatsStrip');
   /* Stats strip */
+  var LIST=visibleReqs();
   if(strip){
-    var total=REQUIREMENTS.length;
-    var active=REQUIREMENTS.filter(function(r){return r.active;}).length;
-    var withDeadline=REQUIREMENTS.filter(function(r){return r.deadline;}).length;
-    var withTemplate=REQUIREMENTS.filter(function(r){return r.hasTemplate;}).length;
+    var total=LIST.length;
+    var active=LIST.filter(function(r){return r.active;}).length;
+    var withDeadline=LIST.filter(function(r){return r.deadline;}).length;
+    var withTemplate=LIST.filter(function(r){return r.hasTemplate;}).length;
     strip.innerHTML=[
       {num:total, label:'Total'},
       {num:active, label:'Active'},
@@ -4045,17 +4140,17 @@ function renderRequirementsTable(){
       return '<div class="req-stat-pill"><span class="req-stat-pill-num">'+s.num+'</span><span class="req-stat-pill-label">'+s.label+'</span></div>';
     }).join('');
   }
-  if(!REQUIREMENTS.length){
+  if(!LIST.length){
     grid.innerHTML='<div class="req-empty" style="grid-column:1/-1;">'
       +'<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>'
-      +'<div class="req-empty-title">No requirements yet</div>'
+      +'<div class="req-empty-title">No requirements yet'+(currentReqSector?' for '+currentReqSector:'')+'</div>'
       +'<div class="req-empty-sub">Click <strong>Add Requirement</strong> to define documents applicants must submit.</div>'
     +'</div>';
     return;
   }
   var reqCanEdit=canEdit('admReq');
   var now=new Date();
-  grid.innerHTML=REQUIREMENTS.map(function(r){
+  grid.innerHTML=LIST.map(function(r){
     /* Deadline tag */
     var deadlineTag='';
     if(r.deadline){
@@ -4097,7 +4192,7 @@ function renderRequirementsTable(){
           +'</div>'
         +'</div>'
         +(r.desc?'<div class="req-card-desc">'+r.desc+'</div>':'')
-        +'<div class="req-card-tags">'+reqTag+typeTag+tplTag+deadlineTag+'</div>'
+        +'<div class="req-card-tags">'+reqSectorTagHtml(r)+reqTag+typeTag+tplTag+deadlineTag+'</div>'
       +'</div>'
       +'<div class="req-card-footer">'
         +'<div style="display:flex;align-items:center;gap:0.6rem;">'+statusDot+toggleEl+'</div>'
@@ -4131,11 +4226,12 @@ function renderReqListView(){
   if(!tbody)return;
   var reqCanEdit=canEdit('admReq');
   var now=new Date();
-  if(!REQUIREMENTS.length){
-    tbody.innerHTML='<tr><td colspan="7" style="text-align:center;padding:2.5rem;color:#9ca3af;font-size:0.82rem;">No requirements defined.</td></tr>';
+  var LIST=visibleReqs();
+  if(!LIST.length){
+    tbody.innerHTML='<tr><td colspan="8" style="text-align:center;padding:2.5rem;color:#9ca3af;font-size:0.82rem;">No requirements defined'+(currentReqSector?' for '+currentReqSector:'')+'.</td></tr>';
     return;
   }
-  tbody.innerHTML=REQUIREMENTS.map(function(r,i){
+  tbody.innerHTML=LIST.map(function(r,i){
     var typeBadge=r.docType&&r.docType!=='Any'?'<span class="req-type-badge">'+r.docType+'</span>':'<span style="color:#d1d5db;">—</span>';
     var tplBadge=r.hasTemplate?'<span class="req-template-badge"><svg viewBox="0 0 24 24" style="width:9px;height:9px;stroke:currentColor;fill:none;stroke-width:2.5;"><path d="M14 2H6a2 2 0 0 0-2 2v16"/><polyline points="14 2 14 8 20 8"/></svg>Template</span>':'<span style="color:#d1d5db;font-size:0.75rem;">—</span>';
     var dlCell='<span style="color:#d1d5db;font-size:0.75rem;">No deadline</span>';
@@ -4163,6 +4259,7 @@ function renderReqListView(){
         +'<div style="font-size:0.84rem;font-weight:700;color:#111827;display:flex;align-items:center;gap:0.4rem;">'+r.name+(r.required!==false?'<span style="color:#ef4444;font-size:0.6rem;font-weight:700;padding:0.1rem 0.4rem;background:#fef2f2;border-radius:4px;">Required</span>':'')+'</div>'
         +(r.desc?'<div style="font-size:0.68rem;color:#9ca3af;margin-top:0.15rem;max-width:360px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+r.desc+'</div>':'')
       +'</td>'
+      +'<td><div class="req-card-tags" style="margin:0;">'+reqSectorTagHtml(r)+'</div></td>'
       +'<td>'+typeBadge+'</td>'
       +'<td>'+dlCell+'</td>'
       +'<td>'+tplBadge+'</td>'
@@ -4239,6 +4336,7 @@ function openEditReqModal(id){
   document.getElementById('addReqTemplate').checked=!!r.hasTemplate;
   document.getElementById('addReqTemplateFileName').textContent=r.templateFile||'Click to browse or drag file here';
   document.getElementById('addReqTemplateUploadWrap').style.display=r.hasTemplate?'block':'none';
+  setReqSectorInputs(r.sectors);
   /* Swap modal title + button */
   document.querySelector('#modalAddReq .modal-header h3').textContent='Edit Requirement';
   document.querySelector('#modalAddReq .btn-modal-confirm').textContent='Save Changes';
@@ -4250,7 +4348,10 @@ function confirmEditReq(){
   if(!r)return;
   var name=document.getElementById('addReqName').value.trim();
   if(!name){showRToast('Please enter a requirement name.');return;}
+  var sectors=readReqSectorInputs();
+  if(sectors===null){showRToast('Please select at least one sector (or All Sectors).');return;}
   r.name=name;
+  r.sectors=sectors;
   r.desc=document.getElementById('addReqDesc').value.trim();
   r.docType=document.getElementById('addReqType').value;
   r.deadline=document.getElementById('addReqDeadline').value||null;
@@ -4274,10 +4375,36 @@ function deleteReq(id){
   if(!r) return;
   pendingDeleteReqId=id;
   document.getElementById('deleteReqName').textContent='"'+r.name+'"';
+  /* In a sector page, a requirement shared with other sectors is only removed from this sector */
+  var shared=currentReqSector && (reqIsAllSectors(r) || r.sectors.length>1);
+  var desc=document.getElementById('deleteReqDesc');
+  var btn=document.getElementById('confirmDeleteReqBtn');
+  var title=document.querySelector('#modalDeleteReq h3');
+  if(shared){
+    title.textContent='Remove from '+currentReqSector+'?';
+    desc.textContent='This requirement is also used by other sectors. It will be removed from '+currentReqSector+' only — the other sectors will keep it.';
+    btn.textContent='Yes, Remove';
+  } else {
+    title.textContent='Delete Requirement?';
+    desc.textContent='This will permanently remove this requirement. Applicants who have already uploaded this document will not be affected, but new applications will no longer include it.';
+    btn.textContent='Yes, Delete';
+  }
   openModal('modalDeleteReq');
 }
 function confirmDeleteReq(){
   var r=REQUIREMENTS.find(function(x){return x.id===pendingDeleteReqId;});
+  if(r && currentReqSector && (reqIsAllSectors(r) || r.sectors.length>1)){
+    var base=reqIsAllSectors(r)?SECTOR_LIST.slice():r.sectors.slice();
+    r.sectors=base.filter(function(s){return s!==currentReqSector;});
+    closeModal('modalDeleteReq');
+    renderRequirementsTable();
+    if(reqViewMode==='list') renderReqListView();
+    saveRequirementsToStorage();
+    logAudit('Requirement Updated','"'+r.name+'" removed from '+currentReqSector,'requirement');
+    showRToast('Removed from '+currentReqSector+'.');
+    pendingDeleteReqId=null;
+    return;
+  }
   REQUIREMENTS=REQUIREMENTS.filter(function(x){return x.id!==pendingDeleteReqId;});
   closeModal('modalDeleteReq');
   renderRequirementsTable();
@@ -4472,7 +4599,7 @@ function renderDetail(){
       /* action element (right side) — same style as submission approve/reject */
       var actionEl='';
       if(isPassed){
-        actionEl='<span class="doc-approved-pill"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Passed</span>';
+        actionEl='<span class="doc-approved-pill"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Completed</span>';
       } else if(isFailed){
         actionEl='<div style="display:flex;flex-direction:column;align-items:flex-end;gap:0.4rem;flex-shrink:0;">'
           +'<span style="display:inline-flex;align-items:center;gap:0.3rem;padding:0.3rem 0.7rem;background:#fee2e2;border-radius:50px;font-size:0.69rem;font-weight:800;color:#dc2626;white-space:nowrap;">'
@@ -4482,7 +4609,7 @@ function renderDetail(){
         +'</div>';
       } else if(!isCompleted&&sched){
         actionEl='<div style="display:flex;flex-direction:column;align-items:flex-end;gap:0.4rem;flex-shrink:0;">'
-          +'<button class="btn-approve-doc" onclick="openConfirmTestPass(\''+escapedKey+'\')"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Mark as Passed</button>'
+          +'<button class="btn-approve-doc" onclick="openConfirmTestPass(\''+escapedKey+'\')"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Mark as Completed</button>'
           +'<button class="btn-reject-doc" onclick="openTestFailModal(\''+escapedKey+'\')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>Mark as Failed</button>'
         +'</div>';
       }
@@ -4563,7 +4690,7 @@ function renderDetail(){
           +'<div class="detail-info-row"><div class="detail-info-label">Date Submitted</div><div class="detail-info-value">'+a.dateSubmitted+'</div></div>'
           +'<div class="detail-info-row"><div class="detail-info-label">Sector / Agency</div><div class="detail-info-value">'+a.sector+'</div></div>'
           +'<div class="detail-info-row"><div class="detail-info-label">Program</div><div class="detail-info-value">'+a.program+'</div></div>'
-          +'<div class="detail-info-row"><div class="detail-info-label">Regular Class</div><div class="detail-info-value">'+(a.batch?ordinal(Number(a.batch))+' Regular Class':'—')+'</div></div>'
+          +'<div class="detail-info-row"><div class="detail-info-label">Regular Class</div><div class="detail-info-value">'+(a.batch?'Regular Class '+Number(a.batch):'—')+'</div></div>'
           +'<div class="detail-info-row"><div class="detail-info-label">Academic Year</div><div class="detail-info-value">'+(a.schoolYear||'—')+'</div></div>'
         +'</div>'
         +(currentDetailSource!=='testing'?'<div class="detail-info-status-row"><span class="detail-info-label">Application Status</span>'+statusBadge(a.status)+'</div>':'')
@@ -4594,7 +4721,7 @@ function buildTestingActionBar(a){
     var r=results[tk];
     var passed=r&&r.result==='passed';
     var badge=passed
-      ?'<span style="font-size:0.68rem;font-weight:700;color:#15803d;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:6px;padding:0.2rem 0.6rem;">Passed</span>'
+      ?'<span style="font-size:0.68rem;font-weight:700;color:#15803d;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:6px;padding:0.2rem 0.6rem;">Completed</span>'
       :'<span style="font-size:0.68rem;font-weight:700;color:#dc2626;background:#fef2f2;border:1px solid #fecaca;border-radius:6px;padding:0.2rem 0.6rem;">Failed</span>';
     return '<div style="display:flex;align-items:center;justify-content:space-between;padding:0.45rem 0;border-bottom:1px solid #f1f5f9;">'
       +'<span style="font-size:0.82rem;font-weight:600;color:#374151;">'+tk+'</span>'+badge
@@ -4668,8 +4795,8 @@ function confirmMarkTestPassed(){
   updateStats();
   closeModal('modalConfirmTestPass');
   renderDetail();
-  showRToast(pendingTestKey+' marked as passed.');
-  logAudit(pendingTestKey+' marked as passed',pendingTestKey+' marked as passed — '+a.name,'approve');
+  showRToast(pendingTestKey+' marked as completed.');
+  logAudit(pendingTestKey+' marked as completed',pendingTestKey+' marked as completed — '+a.name,'approve');
 }
 function openTestFailModal(testKey){
   pendingTestKey=testKey;
@@ -4930,8 +5057,8 @@ function confirmProceedToDeliberation(){
   updateStats();
   closeModal('modalConfirmDeliberation');
   renderDetail();
-  showRToast('All tests passed — '+a.name+' moved to Deliberation.');
-  logAudit('Moved to Deliberation','All tests passed, confirmed and moved to Deliberation — '+a.name,'approve');
+  showRToast('All tests completed — '+a.name+' moved to Deliberation.');
+  logAudit('Moved to Deliberation','All tests completed, confirmed and moved to Deliberation — '+a.name,'approve');
 }
 function confirmAddSchedule(){
   var type=document.getElementById('schedType').value,date=document.getElementById('schedDate').value,hour=document.getElementById('schedHour').value,min=document.getElementById('schedMin').value,period=document.getElementById('schedPeriod').value,location=document.getElementById('schedLocation').value.trim();
@@ -4997,6 +5124,8 @@ function openAddReqModal(){
   document.getElementById('addReqTemplateDropZone').style.borderColor='#cbd5e1';
   document.getElementById('addReqTemplateDropZone').style.background='#f8fafc';
   document.getElementById('addReqTemplateUploadWrap').style.display='none';
+  /* Pre-select the sector page we're on (or All Sectors on the main page) */
+  setReqSectorInputs(currentReqSector ? [currentReqSector] : []);
   editingReqId=null;
   document.querySelector('#modalAddReq .modal-header h3').textContent='Add Requirement';
   var confirmBtn=document.querySelector('#modalAddReq .btn-modal-confirm');
@@ -5006,6 +5135,8 @@ function openAddReqModal(){
 function confirmAddReq(){
   var name=document.getElementById('addReqName').value.trim();
   if(!name){showRToast('Please enter a requirement name.');return;}
+  var sectors=readReqSectorInputs();
+  if(sectors===null){showRToast('Please select at least one sector (or All Sectors).');return;}
   var newId=REQUIREMENTS.length?Math.max.apply(null,REQUIREMENTS.map(function(r){return r.id;}))+1:1;
   var fileInput=document.getElementById('addReqTemplateFile');
   var templateFile=fileInput.files[0]?fileInput.files[0].name:'';
@@ -5018,6 +5149,7 @@ function confirmAddReq(){
     hasTemplate:document.getElementById('addReqTemplate').checked,
     templateFile:templateFile,
     required:document.getElementById('addReqRequired').checked,
+    sectors:sectors,
     active:true
   });
   closeModal('modalAddReq');

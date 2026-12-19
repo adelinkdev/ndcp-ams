@@ -1,6 +1,8 @@
 # Large media / office files — keep out of repo
 *.mp4
 *.MP4
+# …except the web-ready homepage video (1080p, ~41 MB; the 587 MB original stays local)
+!NDCP_hd.mp4
 *.docx
 *.xlsx
 *.pptx

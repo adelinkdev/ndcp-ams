@@ -713,7 +713,7 @@
             </div>
             <div class="ap-ma-field">
               <label class="ap-ma-label">Sector</label>
-              <input type="text" readonly class="ap-ma-input" value="Armed Forces of the Philippines (AFP)">
+              <input type="text" readonly class="ap-ma-input" id="apMaSector" value="Military Sector">
             </div>
           </div>
 
@@ -953,13 +953,31 @@ function formatReqDeadline(isoDate){
   var d = new Date(isoDate+'T00:00:00');
   return d.toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
 }
+/* Applicant's sector (one of the 4 official sectors) — used to show only that sector's requirements */
+function apGetSector(){
+  var email = (sessionStorage.getItem('ndcpEmail')||'').toLowerCase();
+  var s = '';
+  try{
+    var acct = JSON.parse(localStorage.getItem('ndcpApplicantAccounts')||'[]').find(function(a){ return a.email && a.email.toLowerCase()===email; });
+    if(acct && acct.sector) s = acct.sector;
+  }catch(e){}
+  if(!s) return 'Military Sector';
+  return /armed forces|\bAFP\b|military/i.test(s) ? 'Military Sector'
+    : /government|civilian/i.test(s) ? 'Civilian Government Sector'
+    : /private|academe|ngo|cso/i.test(s) ? 'Private Sector'
+    : /foreign|international/i.test(s) ? 'Foreign Students' : s;
+}
 function buildREQS(){
   var stored = null;
   try{ stored = JSON.parse(localStorage.getItem('ndcpAdmissionRequirements')||'null'); }catch(e){}
   var source = (stored && stored.length) ? stored : DEFAULT_REQS;
-  /* Keep only active requirements; preserve any already-uploaded files */
+  var mySector = apGetSector();
+  /* Keep only active requirements for this applicant's sector; preserve any already-uploaded files */
   var prev = window.REQS || [];
-  return source.filter(function(r){ return r.active !== false; }).map(function(r,idx){
+  return source.filter(function(r){
+    if(r.active === false) return false;
+    return !r.sectors || !r.sectors.length || r.sectors.indexOf(mySector) !== -1;
+  }).map(function(r,idx){
     var old = prev.find(function(p){ return p.id===r.id; });
     return {
       id: r.id,
@@ -1319,7 +1337,7 @@ function confirmSubmit(){
     nameFormatted = (lastName+', '+firstName+' '+middleName.charAt(0)+'.').toUpperCase();
   }
   var programName = (acctData && acctData.program) ? acctData.program : 'Master in National Security Administration (MNSA)';
-  var sectorName  = (acctData && acctData.sector)  ? acctData.sector  : 'Armed Forces of the Philippines (AFP)';
+  var sectorName  = (acctData && acctData.sector)  ? acctData.sector  : 'Military Sector';
   var now = new Date();
   var months=['January','February','March','April','May','June','July','August','September','October','November','December'];
   var dateStr = months[now.getMonth()]+' '+now.getDate()+', '+now.getFullYear();
@@ -1858,6 +1876,15 @@ function showApToast(msg){
   if(nameEl) nameEl.textContent = acct.name || acct.email;
   if(avatarEl) avatarEl.textContent = (acct.name || acct.email).charAt(0).toUpperCase();
   if(roleEl) roleEl.textContent = acct.program || 'Applicant';
+  /* Fill sector */
+  var secEl = document.getElementById('apMaSector');
+  if(secEl && acct.sector){
+    var s = acct.sector;
+    secEl.value = /armed forces|\bAFP\b|military/i.test(s) ? 'Military Sector'
+      : /government|civilian/i.test(s) ? 'Civilian Government Sector'
+      : /private|academe|ngo|cso/i.test(s) ? 'Private Sector'
+      : /foreign|international/i.test(s) ? 'Foreign Students' : s;
+  }
 })();
 
 function apClearAndReset(){
