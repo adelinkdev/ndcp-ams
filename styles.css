@@ -210,6 +210,7 @@ img { max-width: 100%; display: block; }
 
 .section-header { text-align: center; margin-bottom: 4rem; }
 .section-header .section-eyebrow { justify-content: center; }
+.section-header .section-eyebrow::before { display: none; }
 .section-header h2 {
   font-size: 2.6rem; font-weight: 900; color: #1B2B6B;
   letter-spacing: -0.02em; margin-bottom: 0.75rem;
@@ -333,6 +334,7 @@ img { max-width: 100%; display: block; }
 }
 .cocurr-card-bottom { margin-top: auto; }
 .cocurr-funding { font-size: 0.65rem; color: rgba(255,255,255,0.6); letter-spacing: 0.1em; text-transform: uppercase; display: block; margin-bottom: 0.3rem; }
+.cocurr-card-bottom .cocurr-funding { font-size: 0.95rem; font-weight: 500; letter-spacing: 0; text-transform: none; color: rgba(255,255,255,0.9); }
 .cocurr-card h3 { font-size: 1.75rem; font-weight: 900; color: #fff; letter-spacing: -0.02em; }
 
 /* ============================================================
@@ -473,6 +475,11 @@ img { max-width: 100%; display: block; }
   display: grid; grid-template-columns: repeat(3, 1fr);
   gap: 1.25rem; margin-top: 2rem;
 }
+/* incomplete last row is centered */
+.curricular-cards-centered { display: flex; flex-wrap: wrap; justify-content: center; }
+.curricular-cards-centered .curricular-card { flex: 0 0 calc((100% - 2.5rem) / 3); justify-content: center; }
+@media (max-width: 1024px) { .curricular-cards-centered .curricular-card { flex-basis: calc((100% - 1.25rem) / 2); } }
+@media (max-width: 600px) { .curricular-cards-centered { display: grid; } }
 .curricular-card {
   background: linear-gradient(145deg, #060e2e 0%, #1B2B6B 100%);
   border-radius: 16px; padding: 1.75rem;
@@ -596,14 +603,13 @@ img { max-width: 100%; display: block; }
   width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
 }
 .footer-social-icon svg { width: 18px; height: 18px; fill: currentColor; }
-.footer-address { font-style: italic; }
 .footer-address-name {
   font-size: 1rem; font-weight: 600; color: #fff;
-  font-style: italic; line-height: 1.4; margin-bottom: 0.6rem; display: block;
+  line-height: 1.4; margin-bottom: 0.6rem; display: block;
 }
 .footer-address p {
   font-size: 0.88rem; color: rgba(255,255,255,0.65);
-  font-style: italic; line-height: 1.65; margin-bottom: 0.25rem;
+  line-height: 1.65; margin-bottom: 0.25rem;
 }
 .footer-address a { color: rgba(255,255,255,0.65); text-decoration: underline; }
 .footer-address a:hover { color: #fff; }
@@ -897,4 +903,10 @@ img { max-width: 100%; display: block; }
     color: #fff !important; border-radius: 50px;
     padding: 0.65rem 1.5rem !important;
   }
+}
+
+/* Phone footer: two columns so the contact details are not cut off */
+@media (max-width: 600px) {
+  .footer-top { grid-template-columns: 1fr 1fr; gap: 2rem 1.5rem; }
+  .footer-address { grid-column: 1 / -1; }
 }
