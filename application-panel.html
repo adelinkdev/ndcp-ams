@@ -1781,7 +1781,7 @@ function renderExams(){
     if(e.testResult && e.testResult.result==='passed'){
       pillHtml='<span class="ap-exam-status-pill completed"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Verified</span>';
     } else if(e.testResult && e.testResult.result==='failed'){
-      pillHtml='<span class="ap-exam-status-pill" style="background:#fef2f2;color:#dc2626;"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>Failed</span>';
+      pillHtml='<span class="ap-exam-status-pill" style="background:#fef2f2;color:#dc2626;"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>Not Completed</span>';
     } else if(completed){
       pillHtml='<span class="ap-exam-status-pill completed"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Completed</span>';
     } else if(scheduled){
