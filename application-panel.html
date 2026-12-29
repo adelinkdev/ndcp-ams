@@ -280,6 +280,10 @@
   .ap-upload-area svg { width: 18px; height: 18px; stroke: #9ca3af; fill: none; stroke-width: 1.5; display: block; margin: 0 auto 0.25rem; }
   .ap-upload-area.has-file svg { stroke: #22c55e; }
   .ap-upload-text { font-size: 0.72rem; color: #9ca3af; font-weight: 600; white-space: nowrap; }
+  .ap-template-btn { min-width:110px; border:1.5px solid #c7d2fe; background:#eff2fc; font-family:inherit; }
+  .ap-template-btn svg { stroke:#1B2B6B; }
+  .ap-template-btn .ap-upload-text { color:#1B2B6B; }
+  @media (max-width:700px) { .ap-req-item { flex-wrap:wrap; } .ap-req-info { min-width:60%; } .ap-req-actions { width:100%; flex-wrap:wrap; justify-content:flex-end; } }
   .ap-upload-area.has-file .ap-upload-text { color: #16a34a; }
   .ap-upload-input { display: none; }
 
@@ -486,7 +490,7 @@
       <!-- Page heading -->
       <div class="ap-page-heading">
         <h1>MNSA Admission Application</h1>
-        <div class="ap-page-heading-sub">Master in National Security Administration &nbsp;·&nbsp; A.Y. 2025–2026</div>
+        <div class="ap-page-heading-sub">Master in National Security Administration &nbsp;·&nbsp; A.Y. <span id="apSchoolYear">2026–2027</span></div>
       </div>
 
       <!-- Stepper -->
@@ -995,7 +999,7 @@ function apGetSector(){
 function buildREQS(){
   var stored = null;
   try{ stored = JSON.parse(localStorage.getItem('ndcpAdmissionRequirements')||'null'); }catch(e){}
-  var source = (stored && stored.length) ? stored : DEFAULT_REQS;
+  var source = Array.isArray(stored) ? stored : DEFAULT_REQS;
   var mySector = apGetSector();
   /* Keep only active requirements for this applicant's sector; preserve any already-uploaded files */
   var prev = window.REQS || [];
@@ -1008,6 +1012,9 @@ function buildREQS(){
       id: r.id,
       name: r.name,
       file: old ? old.file : null,
+      fileData: old ? old.fileData : null,
+      docStatus: old ? old.docStatus : null,
+      rejectionComment: old ? old.rejectionComment : null,
       dueDate: formatReqDeadline(r.deadline),
       templateFile: r.hasTemplate ? r.templateFile : '',
       templateKey: r.hasTemplate ? r.templateKey : ''
@@ -1230,9 +1237,9 @@ function renderRequirements(){
     }
     var due = '<div class="ap-req-due"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Due: '+r.dueDate+'</div>';
     var tpl = r.templateKey
-      ? '<button type="button" onclick="apDownloadTemplate('+r.id+')" title="Download the file provided by the Registrar" style="display:inline-flex;align-items:center;gap:0.35rem;margin-top:0.4rem;padding:0.3rem 0.7rem;border:1.5px solid #c7d2fe;border-radius:8px;background:#eff2fc;color:#1B2B6B;font-family:inherit;font-size:0.72rem;font-weight:700;cursor:pointer;text-align:left;overflow-wrap:anywhere;">'
-        +'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="flex-shrink:0;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>'
-        +'<span>Download template: '+apEsc(r.templateFile)+'</span></button>'
+      ? '<button type="button" class="ap-upload-area ap-template-btn" onclick="apDownloadTemplate('+r.id+')" title="Download template: '+apEsc(r.templateFile).replace(/"/g,'&quot;')+'">'
+        +'<svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>'
+        +'<div class="ap-upload-text">Template</div></button>'
       : '';
     var rejBox = '';
     if(isRej && r.rejectionComment){
@@ -1244,9 +1251,9 @@ function renderRequirements(){
       +'<div class="ap-req-info" style="flex:1;">'
         +'<div class="ap-req-name">'+r.name+'</div>'
         +'<div class="ap-req-sub">'+(hasFile?r.file:'No file uploaded')+'</div>'
-        +due+tpl+rejBox
+        +due+rejBox
       +'</div>'
-      +'<div class="ap-req-actions">'+badge+upload+'</div>'
+      +'<div class="ap-req-actions">'+badge+tpl+upload+'</div>'
     +'</div>';
   }
 
@@ -1300,6 +1307,7 @@ function handleUpload(id, input){
   r.file = input.files[0].name;
   var reader = new FileReader();
   reader.onload = function(e){
+    r = REQS.find(function(x){ return x.id===id; }) || r; /* the list may have been refreshed meanwhile */
     r.fileData = e.target.result; /* base64 data URL */
     renderRequirements();
   };
@@ -1318,7 +1326,7 @@ function updateReqProgress(){
   var isAlreadySubmitted = appStatus === 'Submitted';
   var hasRejectedDocs = REQS.some(function(r){ return r.docStatus === 'rejected'; });
   /* Rejected docs are file-cleared, so done===REQS.length only when every rejected doc has been re-uploaded */
-  var canSubmit = !isAdvanced && done === REQS.length;
+  var canSubmit = !isAdvanced && REQS.length > 0 && done === REQS.length;
   var btn = document.getElementById('btnSubmit');
   var draftBtn = document.getElementById('btnSaveDraft');
   var hint = document.getElementById('apSubmitHint');
@@ -1602,12 +1610,13 @@ function confirmWithdraw(){
   localStorage.setItem('ndcpApplications',JSON.stringify(apps));
   /* Reset local REQS array */
   REQS = buildREQS();
+  REQS.forEach(function(r){ r.docStatus = null; r.rejectionComment = null; });
   /* Close modal and return to step 1 fresh */
   closeWithdrawModal();
   setStep(1);
   renderRequirements();
   /* Re-enable upload areas */
-  document.querySelectorAll('.ap-upload-area').forEach(function(el){
+  document.querySelectorAll('.ap-upload-area:not(.ap-template-btn)').forEach(function(el){
     el.style.pointerEvents='auto';
     el.style.opacity='1';
   });
@@ -1634,7 +1643,7 @@ function apGoBackToStep1(){
   if(backBtn) backBtn.style.display='inline-flex';
   /* If still pending (not rejected), lock upload areas so user can only view */
   var isRejected = myApp && myApp.status === 'Requirements Rejected';
-  document.querySelectorAll('.ap-upload-area').forEach(function(el){
+  document.querySelectorAll('.ap-upload-area:not(.ap-template-btn)').forEach(function(el){
     el.style.pointerEvents = isRejected ? 'auto' : 'none';
     el.style.opacity = isRejected ? '1' : '0.5';
   });
@@ -1971,6 +1980,56 @@ function apClearAndReset(){
   }
   location.reload();
 }
+
+/* ---- Live updates: apply registrar changes made in another tab without a page refresh ---- */
+function apMyApp(){
+  var email = sessionStorage.getItem('ndcpEmail') || 'applicant@ndcp.edu.ph';
+  return JSON.parse(localStorage.getItem('ndcpApplications')||'[]').find(function(a){ return a.email===email; });
+}
+function apShowSchoolYear(){
+  var classes = JSON.parse(localStorage.getItem('ndcpAcademicClasses')||'[]');
+  var cur = classes.find(function(c){ return c.isDefault; }) || classes[0] || {};
+  var year = (apMyApp()||{}).schoolYear || cur.schoolYear || '2026-2027';
+  document.getElementById('apSchoolYear').textContent = year.replace('-','–');
+}
+function apRefreshRequirements(){
+  REQS = buildREQS();
+  /* deadlines the registrar set for this applicant win over the general ones */
+  var app = apMyApp() || {};
+  (app.docs||[]).forEach(function(d){
+    var r = REQS.find(function(x){ return x.name===d.name; });
+    if(r && r.docStatus==='rejected' && d.rejectionDeadline) r.dueDate = formatReqDeadline(d.rejectionDeadline);
+  });
+  Object.keys(app.deadlineOverrides||{}).forEach(function(n){
+    var r = REQS.find(function(x){ return x.name===n; });
+    if(r) r.dueDate = formatReqDeadline(app.deadlineOverrides[n]);
+  });
+  renderRequirements();
+}
+var apLastApp = JSON.stringify(apMyApp()||null);
+window.addEventListener('storage', function(e){
+  if(e.key === 'ndcpAdmissionRequirements') apRefreshRequirements();
+  else if(e.key === 'ndcpAcademicClasses') apShowSchoolYear();
+  else if(e.key === 'ndcpPortalMessages'){
+    var app = apMyApp();
+    if(app){ apUpdateStep2(app.status); apUpdateStep4(app.status); }
+  }
+  else if(e.key === 'ndcpApplications'){
+    var now = JSON.stringify(apMyApp()||null);
+    if(now === apLastApp) return; /* another applicant's record changed */
+    apLastApp = now;
+    /* keep replacements already chosen for rejected documents */
+    var chosen = REQS.filter(function(r){ return r.docStatus==='rejected' && r.file; }).map(function(r){ return {id:r.id,file:r.file,fileData:r.fileData}; });
+    apSyncStatus();
+    chosen.forEach(function(c){
+      var r = REQS.find(function(x){ return x.id===c.id; });
+      if(r && r.docStatus==='rejected'){ r.file=c.file; r.fileData=c.fileData; }
+    });
+    renderRequirements();
+    apShowSchoolYear();
+  }
+});
+apShowSchoolYear();
 
 loadDraftFromStorage();
 renderRequirements();

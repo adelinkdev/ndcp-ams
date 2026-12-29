@@ -2050,7 +2050,7 @@
       <button class="modal-close" onclick="closeModal('modalSaveReqs')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
     <div style="padding:1rem 1.5rem 0.5rem;">
-      <p style="margin:0;font-size:0.84rem;color:#374151;">This will save the current list of admission requirements. These requirements will be reflected in the applicant portal on their next session.</p>
+      <p style="margin:0;font-size:0.84rem;color:#374151;">This will save the current list of admission requirements. Applicants will see the updated list right away.</p>
     </div>
     <div class="modal-actions">
       <button class="btn-modal-cancel" onclick="closeModal('modalSaveReqs')">Cancel</button>
@@ -4430,7 +4430,7 @@ function confirmEditReq(){
   showRToast('Requirement updated.');
   });
 }
-function toggleReq(id,val){var r=REQUIREMENTS.find(function(x){return x.id===id;});if(r){r.active=val;showRToast(r.name+(val?' enabled.':' disabled.'));}}
+function toggleReq(id,val){var r=REQUIREMENTS.find(function(x){return x.id===id;});if(!r)return;r.active=val;if(!saveRequirementsToStorage()){r.active=!val;renderRequirementsTable();return;}renderDashboard();showRToast(r.name+(val?' enabled.':' disabled.'));}
 
 var pendingDeleteReqId=null;
 function deleteReq(id){
@@ -4462,7 +4462,7 @@ function confirmDeleteReq(){
     closeModal('modalDeleteReq');
     renderRequirementsTable();
     if(reqViewMode==='list') renderReqListView();
-    saveRequirementsToStorage();
+    if(!saveRequirementsToStorage()) return;
     logAudit('Requirement Updated','"'+r.name+'" removed from '+currentReqSector,'requirement');
     showRToast('Removed from '+currentReqSector+'.');
     pendingDeleteReqId=null;
@@ -4472,6 +4472,7 @@ function confirmDeleteReq(){
   closeModal('modalDeleteReq');
   renderRequirementsTable();
   if(reqViewMode==='list') renderReqListView();
+  renderDashboard();
   if(!saveRequirementsToStorage()) return;
   if(r) deleteReqTemplate(r.templateKey);
   if(r) logAudit('Requirement Deleted','"'+r.name+'" removed from admission requirements','requirement');
