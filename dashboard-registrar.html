@@ -759,7 +759,7 @@
           </button>
           <button class="r-sub-item" id="rNavTesting" onclick="rGoToTesting()">
             <svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-            <span>Testing & Interview</span>
+            <span>Examination and Assessment</span>
             <span class="r-sub-badge" id="rTestingBadge" style="display:none;">0</span>
           </button>
           <button class="r-sub-item" id="rNavDeliberation" onclick="rGoToDeliberation()">
@@ -1661,7 +1661,7 @@
               </div>
               <div>
                 <label style="font-size:0.72rem;font-weight:700;color:#374151;display:block;margin-bottom:0.35rem;text-transform:uppercase;letter-spacing:0.06em;">Description</label>
-                <textarea id="pmDeliberationDesc" class="pm-field" disabled rows="4" style="resize:vertical;">Your application has successfully passed all testing and interview stages and is now being reviewed by the NDCP Admission Committee for final deliberation. You will be notified of the decision shortly.</textarea>
+                <textarea id="pmDeliberationDesc" class="pm-field" disabled rows="4" style="resize:vertical;">Your application has successfully passed all examination and assessment stages and is now being reviewed by the NDCP Admission Committee for final deliberation. You will be notified of the decision shortly.</textarea>
               </div>
             </div>
 
@@ -2016,7 +2016,7 @@
       <button class="modal-close" onclick="var s=document.getElementById('schedType');s.disabled=false;s.style.opacity='';closeModal('modalSchedule')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
     <div class="sched-form">
-      <div><label for="schedType">Type</label><select id="schedType"><option value="">Select type…</option><option>Critical Thinking</option><option>Essay Test</option><option>Panel Interview</option></select></div>
+      <div><label for="schedType">Type</label><select id="schedType"><option value="">Select type…</option><option>Aptitude Test</option><option>Essay Test</option><option>Panel Interview</option></select></div>
       <div><label for="schedDate">Date</label><input type="date" id="schedDate"></div>
       <div><label>Time</label><div class="sched-time-row"><select id="schedHour"><option value="">HH</option><option>01</option><option>02</option><option>03</option><option>04</option><option>05</option><option>06</option><option>07</option><option>08</option><option>09</option><option>10</option><option>11</option><option>12</option></select><select id="schedMin"><option value="">MM</option><option>00</option><option>15</option><option>30</option><option>45</option></select><select id="schedPeriod"><option>AM</option><option>PM</option></select></div></div>
       <div><label for="schedLocation">Location</label><input type="text" id="schedLocation" placeholder="e.g. NDCP Campus, Rm. 101"></div>
@@ -2068,7 +2068,7 @@
 </div>
 
 <!-- Confirmation modals -->
-<div class="modal-overlay" id="modalConfirmAptitude"><div class="modal-box modal-box-sm"><div class="modal-header"><h3>Mark Aptitude Exam as Complete?</h3><button class="modal-close" onclick="closeModal('modalConfirmAptitude')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div><p class="modal-desc">Once approved, the aptitude exam will be marked as completed and the applicant will proceed to the next stage.</p><div class="modal-actions"><button class="btn-modal-cancel" onclick="closeModal('modalConfirmAptitude')">Cancel</button><button class="btn-modal-confirm" onclick="confirmAction('aptitude-complete')">Confirm Submit</button></div></div></div>
+<div class="modal-overlay" id="modalConfirmAptitude"><div class="modal-box modal-box-sm"><div class="modal-header"><h3>Mark Aptitude Test as Complete?</h3><button class="modal-close" onclick="closeModal('modalConfirmAptitude')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div><p class="modal-desc">Once approved, the aptitude test will be marked as completed and the applicant will proceed to the next stage.</p><div class="modal-actions"><button class="btn-modal-cancel" onclick="closeModal('modalConfirmAptitude')">Cancel</button><button class="btn-modal-confirm" onclick="confirmAction('aptitude-complete')">Confirm Submit</button></div></div></div>
 <div class="modal-overlay" id="modalConfirmEssay"><div class="modal-box modal-box-sm"><div class="modal-header"><h3>Mark Essay Test as Complete?</h3><button class="modal-close" onclick="closeModal('modalConfirmEssay')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div><p class="modal-desc">Once confirmed, the essay test will be marked as completed and the applicant will proceed to the next stage.</p><div class="modal-actions"><button class="btn-modal-cancel" onclick="closeModal('modalConfirmEssay')">Cancel</button><button class="btn-modal-confirm" onclick="confirmAction('essay-complete')">Confirm Submit</button></div></div></div>
 <div class="modal-overlay" id="modalConfirmPanel"><div class="modal-box modal-box-sm"><div class="modal-header"><h3>Mark Panel Interview as Complete?</h3><button class="modal-close" onclick="closeModal('modalConfirmPanel')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div><p class="modal-desc">Once confirmed, the panel interview will be marked as completed and the applicant will be moved to deliberation.</p><div class="modal-actions"><button class="btn-modal-cancel" onclick="closeModal('modalConfirmPanel')">Cancel</button><button class="btn-modal-confirm" onclick="confirmAction('panel-complete')">Confirm Submit</button></div></div></div>
 <div class="modal-overlay" id="modalConfirmApproveReq"><div class="modal-box modal-box-sm"><div class="modal-header"><h3>Approve Requirements?</h3><button class="modal-close" onclick="closeModal('modalConfirmApproveReq')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div><p class="modal-desc">Are you sure you want to approve this applicant's submitted requirements? The applicant will proceed to the examination stage.</p><div class="modal-actions"><button class="btn-modal-cancel" onclick="closeModal('modalConfirmApproveReq')">Cancel</button><button class="btn-modal-confirm" onclick="confirmAction('approve-req')">Confirm Submit</button></div></div></div>
@@ -2543,6 +2543,15 @@
 <div class="r-toast" id="rToast"></div>
 
 <script>
+/* The first test was called "Critical Thinking": rename it in applications saved before the change */
+(function(){
+  try{
+    var apps=localStorage.getItem('ndcpApplications');
+    if(apps && apps.indexOf('"Critical Thinking"')!==-1) localStorage.setItem('ndcpApplications',apps.split('"Critical Thinking"').join('"Aptitude Test"'));
+    var msgs=localStorage.getItem('ndcpPortalMessages');
+    if(msgs && msgs.indexOf('passed all testing and interview stages')!==-1) localStorage.setItem('ndcpPortalMessages',msgs.replace('passed all testing and interview stages','passed all examination and assessment stages'));
+  }catch(e){}
+})();
 var APPLICANTS = [];
 
 function normProgram(raw){
@@ -2618,7 +2627,7 @@ function healTestStatuses(){
   var changed = false;
   APPLICANTS.forEach(function(a){
     if(!a.testResults) return;
-    var allPassed = ['Critical Thinking','Essay Test','Panel Interview'].every(function(tk){
+    var allPassed = ['Aptitude Test','Essay Test','Panel Interview'].every(function(tk){
       return a.testResults[tk] && a.testResults[tk].result === 'passed';
     });
     if(allPassed && TESTING_STATUSES_LOCAL.indexOf(a.status) !== -1){
@@ -3151,7 +3160,7 @@ function toggleRegistrarStatus(id){
 var PERM_MODULES = [
   {key:'dashboard',      label:'Dashboard',               desc:'View system overview, stats, and summaries',                    icon:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',         canEdit:false},
   {key:'submissions',    label:'Submissions',              desc:'Review, approve, and reject applicant submissions',             icon:'<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4M12 16h4"/>',                                              canEdit:true},
-  {key:'testing',        label:'Testing & Interview',      desc:'Manage and record applicant test and interview results',        icon:'<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',                                                                                                  canEdit:true},
+  {key:'testing',        label:'Examination and Assessment',      desc:'Manage and record applicant examination and assessment results',        icon:'<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',                                                                                                  canEdit:true},
   {key:'deliberation',   label:'Deliberation',             desc:'Review and decide on final applicant deliberation outcomes',   icon:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',                                                                                                                                              canEdit:true},
   {key:'inviteCodes',    label:'Invitation Codes',         desc:'Generate and copy invitation codes for applicants',            icon:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/>',                                                                                                  canEdit:true},
   {key:'academicYear',   label:'Academic Year',            desc:'Create and manage regular classes and set the default class',  icon:'<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',                                        canEdit:true},
@@ -3658,7 +3667,7 @@ function rShowPortalMessages(){
   document.getElementById('pmRejectedTitle').value = saved.rejectedTitle || 'Requirements Rejected';
   document.getElementById('pmRejectedDesc').value = saved.rejectedDesc || 'Your submitted documents were reviewed and require corrections. Please go back to Step 1 and resubmit the required documents.';
   document.getElementById('pmDeliberationTitle').value = saved.deliberationTitle || 'Application Under Deliberation';
-  document.getElementById('pmDeliberationDesc').value = saved.deliberationDesc || 'Your application has successfully passed all testing and interview stages and is now being reviewed by the NDCP Admission Committee for final deliberation. You will be notified of the decision shortly.';
+  document.getElementById('pmDeliberationDesc').value = saved.deliberationDesc || 'Your application has successfully passed all examination and assessment stages and is now being reviewed by the NDCP Admission Committee for final deliberation. You will be notified of the decision shortly.';
   document.getElementById('pmAcceptedTitle').value = saved.acceptedTitle || 'Congratulations! Application Accepted';
   document.getElementById('pmAcceptedDesc').value = saved.acceptedDesc || 'Your application has been reviewed and approved by the NDCP Admission Committee. Welcome to the MNSA program!';
   document.getElementById('pmRejectedAppTitle').value = saved.rejectedAppTitle || 'Application Not Accepted';
@@ -3709,7 +3718,7 @@ function pmCancelEdit(){
   var defaults={
     underReview:{title:'Documents Under Review',desc:'Your application has been submitted and is currently being reviewed by the Registrar\'s Office. You will be notified by email once your documents have been verified.'},
     rejected:{title:'Requirements Rejected',desc:'Your submitted documents were reviewed and require corrections. Please go back to Step 1 and resubmit the required documents.'},
-    deliberation:{title:'Application Under Deliberation',desc:'Your application has successfully passed all testing and interview stages and is now being reviewed by the NDCP Admission Committee for final deliberation. You will be notified of the decision shortly.'},
+    deliberation:{title:'Application Under Deliberation',desc:'Your application has successfully passed all examination and assessment stages and is now being reviewed by the NDCP Admission Committee for final deliberation. You will be notified of the decision shortly.'},
     accepted:{title:'Congratulations! Application Accepted',desc:'Your application has been reviewed and approved by the NDCP Admission Committee. Welcome to the MNSA program!'},
     rejectedApp:{title:'Application Not Accepted',desc:'After careful deliberation, the NDCP Admission Committee was unable to approve your application at this time. For further inquiries, contact the Registrar\'s Office.'}
   };
@@ -3734,7 +3743,7 @@ function rSavePortalMessages(){
     rejectedTitle:    document.getElementById('pmRejectedTitle').value.trim() || 'Requirements Rejected',
     rejectedDesc:     document.getElementById('pmRejectedDesc').value.trim() || 'Your submitted documents were reviewed and require corrections.',
     deliberationTitle: document.getElementById('pmDeliberationTitle').value.trim() || 'Application Under Deliberation',
-    deliberationDesc:  document.getElementById('pmDeliberationDesc').value.trim() || 'Your application has successfully passed all testing and interview stages and is now being reviewed by the NDCP Admission Committee for final deliberation.',
+    deliberationDesc:  document.getElementById('pmDeliberationDesc').value.trim() || 'Your application has successfully passed all examination and assessment stages and is now being reviewed by the NDCP Admission Committee for final deliberation.',
     acceptedTitle:    document.getElementById('pmAcceptedTitle').value.trim() || 'Congratulations! Application Accepted',
     acceptedDesc:     document.getElementById('pmAcceptedDesc').value.trim() || 'Your application has been reviewed and approved by the NDCP Admission Committee. Welcome to the MNSA program!',
     rejectedAppTitle: document.getElementById('pmRejectedAppTitle').value.trim() || 'Application Not Accepted',
@@ -3750,7 +3759,7 @@ function rResetPortalMessages(){
   document.getElementById('pmRejectedTitle').value = 'Requirements Rejected';
   document.getElementById('pmRejectedDesc').value = 'Your submitted documents were reviewed and require corrections. Please go back to Step 1 and resubmit the required documents.';
   document.getElementById('pmDeliberationTitle').value = 'Application Under Deliberation';
-  document.getElementById('pmDeliberationDesc').value = 'Your application has successfully passed all testing and interview stages and is now being reviewed by the NDCP Admission Committee for final deliberation. You will be notified of the decision shortly.';
+  document.getElementById('pmDeliberationDesc').value = 'Your application has successfully passed all examination and assessment stages and is now being reviewed by the NDCP Admission Committee for final deliberation. You will be notified of the decision shortly.';
   document.getElementById('pmAcceptedTitle').value = 'Congratulations! Application Accepted';
   document.getElementById('pmAcceptedDesc').value = 'Your application has been reviewed and approved by the NDCP Admission Committee. Welcome to the MNSA program!';
   document.getElementById('pmRejectedAppTitle').value = 'Application Not Accepted';
@@ -3947,7 +3956,7 @@ function renderDashboard(){
     var stages=[
       {label:'Pending Review',color:'#f97316',filter:function(a){return a.status==='Submitted';}},
       {label:'Verified',color:'#0d9488',filter:function(a){return a.status==='Verified';}},
-      {label:'In Testing',color:'#4f46e5',filter:function(a){return ['CT Scheduled','CT Completed','Essay Scheduled','Essay Completed','Panel Scheduled','Panel Completed'].includes(a.status);}},
+      {label:'In Examination',color:'#4f46e5',filter:function(a){return ['CT Scheduled','CT Completed','Essay Scheduled','Essay Completed','Panel Scheduled','Panel Completed'].includes(a.status);}},
       {label:'Deliberation',color:'#8b5cf6',filter:function(a){return a.status==='Deliberation';}},
       {label:'Completed',color:'#16a34a',filter:function(a){return ['Accepted','Rejected'].includes(a.status);}}
     ];
@@ -3990,7 +3999,7 @@ function rGoToTesting(){
   currentListMode = 'testing';
   rClearAllNavActive();
   document.getElementById('rNavTesting').classList.add('active');
-  document.getElementById('rListHeading').textContent='Testing & Interview';
+  document.getElementById('rListHeading').textContent='Examination and Assessment';
   document.getElementById('rListSubHeading').textContent='Manage scheduling and results for verified applicants';
   populateStatusFilter(['Verified','CT Scheduled','CT Completed','Essay Scheduled','Essay Completed','Panel Scheduled','Panel Completed','Accepted','Rejected']);
   rShowView('list');
@@ -4100,9 +4109,11 @@ function updateStats(){
   if(gb){ gb.textContent=pending+testing+deliberating; gb.style.display=(pending+testing+deliberating)>0?'flex':'none'; }
 }
 
+/* 'CT …' is the stored code for the Aptitude Test statuses */
+function statusText(s){ return s.replace(/^CT /,'Aptitude '); }
 function statusBadge(s){
   var m={'Draft':'badge-draft','Submitted':'badge-submitted','Verified':'badge-verified','CT Scheduled':'badge-scheduled','CT Completed':'badge-completed','Essay Scheduled':'badge-scheduled','Essay Completed':'badge-completed','Panel Scheduled':'badge-scheduled','Panel Completed':'badge-completed','Deliberation':'badge-deliberation','Accepted':'badge-accepted','Requirements Rejected':'badge-rejected','Rejected':'badge-rejected'};
-  return '<span class="badge '+(m[s]||'badge-draft')+'">'+s+'</span>';
+  return '<span class="badge '+(m[s]||'badge-draft')+'">'+statusText(s)+'</span>';
 }
 /* Returns a context-aware status label for list rows */
 var SUBMISSION_PASSED = ['CT Scheduled','CT Completed','Essay Scheduled','Essay Completed','Panel Scheduled','Panel Completed','Deliberation','Accepted','Rejected'];
@@ -4139,7 +4150,7 @@ function renderApplicantsTable(filter){
       statDefs=[
         {num:sTotal,label:'Total',bg:'#eff2fc',color:'#1B2B6B',icon:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>'},
         {num:t1,label:'Awaiting Schedule',bg:'#dbeafe',color:'#1d4ed8',icon:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>'},
-        {num:t2,label:'In Testing',bg:'#fff7ed',color:'#c2410c',icon:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>'},
+        {num:t2,label:'In Examination',bg:'#fff7ed',color:'#c2410c',icon:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>'},
         {num:t3,label:'Completed',bg:'#f0fdf4',color:'#15803d',icon:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>'}
       ];
     } else {
@@ -4182,8 +4193,8 @@ function renderApplicantsTable(filter){
   }
   var colSpan=currentListMode==='testing'?8:currentListMode==='deliberation'?7:6;
   if(!list.length){tbody.innerHTML='<tr><td colspan="'+colSpan+'" style="text-align:center;color:#9ca3af;padding:2.5rem;">No applicants found.</td></tr>';return;}
-  var TESTS_LIST=['Critical Thinking','Essay Test','Panel Interview'];
-  var TESTS_DONE={'Critical Thinking':['CT Completed','Essay Scheduled','Essay Completed','Panel Scheduled','Panel Completed','Deliberation','Accepted','Rejected'],'Essay Test':['Essay Completed','Panel Scheduled','Panel Completed','Deliberation','Accepted','Rejected'],'Panel Interview':['Panel Completed','Deliberation','Accepted','Rejected']};
+  var TESTS_LIST=['Aptitude Test','Essay Test','Panel Interview'];
+  var TESTS_DONE={'Aptitude Test':['CT Completed','Essay Scheduled','Essay Completed','Panel Scheduled','Panel Completed','Deliberation','Accepted','Rejected'],'Essay Test':['Essay Completed','Panel Scheduled','Panel Completed','Deliberation','Accepted','Rejected'],'Panel Interview':['Panel Completed','Deliberation','Accepted','Rejected']};
   tbody.innerHTML=list.map(function(a){
     var initials=(a.name.split(',')[0]||a.name).trim().charAt(0).toUpperCase();
     var avatarCell='<td><div style="display:flex;align-items:center;gap:0.65rem;"><div class="sub-avatar">'+initials+'</div><div><div class="td-name">'+a.name+'</div><div class="td-email">'+a.email+'</div></div></div></td>';
@@ -4227,7 +4238,7 @@ function populateStatusFilter(statuses){
   if(!sel) return;
   sel.value='';
   sel.innerHTML='<option value="">All Statuses</option>'
-    +statuses.map(function(s){return '<option value="'+s+'">'+s+'</option>';}).join('');
+    +statuses.map(function(s){return '<option value="'+s+'">'+statusText(s)+'</option>';}).join('');
 }
 function rFilterApplicants(v){renderApplicantsTable(v);}
 function refreshApplicants(){
@@ -4576,7 +4587,7 @@ function openDetail(id){
   currentDetailSource = currentListMode;
   rShowView('detail');
   rClearAllNavActive();
-  var backLabel = currentDetailSource === 'testing' ? 'Back to Testing & Interview'
+  var backLabel = currentDetailSource === 'testing' ? 'Back to Examination and Assessment'
                 : currentDetailSource === 'deliberation' ? 'Back to Deliberation'
                 : 'Back to Submissions';
   var backNavId = currentDetailSource === 'testing' ? 'rNavTesting'
@@ -4675,7 +4686,7 @@ function renderDetail(){
   var testingHtml='',schedulesHtml='';
   if(!['Draft','Submitted','Requirements Rejected'].includes(a.status)){
     var tests=[
-      {key:'Critical Thinking',completed:['CT Completed','Essay Scheduled','Essay Completed','Panel Scheduled','Panel Completed','Deliberation','Accepted','Rejected']},
+      {key:'Aptitude Test',completed:['CT Completed','Essay Scheduled','Essay Completed','Panel Scheduled','Panel Completed','Deliberation','Accepted','Rejected']},
       {key:'Essay Test',completed:['Essay Completed','Panel Scheduled','Panel Completed','Deliberation','Accepted','Rejected']},
       {key:'Panel Interview',completed:['Panel Completed','Deliberation','Accepted','Rejected']}
     ];
@@ -4773,7 +4784,7 @@ function renderDetail(){
         +'</div>'
       +'</div>';
     }).join('');
-    testingHtml='<div class="r-card"><div class="r-card-header"><div class="r-card-header-left"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Testing &amp; Interview</span></div></div><div class="test-step-list">'+testRowsHtml+'</div></div>';
+    testingHtml='<div class="r-card"><div class="r-card-header"><div class="r-card-header-left"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Examination and Assessment</span></div></div><div class="test-step-list">'+testRowsHtml+'</div></div>';
     if(a.schedules.length){schedulesHtml='<div class="r-card"><div class="r-card-header"><div class="r-card-header-left"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>Schedules</span></div></div><div class="sched-tbl-wrap"><table class="sched-tbl"><thead><tr><th>Type</th><th>Date / Time</th><th>Location</th></tr></thead><tbody>'+a.schedules.map(function(s){return '<tr><td><div class="sched-type">'+s.type+'</div></td><td>'+s.date+' | '+s.time+'</td><td><div class="sched-loc">'+s.location+'</div></td></tr>';}).join('')+'</tbody></table></div></div>';}
   }
   var actionBarHtml;
@@ -4846,7 +4857,7 @@ function renderDetail(){
 }
 
 function buildTestingActionBar(a){
-  var allTests=['Critical Thinking','Essay Test','Panel Interview'];
+  var allTests=['Aptitude Test','Essay Test','Panel Interview'];
   var results=a.testResults||{};
   /* only show when ALL 3 have a decision and applicant hasn't moved to deliberation yet */
   var allDecided=allTests.every(function(tk){ return results[tk]&&results[tk].result; });
@@ -4911,7 +4922,7 @@ function confirmRemoveTestPermit(){
 function removeTestPermit(id, testKey){ openConfirmRemovePermit(id, testKey); }
 
 var pendingTestKey=null;
-var TEST_KEYS=['Critical Thinking','Essay Test','Panel Interview'];
+var TEST_KEYS=['Aptitude Test','Essay Test','Panel Interview'];
 /* Sets the application status from the tests, in order: the last test completed without a gap, or the
    next one if it is scheduled. Tests recorded out of order therefore never mark earlier ones as done. */
 function syncTestStatus(a, redoKey){
@@ -5075,7 +5086,7 @@ function renderActionButtons(){
       }
       break;
     case 'Verified': html='<div class="actions-no-actions">Use "Add Schedule" in each test row above.</div>'; break;
-    case 'CT Scheduled': html='<button class="btn-action-approve" onclick="openModal(\'modalConfirmAptitude\')">'+chk+'MARK APTITUDE EXAM COMPLETE</button>'; break;
+    case 'CT Scheduled': html='<button class="btn-action-approve" onclick="openModal(\'modalConfirmAptitude\')">'+chk+'MARK APTITUDE TEST COMPLETE</button>'; break;
     case 'CT Completed': html='<button class="btn-action-approve" onclick="openModal(\'modalConfirmEssay\')">'+chk+'MARK ESSAY TEST COMPLETE</button>'; break;
     case 'Essay Scheduled': html='<button class="btn-action-approve" onclick="openModal(\'modalConfirmEssay\')">'+chk+'MARK ESSAY TEST COMPLETE</button>'; break;
     case 'Essay Completed': html='<button class="btn-action-approve" onclick="openModal(\'modalConfirmPanel\')">'+chk+'MARK PANEL INTERVIEW COMPLETE</button>'; break;
@@ -5090,9 +5101,9 @@ function renderActionButtons(){
 function confirmAction(action){
   var a=APPLICANTS.find(function(x){return x.id===currentApplicantId;});
   if(!a)return;
-  var map={'approve-req':['Verified','Requirements approved.','modalConfirmApproveReq'],'reject-req':['Requirements Rejected','Requirements rejected.','modalConfirmRejectReq'],'aptitude-complete':['CT Completed','Aptitude exam marked complete.','modalConfirmAptitude'],'essay-complete':['Essay Completed','Essay test marked complete.','modalConfirmEssay'],'panel-complete':['Panel Completed','Panel interview marked complete.','modalConfirmPanel'],'deliberation':['Deliberation','Moved to deliberation.','modalConfirmDeliberation'],'approve-app':['Accepted','Application approved!','modalConfirmApproveApp'],'reject-app':['Rejected','Application rejected.','modalConfirmRejectApp']};
+  var map={'approve-req':['Verified','Requirements approved.','modalConfirmApproveReq'],'reject-req':['Requirements Rejected','Requirements rejected.','modalConfirmRejectReq'],'aptitude-complete':['CT Completed','Aptitude test marked complete.','modalConfirmAptitude'],'essay-complete':['Essay Completed','Essay test marked complete.','modalConfirmEssay'],'panel-complete':['Panel Completed','Panel interview marked complete.','modalConfirmPanel'],'deliberation':['Deliberation','Moved to deliberation.','modalConfirmDeliberation'],'approve-app':['Accepted','Application approved!','modalConfirmApproveApp'],'reject-app':['Rejected','Application rejected.','modalConfirmRejectApp']};
   var entry=map[action];if(!entry)return;
-  var testDone={'aptitude-complete':'Critical Thinking','essay-complete':'Essay Test','panel-complete':'Panel Interview'}[action];
+  var testDone={'aptitude-complete':'Aptitude Test','essay-complete':'Essay Test','panel-complete':'Panel Interview'}[action];
   if(testDone){ if(!a.testResults) a.testResults={}; a.testResults[testDone]={result:'passed',reason:''}; }
   a.status=entry[0];closeModal(entry[2]);updateStats();renderDetail();showRToast(entry[1]);saveAppsToStorage();
   var catMap={'approve-req':'approve','reject-req':'reject','approve-app':'approve','reject-app':'reject','aptitude-complete':'approve','essay-complete':'approve','panel-complete':'approve','deliberation':'approve'};

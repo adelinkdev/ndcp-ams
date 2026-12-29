@@ -507,7 +507,7 @@
         <div class="ap-step-line" id="line2"></div>
         <div class="ap-step" id="step3">
           <div class="ap-step-circle">3</div>
-          <div class="ap-step-label">Testing &amp; Interview</div>
+          <div class="ap-step-label">Examination and Assessment</div>
         </div>
         <div class="ap-step-line" id="line3"></div>
         <div class="ap-step" id="step4">
@@ -574,7 +574,7 @@
             Back to Requirements
           </button>
           <button id="btnProceedToTesting" onclick="setStep(3)" style="display:none;align-items:center;gap:0.5rem;padding:0.55rem 1.25rem;background:linear-gradient(135deg,#1B2B6B,#2D4A9E);border:none;border-radius:10px;font-size:0.82rem;font-weight:800;color:#fff;cursor:pointer;font-family:inherit;box-shadow:0 2px 10px rgba(27,43,107,0.25);transition:opacity 0.2s,transform 0.15s;" onmouseover="this.style.opacity='0.88';this.style.transform='translateY(-1px)'" onmouseout="this.style.opacity='1';this.style.transform='none'">
-            Proceed to Testing &amp; Interview
+            Proceed to Examination and Assessment
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
           </button>
         </div>
@@ -628,7 +628,7 @@
             <svg viewBox="0 0 24 24" style="stroke:#ca8a04;width:32px;height:32px;fill:none;stroke-width:1.8;"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
           </div>
           <div class="ap-status-title" id="apStep4Title">Pending Deliberation</div>
-          <div class="ap-status-desc" id="apStep4Desc">You have successfully completed all testing and interview phases. Your application is now pending deliberation by the NDCP Admission Committee. You will be notified of the final decision via email.</div>
+          <div class="ap-status-desc" id="apStep4Desc">You have successfully completed all examination and assessment phases. Your application is now pending deliberation by the NDCP Admission Committee. You will be notified of the final decision via email.</div>
           <div id="apStep4Badge" style="display:inline-flex;align-items:center;gap:0.5rem;background:#fffbeb;border:1px solid #fde68a;border-radius:50px;padding:0.4rem 1rem;font-size:0.78rem;font-weight:700;color:#92400e;">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
             Status: Pending Deliberation
@@ -940,6 +940,15 @@
 <div class="ap-toast" id="apToast"></div>
 
 <script>
+/* The first test was called "Critical Thinking": rename it in applications saved before the change */
+(function(){
+  try{
+    var apps=localStorage.getItem('ndcpApplications');
+    if(apps && apps.indexOf('"Critical Thinking"')!==-1) localStorage.setItem('ndcpApplications',apps.split('"Critical Thinking"').join('"Aptitude Test"'));
+    var msgs=localStorage.getItem('ndcpPortalMessages');
+    if(msgs && msgs.indexOf('passed all testing and interview stages')!==-1) localStorage.setItem('ndcpPortalMessages',msgs.replace('passed all testing and interview stages','passed all examination and assessment stages'));
+  }catch(e){}
+})();
 var DEFAULT_REQS = [
   { id:1,  name:'Personal Data Sheet (CS Form 212)',          deadline:null },
   { id:2,  name:'Personal History Statement (CS Form 212-A)', deadline:null },
@@ -1023,7 +1032,7 @@ function buildREQS(){
 }
 var REQS = buildREQS();
 var EXAMS = [
-  { id:'aptitude', name:'Critical Thinking', date:null, time:null, location:null, ref:null, status:'pending' },
+  { id:'aptitude', name:'Aptitude Test', date:null, time:null, location:null, ref:null, status:'pending' },
   { id:'essay', name:'Essay Test', date:null, time:null, location:null, ref:null, status:'pending' },
   { id:'panel', name:'Panel Interview', date:null, time:null, location:null, ref:null, status:'pending' },
 ];
@@ -1478,7 +1487,7 @@ function apSyncStatus(){
     if(r) r.dueDate = formatReqDeadline(myApp.deadlineOverrides[docName]);
   });
   /* sync schedules into EXAMS */
-  var examMap = {'Critical Thinking':'aptitude','Essay Test':'essay','Panel Interview':'panel'};
+  var examMap = {'Aptitude Test':'aptitude','Essay Test':'essay','Panel Interview':'panel'};
   if(myApp.schedules && myApp.schedules.length){
     myApp.schedules.forEach(function(sched){
       var examId = examMap[sched.type];
@@ -1493,7 +1502,7 @@ function apSyncStatus(){
     });
   }
   /* sync permits into EXAMS */
-  var permitKeyMap = {'Critical Thinking':'aptitude','Essay Test':'essay','Panel Interview':'panel'};
+  var permitKeyMap = {'Aptitude Test':'aptitude','Essay Test':'essay','Panel Interview':'panel'};
   if(myApp.permits){
     Object.keys(myApp.permits).forEach(function(testKey){
       var examId = permitKeyMap[testKey];
@@ -1522,7 +1531,7 @@ function apSyncStatus(){
   /* if registrar added a schedule but app status hasn't advanced yet, show Scheduled */
   EXAMS.forEach(function(ex){ if(ex.status==='pending' && ex.date) ex.status='scheduled'; });
   /* sync pass/fail results from registrar */
-  var testResultKeyMap = {'Critical Thinking':'aptitude','Essay Test':'essay','Panel Interview':'panel'};
+  var testResultKeyMap = {'Aptitude Test':'aptitude','Essay Test':'essay','Panel Interview':'panel'};
   if(myApp.testResults){
     Object.keys(myApp.testResults).forEach(function(testKey){
       var examId = testResultKeyMap[testKey];
@@ -1534,7 +1543,7 @@ function apSyncStatus(){
   /* if all three tests are passed but status wasn't auto-advanced, treat as Deliberation */
   var effectiveStatus = myApp.status;
   if(myApp.testResults){
-    var allTestsPassed = ['Critical Thinking','Essay Test','Panel Interview'].every(function(tk){
+    var allTestsPassed = ['Aptitude Test','Essay Test','Panel Interview'].every(function(tk){
       return myApp.testResults[tk] && myApp.testResults[tk].result === 'passed';
     });
     var testingStatuses = ['Verified','CT Scheduled','CT Completed','Essay Scheduled','Essay Completed','Panel Scheduled','Panel Completed'];
@@ -1576,7 +1585,7 @@ function apUpdateStep2(status){
     iconEl.className='ap-status-icon'; iconEl.style.background='rgba(21,128,61,0.1)';
     iconEl.innerHTML='<svg viewBox="0 0 24 24" style="width:32px;height:32px;fill:none;stroke:#15803d;stroke-width:1.8;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>';
     titleEl.textContent = 'Requirements Verified';
-    descEl.textContent  = 'Your documents have been reviewed and approved by the Registrar\'s Office. You may now proceed to the Testing & Interview stage.';
+    descEl.textContent  = 'Your documents have been reviewed and approved by the Registrar\'s Office. You may now proceed to the Examination and Assessment stage.';
     badgeEl.style.cssText='display:inline-flex;align-items:center;gap:0.5rem;background:#dcfce7;border:1px solid #bbf7d0;border-radius:50px;padding:0.4rem 1rem;font-size:0.78rem;font-weight:700;color:#15803d;';
     badgeEl.innerHTML='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> Status: Verified';
     if(backWrap) backWrap.style.display='flex';
@@ -1672,7 +1681,7 @@ function apUpdateStep4(status){
   } else {
     /* Deliberation / default */
     titleEl.textContent=msgs.deliberationTitle||'Pending Deliberation'; titleEl.style.color='';
-    descEl.textContent=msgs.deliberationDesc||'You have successfully completed all testing and interview phases. Your application is now pending deliberation by the NDCP Admission Committee. You will be notified of the final decision via email.';
+    descEl.textContent=msgs.deliberationDesc||'You have successfully completed all examination and assessment phases. Your application is now pending deliberation by the NDCP Admission Committee. You will be notified of the final decision via email.';
     badgeEl.style.cssText='display:inline-flex;align-items:center;gap:0.5rem;background:#fffbeb;border:1px solid #fde68a;border-radius:50px;padding:0.4rem 1rem;font-size:0.78rem;font-weight:700;color:#92400e;';
     badgeEl.innerHTML='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Status: Pending Deliberation';
   }
