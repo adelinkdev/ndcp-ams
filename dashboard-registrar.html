@@ -613,7 +613,7 @@
   /* ── Modals ── */
   .modal-overlay { position: fixed; inset: 0; background: rgba(6,14,46,0.5); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); z-index: 200; display: none; align-items: center; justify-content: center; padding: 1.5rem; }
   .modal-overlay.open { display: flex; }
-  .modal-box { background: #fff; border-radius: 20px; padding: 2rem 2.25rem; width: 480px; max-width: 95vw; box-shadow: 0 24px 64px rgba(6,14,46,0.2); animation: fadeUp 0.3s ease; }
+  .modal-box { background: #fff; border-radius: 20px; padding: 2rem 2.25rem; width: 480px; max-width: 95vw; max-height: calc(100vh - 3rem); overflow-y: auto; box-shadow: 0 24px 64px rgba(6,14,46,0.2); animation: fadeUp 0.3s ease; }
   .modal-box-sm { width: 420px; }
   .modal-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 1.25rem; }
   .modal-header h3 { font-size: 1rem; font-weight: 800; color: #111827; }
@@ -2159,6 +2159,18 @@
         </select>
       </div>
       <div>
+        <label for="addReqMaxMB">Maximum File Size</label>
+        <select id="addReqMaxMB">
+          <option value="5">5 MB</option>
+          <option value="10">10 MB</option>
+          <option value="15">15 MB</option>
+          <option value="20">20 MB</option>
+          <option value="25">25 MB</option>
+          <option value="30">30 MB</option>
+        </select>
+        <div style="font-size:0.68rem;color:#9ca3af;margin-top:0.25rem;">Applicants cannot upload a larger file for this requirement.</div>
+      </div>
+      <div>
         <label for="addReqDeadline">Submission Deadline</label>
         <input type="date" id="addReqDeadline" style="width:100%;padding:0.6rem 0.85rem;border:1.5px solid #e8ecf4;border-radius:10px;font-family:inherit;font-size:0.84rem;color:#111827;background:#F8F9FC;outline:none;box-sizing:border-box;">
         <div style="font-size:0.68rem;color:#9ca3af;margin-top:0.25rem;">Leave blank if there is no specific deadline.</div>
@@ -3642,7 +3654,7 @@ function guidelinesHtml(title, text){
   return (title?'<strong>'+esc(title)+'</strong> ':'')
     +esc(text).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\r?\n/g,'<br>');
 }
-var GUIDELINES_DEFAULT={title:'Submission Guidelines:',desc:'Please upload clear scanned copies of all required documents. File size limit: 5MB per document. Accepted format: **PDF only**.'};
+var GUIDELINES_DEFAULT={title:'Submission Guidelines:',desc:'Please upload clear scanned copies of all required documents. The file size limit is shown under each document. Accepted format: **PDF only**.'};
 function pmLoadGuidelines(saved){
   document.getElementById('pmGuidelinesTitle').value = saved.guidelinesTitle!==undefined ? saved.guidelinesTitle : GUIDELINES_DEFAULT.title;
   document.getElementById('pmGuidelinesDesc').value = saved.guidelinesDesc!==undefined ? saved.guidelinesDesc : GUIDELINES_DEFAULT.desc;
@@ -4323,7 +4335,7 @@ function renderRequirementsTable(){
           +'</div>'
         +'</div>'
         +(r.desc?'<div class="req-card-desc">'+r.desc+'</div>':'')
-        +'<div class="req-card-tags">'+reqSectorTagHtml(r)+reqTag+typeTag+tplTag+deadlineTag+'</div>'
+        +'<div class="req-card-tags">'+reqSectorTagHtml(r)+reqTag+typeTag+'<span class="req-tag req-tag-type">Max '+(r.maxMB||5)+' MB</span>'+tplTag+deadlineTag+'</div>'
       +'</div>'
       +'<div class="req-card-footer">'
         +'<div style="display:flex;align-items:center;gap:0.6rem;">'+statusDot+toggleEl+'</div>'
@@ -4391,7 +4403,7 @@ function renderReqListView(){
         +(r.desc?'<div style="font-size:0.68rem;color:#9ca3af;margin-top:0.15rem;max-width:360px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+r.desc+'</div>':'')
       +'</td>'
       +'<td><div class="req-card-tags" style="margin:0;">'+reqSectorTagHtml(r)+'</div></td>'
-      +'<td>'+typeBadge+'</td>'
+      +'<td>'+typeBadge+'<div style="font-size:0.68rem;color:#6b7280;margin-top:0.2rem;white-space:nowrap;">Max '+(r.maxMB||5)+' MB</div></td>'
       +'<td>'+dlCell+'</td>'
       +'<td>'+tplBadge+'</td>'
       +'<td><div style="display:flex;align-items:center;gap:0.3rem;">'+statusDot+toggleEl+'</div></td>'
@@ -4425,7 +4437,21 @@ function confirmExtendDeadline(){
 }
 var _currentPreviewFileData=null;
 var _currentPreviewFilename=null;
+var _previewUrl=null, _previewSeq=0;
+/* fileData is a "doc-..." IndexedDB key, or a data URL for documents saved by older versions */
 function openDocPreview(filename, docName, fileData){
+  var seq=++_previewSeq;
+  if(_previewUrl){ URL.revokeObjectURL(_previewUrl); _previewUrl=null; }
+  if(!fileData||fileData.indexOf('doc-')!==0){ showDocPreview(filename, docName, fileData); return; }
+  showDocPreview(filename, docName, null);
+  reqFileDB('readonly',function(st){ return st.get(fileData); }).then(function(file){
+    if(seq!==_previewSeq) return; /* another document was opened meanwhile */
+    if(!file){ showRToast('This document is not stored in this browser.'); return; }
+    _previewUrl=URL.createObjectURL(new Blob([file],{type:'application/pdf'}));
+    showDocPreview(filename, docName, _previewUrl);
+  }).catch(function(){ showRToast('ERROR: The document could not be opened.'); });
+}
+function showDocPreview(filename, docName, fileData){
   document.getElementById('pdfViewerFilename').textContent=filename||'document';
   document.getElementById('pdfViewerPlaceholderName').textContent=filename||'document';
   var badge=document.getElementById('pdfViewerDocBadge');
@@ -4462,6 +4488,7 @@ function openEditReqModal(id){
   document.getElementById('addReqName').value=r.name||'';
   document.getElementById('addReqDesc').value=r.desc||'';
   document.getElementById('addReqType').value=r.docType||'Any';
+  document.getElementById('addReqMaxMB').value=r.maxMB||5;
   document.getElementById('addReqDeadline').value=r.deadline||'';
   document.getElementById('addReqRequired').checked=r.required!==false;
   document.getElementById('addReqTemplate').checked=!!r.hasTemplate;
@@ -4490,6 +4517,7 @@ function confirmEditReq(){
   r.sectors=sectors;
   r.desc=document.getElementById('addReqDesc').value.trim();
   r.docType=document.getElementById('addReqType').value;
+  r.maxMB=Number(document.getElementById('addReqMaxMB').value);
   r.deadline=document.getElementById('addReqDeadline').value||null;
   r.required=document.getElementById('addReqRequired').checked;
   r.hasTemplate=document.getElementById('addReqTemplate').checked;
@@ -4677,7 +4705,7 @@ function renderDetail(){
     var escapedName=d.name.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
     /* store fileData in a lookup so onclick doesn't need to embed large base64 inline */
     var fdKey='_fd_'+currentApplicantId+'_'+i;
-    window[fdKey]=d.fileData||null;
+    window[fdKey]=d.fileKey||d.fileData||null;
     var previewBtn='<button class="btn-preview-doc" onclick="openDocPreview(\''+escapedFile+'\',\''+escapedName+'\',window[\''+fdKey+'\'])" title="Preview document">'
       +'<svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>View</button>';
     return prefix+'<div class="'+rowCls+'">'+numB+'<div class="doc-info"><div class="doc-req-name">'+d.name+'</div><div class="doc-filename" onclick="openDocPreview(\''+escapedFile+'\',\''+escapedName+'\',window[\''+fdKey+'\'])" title="Click to preview"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>'+d.file+previewBtn+'</div>'+rejHtml+dlHtml+'</div>'+actionEl+'</div>';
@@ -5273,7 +5301,7 @@ function confirmAddSchedule(){
   logAudit('Schedule Added',type+' scheduled for '+a.name+' on '+dateStr+' at '+location,'schedule');
 }
 
-/* Requirement template files live in IndexedDB: localStorage is too small to hold documents */
+/* Requirement templates and submitted documents (keys starting with "doc-") live in IndexedDB: localStorage is too small to hold documents */
 function reqFileDB(mode, run){
   return new Promise(function(resolve, reject){
     var open=indexedDB.open('ndcpFiles',1);
@@ -5323,6 +5351,7 @@ function openAddReqModal(){
   document.getElementById('addReqName').value='';
   document.getElementById('addReqDesc').value='';
   document.getElementById('addReqType').value='Any';
+  document.getElementById('addReqMaxMB').value=5;
   document.getElementById('addReqDeadline').value='';
   document.getElementById('addReqTemplate').checked=false;
   document.getElementById('addReqRequired').checked=true;
@@ -5351,6 +5380,7 @@ function confirmAddReq(){
     name:name,
     desc:document.getElementById('addReqDesc').value.trim(),
     docType:document.getElementById('addReqType').value,
+    maxMB:Number(document.getElementById('addReqMaxMB').value),
     deadline:document.getElementById('addReqDeadline').value||null,
     hasTemplate:document.getElementById('addReqTemplate').checked,
     templateFile:tpl?tpl.name:'',

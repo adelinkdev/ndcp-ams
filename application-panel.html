@@ -521,7 +521,7 @@
 
         <div class="ap-notice ap-notice-info" id="apGuidelines">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-          <div class="ap-notice-text"><strong>Submission Guidelines:</strong> Please upload clear scanned copies of all required documents. File size limit: 5MB per document. Accepted format: <strong>PDF only</strong>.</div>
+          <div class="ap-notice-text"><strong>Submission Guidelines:</strong> Please upload clear scanned copies of all required documents. The file size limit is shown under each document. Accepted format: <strong>PDF only</strong>.</div>
         </div>
 
         <div class="ap-card">
@@ -961,7 +961,7 @@ var DEFAULT_REQS = [
   { id:9,  name:'NBI Clearance',                              deadline:null },
   { id:10, name:'Medical Certificate',                        deadline:null },
 ];
-/* Requirement template files live in IndexedDB: localStorage is too small to hold documents */
+/* Requirement templates and submitted documents (keys starting with "doc-") live in IndexedDB: localStorage is too small to hold documents */
 function reqFileDB(mode, run){
   return new Promise(function(resolve, reject){
     var open=indexedDB.open('ndcpFiles',1);
@@ -1021,7 +1021,10 @@ function buildREQS(){
       id: r.id,
       name: r.name,
       file: old ? old.file : null,
-      fileData: old ? old.fileData : null,
+      fileObj: old ? old.fileObj : null,   /* chosen now, not submitted yet */
+      fileKey: old ? old.fileKey : null,   /* already submitted, in IndexedDB */
+      fileData: old ? old.fileData : null, /* submitted by an older version */
+      maxMB: r.maxMB || 5,
       docStatus: old ? old.docStatus : null,
       rejectionComment: old ? old.rejectionComment : null,
       dueDate: formatReqDeadline(r.deadline),
@@ -1259,7 +1262,7 @@ function renderRequirements(){
       +'<div class="ap-req-num" style="'+numStyle+'">'+r.id+'</div>'
       +'<div class="ap-req-info" style="flex:1;">'
         +'<div class="ap-req-name">'+r.name+'</div>'
-        +'<div class="ap-req-sub">'+(hasFile?r.file:'No file uploaded')+'</div>'
+        +'<div class="ap-req-sub">'+(hasFile?r.file:'No file uploaded')+' &nbsp;·&nbsp; Max '+r.maxMB+' MB</div>'
         +due+rejBox
       +'</div>'
       +'<div class="ap-req-actions">'+badge+tpl+upload+'</div>'
@@ -1309,18 +1312,51 @@ function clearDraft(){
   if(email) localStorage.removeItem('ndcpDraft_'+email);
 }
 
+/* Sets a requirement's file: a newly chosen File, or the key/data of one already submitted */
+function apSetFile(r, name, obj, key, data){ r.file=name; r.fileObj=obj; r.fileKey=key; r.fileData=data; }
+function apNewDocKey(){ return 'doc-'+Date.now()+'-'+Math.random().toString(36).slice(2,8); }
+function apStoreFiles(items){ /* items: [{key, blob}], all saved or none */
+  if(!items.length) return Promise.resolve();
+  return reqFileDB('readwrite',function(st){ var q; items.forEach(function(i){ q=st.put(i.blob,i.key); }); return q; });
+}
+/* Older versions kept whole documents in localStorage: move them out, and drop files no application uses */
+function apTidyStoredFiles(){
+  var moves=[];
+  JSON.parse(localStorage.getItem('ndcpApplications')||'[]').forEach(function(a){
+    (a.docs||[]).forEach(function(d){ if(d.fileData) moves.push({key:apNewDocKey(),data:d.fileData}); });
+  });
+  return Promise.all(moves.map(function(m){
+    return fetch(m.data).then(function(x){ return x.blob(); }).then(function(b){ m.blob=b; });
+  })).then(function(){ return apStoreFiles(moves); }).then(function(){
+    var apps=JSON.parse(localStorage.getItem('ndcpApplications')||'[]'), used={};
+    apps.forEach(function(a){ (a.docs||[]).forEach(function(d){
+      var m=d.fileData && moves.find(function(x){ return x.data===d.fileData; });
+      if(m){ d.fileKey=m.key; delete d.fileData; }
+      if(d.fileKey) used[d.fileKey]=true;
+    }); });
+    if(moves.length) localStorage.setItem('ndcpApplications',JSON.stringify(apps));
+    REQS.forEach(function(r){ var m=r.fileData && moves.find(function(x){ return x.data===r.fileData; }); if(m){ r.fileKey=m.key; r.fileData=null; } });
+    return reqFileDB('readonly',function(st){ return st.getAllKeys(); }).then(function(keys){
+      /* files under a day old may belong to an open page, so leave those */
+      var old=keys.filter(function(k){ return k.indexOf('doc-')===0 && !used[k] && Date.now()-Number(k.split('-')[1])>86400000; });
+      if(old.length) return reqFileDB('readwrite',function(st){ var q; old.forEach(function(k){ q=st.delete(k); }); return q; });
+    });
+  }).catch(function(){});
+}
+
 function handleUpload(id, input){
   if(!input.files||!input.files[0]) return;
   var r = REQS.find(function(x){ return x.id===id; });
   if(!r) return;
-  r.file = input.files[0].name;
-  var reader = new FileReader();
-  reader.onload = function(e){
-    r = REQS.find(function(x){ return x.id===id; }) || r; /* the list may have been refreshed meanwhile */
-    r.fileData = e.target.result; /* base64 data URL */
-    renderRequirements();
-  };
-  reader.readAsDataURL(input.files[0]);
+  var file = input.files[0];
+  if(!/\.pdf$/i.test(file.name)){ input.value=''; showApToast('Only PDF files are accepted.'); return; }
+  if(file.size > r.maxMB*1024*1024){
+    input.value='';
+    showApToast('File is too large ('+(Math.ceil(file.size/1024/1024*10)/10)+' MB). The maximum for this document is '+r.maxMB+' MB.');
+    return;
+  }
+  apSetFile(r, file.name, file, null, null);
+  renderRequirements();
 }
 
 function updateReqProgress(){
@@ -1393,8 +1429,25 @@ function openSubmitModal(){
   m.style.zIndex = '9999';
 }
 
+var apSubmitting=false;
 function confirmSubmit(){
   closeModal('modalSubmit');
+  if(apSubmitting) return Promise.resolve();
+  var tooBig = REQS.find(function(r){ return r.fileObj && r.fileObj.size > r.maxMB*1024*1024; });
+  if(tooBig){ showApToast(tooBig.name+': the maximum size is now '+tooBig.maxMB+' MB. Please choose a smaller file.'); return Promise.resolve(); }
+  apSubmitting=true;
+  var items = REQS.filter(function(r){ return r.file && r.fileObj; }).map(function(r){ return {id:r.id, key:apNewDocKey(), blob:r.fileObj}; });
+  return apStoreFiles(items).then(function(){
+    items.forEach(function(i){
+      var r = REQS.find(function(x){ return x.id===i.id; });
+      if(r && r.fileObj===i.blob) apSetFile(r, r.file, null, i.key, null);
+    });
+    apSaveSubmission();
+  }).catch(function(){
+    showApToast('ERROR: Could not save your documents — this browser\'s storage is full.');
+  }).then(function(){ apSubmitting=false; });
+}
+function apSaveSubmission(){
   var email = document.getElementById('apMaEmail').value || sessionStorage.getItem('ndcpEmail') || 'applicant@ndcp.edu.ph';
   var acctData = JSON.parse(localStorage.getItem('ndcpApplicantAccounts')||'[]')
     .find(function(a){ return a.email === email; });
@@ -1419,14 +1472,15 @@ function confirmSubmit(){
     sector: sectorName,
     dateSubmitted: dateStr,
     status: 'Submitted',
-    docs: REQS.filter(function(r){ return !!r.file; }).map(function(r){ return { name:r.name, file:r.file, fileData:r.fileData||null }; }),
+    docs: [],
     schedules: [],
     remarks: ''
   };
   var apps = JSON.parse(localStorage.getItem('ndcpApplications')||'[]');
   /* When re-submitting after rejection, preserve approved statuses from in-memory REQS.docStatus */
   appData.docs = REQS.filter(function(r){ return !!r.file; }).map(function(r){
-    var doc = { name: r.name, file: r.file, fileData: r.fileData||null };
+    var doc = { name: r.name, file: r.file };
+    if(r.fileKey) doc.fileKey = r.fileKey; else if(r.fileData) doc.fileData = r.fileData;
     if(r.docStatus === 'approved') doc.status = 'approved';
     return doc;
   });
@@ -1471,12 +1525,12 @@ function apSyncStatus(){
           /* sync per-rejection deadline set by registrar */
           if(d.rejectionDeadline) r.dueDate = formatReqDeadline(d.rejectionDeadline);
           /* clear file on rejected docs — applicant must upload a fresh file */
-          if(d.status === 'rejected'){ r.file = null; r.fileData = null; }
-          else if(d.file && !r.file){ r.file=d.file; }
+          if(d.status === 'rejected') apSetFile(r, null, null, null, null);
+          else if(d.file && !r.file) apSetFile(r, d.file, null, d.fileKey, d.fileData);
         } else {
           r.docStatus = null;
           r.rejectionComment = null;
-          if(d.file && !r.file){ r.file=d.file; }
+          if(d.file && !r.file) apSetFile(r, d.file, null, d.fileKey, d.fileData);
         }
       }
     });
@@ -1642,7 +1696,7 @@ function apGoBackToStep1(){
   if(myApp && myApp.docs && myApp.docs.length){
     myApp.docs.forEach(function(d){
       var req = REQS.find(function(r){ return r.name===d.name; });
-      if(req && !req.file && d.status !== 'rejected') req.file = d.file;
+      if(req && !req.file && d.status !== 'rejected') apSetFile(req, d.file, null, d.fileKey, d.fileData);
     });
   }
   setStep(1);
@@ -1985,7 +2039,14 @@ function apClearAndReset(){
   /* remove any submitted application for this account */
   if(email){
     var apps = JSON.parse(localStorage.getItem('ndcpApplications')||'[]');
+    var keys = [];
+    apps.forEach(function(a){ if(a.email===email) (a.docs||[]).forEach(function(d){ if(d.fileKey) keys.push(d.fileKey); }); });
     localStorage.setItem('ndcpApplications', JSON.stringify(apps.filter(function(a){ return a.email !== email; })));
+    if(keys.length){
+      reqFileDB('readwrite',function(st){ var q; keys.forEach(function(k){ q=st.delete(k); }); return q; })
+        .catch(function(){}).then(function(){ location.reload(); });
+      return;
+    }
   }
   location.reload();
 }
@@ -2001,7 +2062,7 @@ function guidelinesHtml(title, text){
   return (title?'<strong>'+esc(title)+'</strong> ':'')
     +esc(text).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\r?\n/g,'<br>');
 }
-var GUIDELINES_DEFAULT={title:'Submission Guidelines:',desc:'Please upload clear scanned copies of all required documents. File size limit: 5MB per document. Accepted format: **PDF only**.'};
+var GUIDELINES_DEFAULT={title:'Submission Guidelines:',desc:'Please upload clear scanned copies of all required documents. The file size limit is shown under each document. Accepted format: **PDF only**.'};
 function apShowGuidelines(){
   var m = JSON.parse(localStorage.getItem('ndcpPortalMessages')||'{}');
   var html = guidelinesHtml(
@@ -2045,11 +2106,11 @@ window.addEventListener('storage', function(e){
     if(now === apLastApp) return; /* another applicant's record changed */
     apLastApp = now;
     /* keep replacements already chosen for rejected documents */
-    var chosen = REQS.filter(function(r){ return r.docStatus==='rejected' && r.file; }).map(function(r){ return {id:r.id,file:r.file,fileData:r.fileData}; });
+    var chosen = REQS.filter(function(r){ return r.docStatus==='rejected' && r.file; }).map(function(r){ return {id:r.id,file:r.file,fileObj:r.fileObj}; });
     apSyncStatus();
     chosen.forEach(function(c){
       var r = REQS.find(function(x){ return x.id===c.id; });
-      if(r && r.docStatus==='rejected'){ r.file=c.file; r.fileData=c.fileData; }
+      if(r && r.docStatus==='rejected')apSetFile(r, c.file, c.fileObj, null, null);
     });
     renderRequirements();
     apShowSchoolYear();
@@ -2062,6 +2123,7 @@ loadDraftFromStorage();
 renderRequirements();
 apSyncStatus();
 renderRequirements(); /* re-render after apSyncStatus syncs doc statuses */
+apTidyStoredFiles();
 </script>
 </body>
 </html>
