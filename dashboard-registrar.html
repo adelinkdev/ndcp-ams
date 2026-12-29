@@ -545,10 +545,6 @@
   .actions-card-header svg { width: 16px; height: 16px; stroke: #C9A227; fill: none; stroke-width: 1.8; flex-shrink:0; }
   .actions-card-header span { color: #fff; font-size: 0.85rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
   .actions-card-body { padding: 1.1rem 1.25rem; display: flex; flex-direction: column; gap: 0.85rem; }
-  .actions-remarks-label { font-size: 0.65rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #9ca3af; display: flex; justify-content: space-between; align-items: center; }
-  .actions-remarks-label span:last-child { font-size: 0.65rem; color: #9ca3af; letter-spacing: 0; text-transform: none; font-weight: 600; }
-  .actions-remarks-textarea { width: 100%; height: 90px; resize: none; border: 1.5px solid #e8ecf4; border-radius: 10px; padding: 0.65rem 0.75rem; font-family: inherit; font-size: 0.82rem; color: #111827; background: #F8F9FC; outline: none; transition: border-color 0.2s, box-shadow 0.2s; }
-  .actions-remarks-textarea:focus { border-color: #1B2B6B; background: #fff; box-shadow: 0 0 0 3px rgba(27,43,107,0.08); }
   .actions-btns { display: flex; flex-direction: column; gap: 0.5rem; }
   .btn-action-approve { width: 100%; padding: 0.6rem 1rem; background: linear-gradient(135deg, #15803d, #22c55e); border: none; border-radius: 10px; font-size: 0.72rem; font-weight: 800; color: #fff; cursor: pointer; font-family: inherit; letter-spacing: 0.03em; display: flex; align-items: center; justify-content: center; gap: 0.4rem; transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s; box-shadow: 0 2px 6px rgba(21,128,61,0.3); white-space: nowrap; }
   .btn-action-approve:hover { opacity: 0.92; transform: translateY(-1px); box-shadow: 0 4px 10px rgba(21,128,61,0.35); }
@@ -4825,15 +4821,8 @@ function renderDetail(){
       +'<div id="actionBtns" style="display:flex;flex-direction:row;gap:0.6rem;flex-shrink:0;align-items:center;"></div>'
     +'</div>';
   } else {
-    actionBarHtml='<div class="r-card" style="display:flex;align-items:stretch;overflow:visible;">'
-      +'<div style="flex:1;padding:1.1rem 1.5rem;border-right:1.5px solid #f1f5f9;">'
-        +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.4rem;">'
-          +'<span style="font-size:0.65rem;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#9ca3af;">Remarks</span>'
-          +'<span id="remarksCount" style="font-size:0.65rem;color:#9ca3af;font-weight:600;">0/500</span>'
-        +'</div>'
-        +'<textarea id="remarksTA" class="actions-remarks-textarea" maxlength="500" placeholder="Add remarks or notes about this application…" oninput="updateRemarksCount()" onchange="saveAppsToStorage()" style="height:76px;"></textarea>'
-      +'</div>'
-      +'<div id="actionBtns" style="padding:1.1rem 1.25rem;display:flex;flex-direction:column;gap:0.5rem;justify-content:center;min-width:260px;flex-shrink:0;"></div>'
+    actionBarHtml='<div class="r-card" style="display:flex;justify-content:flex-end;">'
+      +'<div id="actionBtns" style="padding:1.1rem 1.25rem;display:flex;flex-direction:column;gap:0.5rem;justify-content:center;width:320px;max-width:100%;"></div>'
     +'</div>';
   }
   var showReqCard = (currentDetailSource === 'submissions');
@@ -4877,10 +4866,6 @@ function renderDetail(){
     +'</div>';
   if(currentDetailSource==='submissions'||currentDetailSource==='deliberation'){
     renderActionButtons();
-  }
-  if(currentDetailSource==='submissions'){
-    document.getElementById('remarksTA').value=a.remarks||'';
-    updateRemarksCount();
   }
 }
 
@@ -5397,14 +5382,6 @@ function confirmAddReq(){
   logAudit('Requirement Added','"'+name+'" added to admission requirements','requirement');
   showRToast('Requirement added.');
   });
-}
-
-function updateRemarksCount(){
-  var ta=document.getElementById('remarksTA');
-  if(!ta)return;
-  var a=APPLICANTS.find(function(x){return x.id===currentApplicantId;});
-  if(a)a.remarks=ta.value;
-  document.getElementById('remarksCount').textContent=ta.value.length+'/500';
 }
 
 function openModal(id){document.getElementById(id).classList.add('open');}
