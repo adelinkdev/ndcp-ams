@@ -1808,7 +1808,7 @@ function renderExams(){
       window[pdKey]=e.permitData||null;
       var escapedPermitFile=e.permit.replace(/'/g,"\\'");
       permitBtn='<div style="display:inline-flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">'
-        +'<button class="btn-permit" onclick="printPermit(\''+e.id+'\')"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Download Permit</button>'
+        +'<button class="btn-permit" onclick="downloadPermit(\''+e.id+'\')"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Download Permit</button>'
         +'<button class="btn-permit" style="background:#eff2fc;color:#1B2B6B;border:1.5px solid #c7d2f0;" onclick="viewPermit(\''+e.id+'\',\''+escapedPermitFile+'\',window[\''+pdKey+'\'])">'
           +'<svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>View Permit'
         +'</button>'
@@ -1831,11 +1831,13 @@ function renderExams(){
 
 /* ── Submitted docs viewer (Step 3) ── */
 var _apPreviewFileData=null, _apPreviewFilename=null;
+var _apPreviewPermitId=null; /* set while a system-made permit is being previewed */
 function openApDocPreview(filename, docName, fileData){
   document.getElementById('apDocPreviewFilename').textContent=filename||'document';
   document.getElementById('apDocPreviewPlaceholderName').textContent=filename||'document';
   var badge=document.getElementById('apDocPreviewBadge');
   badge.textContent=docName||''; badge.style.display=docName?'':'none';
+  _apPreviewPermitId=null;
   _apPreviewFileData=fileData||null;
   _apPreviewFilename=filename||'document';
   var frame=document.getElementById('apDocPreviewFrame');
@@ -1844,11 +1846,15 @@ function openApDocPreview(filename, docName, fileData){
   else { frame.src=''; frame.style.display='none'; ph.style.display='flex'; }
   openModal('apDocPreviewModal');
 }
-function apDownloadPreviewDoc(){
-  if(!_apPreviewFileData){showApToast('No file data available to download.');return;}
+function apDownloadFile(data, filename){
   var a=document.createElement('a');
-  a.href=_apPreviewFileData; a.download=_apPreviewFilename||'document';
+  a.href=data; a.download=filename||'document';
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+function apDownloadPreviewDoc(){
+  if(_apPreviewPermitId){ downloadPermit(_apPreviewPermitId); return; }
+  if(!_apPreviewFileData){showApToast('No file data available to download.');return;}
+  apDownloadFile(_apPreviewFileData,_apPreviewFilename);
 }
 function buildPermitHtml(e){
   var email=sessionStorage.getItem('ndcpEmail')||'';
@@ -1883,9 +1889,11 @@ function buildPermitHtml(e){
     +'<div class="footer">Present this permit together with a valid government-issued ID on the examination date. This permit is non-transferable.</div>'
     +'</body></html>';
 }
-function printPermit(examId){
+/* Gives the same permit that View Permit shows: the registrar's attached file, or the system-made permit if there is none */
+function downloadPermit(examId){
   var e = EXAMS.find(function(x){ return x.id===examId; });
-  if(!e||!e.date) return;
+  if(!e) return;
+  if(e.permitData){ apDownloadFile(e.permitData, e.permit||'permit'); return; }
   var w = window.open('','_blank','width=800,height=600');
   w.document.write(buildPermitHtml(e));
   w.document.close(); w.print();
@@ -1905,7 +1913,7 @@ function viewPermit(examId, filename, permitData){
     document.getElementById('apDocPreviewFilename').textContent='Exam Permit';
     var badgeEl=document.getElementById('apDocPreviewBadge');
     badgeEl.textContent=badge; badgeEl.style.display='';
-    _apPreviewFileData=null; _apPreviewFilename='Exam Permit';
+    _apPreviewFileData=null; _apPreviewFilename='Exam Permit'; _apPreviewPermitId=examId;
     var frame=document.getElementById('apDocPreviewFrame');
     var ph=document.getElementById('apDocPreviewPlaceholder');
     frame.src=url; frame.style.display='block'; ph.style.display='none';
