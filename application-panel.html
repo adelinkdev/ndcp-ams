@@ -519,7 +519,7 @@
       <!-- ── STEP 1: Requirements ── -->
       <div class="ap-panel active" id="panel-step1">
 
-        <div class="ap-notice ap-notice-info">
+        <div class="ap-notice ap-notice-info" id="apGuidelines">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
           <div class="ap-notice-text"><strong>Submission Guidelines:</strong> Please upload clear scanned copies of all required documents. File size limit: 5MB per document. Accepted format: <strong>PDF only</strong>.</div>
         </div>
@@ -1986,6 +1986,22 @@ function apMyApp(){
   var email = sessionStorage.getItem('ndcpEmail') || 'applicant@ndcp.edu.ph';
   return JSON.parse(localStorage.getItem('ndcpApplications')||'[]').find(function(a){ return a.email===email; });
 }
+/* Turns the registrar's guideline text into safe HTML: **text** is bold, line breaks are kept */
+function guidelinesHtml(title, text){
+  function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  return (title?'<strong>'+esc(title)+'</strong> ':'')
+    +esc(text).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\r?\n/g,'<br>');
+}
+var GUIDELINES_DEFAULT={title:'Submission Guidelines:',desc:'Please upload clear scanned copies of all required documents. File size limit: 5MB per document. Accepted format: **PDF only**.'};
+function apShowGuidelines(){
+  var m = JSON.parse(localStorage.getItem('ndcpPortalMessages')||'{}');
+  var html = guidelinesHtml(
+    m.guidelinesTitle!==undefined ? m.guidelinesTitle : GUIDELINES_DEFAULT.title,
+    m.guidelinesDesc!==undefined ? m.guidelinesDesc : GUIDELINES_DEFAULT.desc);
+  var box = document.getElementById('apGuidelines');
+  box.style.display = html ? '' : 'none';
+  box.querySelector('.ap-notice-text').innerHTML = html;
+}
 function apShowSchoolYear(){
   var classes = JSON.parse(localStorage.getItem('ndcpAcademicClasses')||'[]');
   var cur = classes.find(function(c){ return c.isDefault; }) || classes[0] || {};
@@ -2011,6 +2027,7 @@ window.addEventListener('storage', function(e){
   if(e.key === 'ndcpAdmissionRequirements') apRefreshRequirements();
   else if(e.key === 'ndcpAcademicClasses') apShowSchoolYear();
   else if(e.key === 'ndcpPortalMessages'){
+    apShowGuidelines();
     var app = apMyApp();
     if(app){ apUpdateStep2(app.status); apUpdateStep4(app.status); }
   }
@@ -2030,6 +2047,7 @@ window.addEventListener('storage', function(e){
   }
 });
 apShowSchoolYear();
+apShowGuidelines();
 
 loadDraftFromStorage();
 renderRequirements();

@@ -1495,6 +1495,21 @@
           <!-- Left nav -->
           <div style="background:#fff;border-radius:16px;border:1.5px solid #e8ecf4;overflow:hidden;box-shadow:0 2px 8px rgba(6,14,46,0.04);">
 
+            <!-- Step 1 group -->
+            <div style="padding:0.65rem 0.85rem 0.35rem;background:#f8fafc;border-bottom:1px solid #f0f2f9;">
+              <div style="display:flex;align-items:center;gap:0.5rem;">
+                <span style="display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;background:#1B2B6B;border-radius:5px;font-size:0.65rem;font-weight:900;color:#fff;">1</span>
+                <span style="font-size:0.68rem;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#374151;">Requirements</span>
+              </div>
+            </div>
+            <button class="pm-nav-btn" id="pmNav-guidelines" onclick="pmSelectTab('guidelines')">
+              <div style="width:8px;height:8px;border-radius:50%;background:#2563eb;flex-shrink:0;margin-top:2px;"></div>
+              <div>
+                <div style="font-size:0.8rem;font-weight:700;color:#111827;">Submission Guidelines</div>
+                <div style="font-size:0.68rem;color:#9ca3af;margin-top:0.1rem;">Blue box above the list</div>
+              </div>
+            </button>
+
             <!-- Step 2 group -->
             <div style="padding:0.65rem 0.85rem 0.35rem;background:#f8fafc;border-bottom:1px solid #f0f2f9;">
               <div style="display:flex;align-items:center;gap:0.5rem;">
@@ -1558,6 +1573,32 @@
               <div id="pmSharedEditBtns" style="display:none;gap:0.5rem;">
                 <button onclick="pmCancelEdit()" style="padding:0.5rem 1rem;background:#fff;border:1.5px solid #e8ecf4;border-radius:10px;font-size:0.8rem;font-weight:700;color:#374151;cursor:pointer;font-family:inherit;">Cancel</button>
                 <button onclick="pmSavePanel()" style="padding:0.5rem 1.1rem;background:#1B2B6B;border:none;border-radius:10px;font-size:0.8rem;font-weight:800;color:#fff;cursor:pointer;font-family:inherit;">Save Message</button>
+              </div>
+            </div>
+
+            <!-- Submission Guidelines -->
+            <div id="pmPanel-guidelines" style="display:none;">
+              <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:1.25rem;padding-bottom:1rem;border-bottom:1.5px solid #f3f4f6;">
+                <div style="width:34px;height:34px;border-radius:10px;background:#eff6ff;border:1.5px solid #bfdbfe;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                </div>
+                <div>
+                  <div style="font-size:0.88rem;font-weight:800;color:#111827;">Submission Guidelines</div>
+                  <div style="font-size:0.71rem;color:#9ca3af;">Step 1 — Shown above the applicant's list of requirements</div>
+                </div>
+              </div>
+              <div style="margin-bottom:0.9rem;">
+                <label style="font-size:0.72rem;font-weight:700;color:#374151;display:block;margin-bottom:0.35rem;text-transform:uppercase;letter-spacing:0.06em;">Title</label>
+                <input type="text" id="pmGuidelinesTitle" class="pm-field" disabled oninput="pmPreviewGuidelines()">
+              </div>
+              <div>
+                <label style="font-size:0.72rem;font-weight:700;color:#374151;display:block;margin-bottom:0.35rem;text-transform:uppercase;letter-spacing:0.06em;">Description</label>
+                <textarea id="pmGuidelinesDesc" class="pm-field" disabled rows="4" style="resize:vertical;" oninput="pmPreviewGuidelines()"></textarea>
+                <div style="font-size:0.7rem;color:#9ca3af;margin-top:0.3rem;">Put two asterisks around words to make them bold: **PDF only**. Leave both fields empty to hide the box.</div>
+              </div>
+              <div style="margin-top:1rem;">
+                <label style="font-size:0.72rem;font-weight:700;color:#374151;display:block;margin-bottom:0.35rem;text-transform:uppercase;letter-spacing:0.06em;">Preview</label>
+                <div id="pmGuidelinesPreview" style="background:#eff6ff;border:1.5px solid #bfdbfe;border-radius:12px;padding:1rem 1.25rem;font-size:0.82rem;line-height:1.6;color:#1e40af;overflow-wrap:anywhere;"></div>
               </div>
             </div>
 
@@ -3586,6 +3627,22 @@ function populateBatchFilter(){
   });
   sel.innerHTML=opts;
 }
+/* Turns the registrar's guideline text into safe HTML: **text** is bold, line breaks are kept */
+function guidelinesHtml(title, text){
+  function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  return (title?'<strong>'+esc(title)+'</strong> ':'')
+    +esc(text).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\r?\n/g,'<br>');
+}
+var GUIDELINES_DEFAULT={title:'Submission Guidelines:',desc:'Please upload clear scanned copies of all required documents. File size limit: 5MB per document. Accepted format: **PDF only**.'};
+function pmLoadGuidelines(saved){
+  document.getElementById('pmGuidelinesTitle').value = saved.guidelinesTitle!==undefined ? saved.guidelinesTitle : GUIDELINES_DEFAULT.title;
+  document.getElementById('pmGuidelinesDesc').value = saved.guidelinesDesc!==undefined ? saved.guidelinesDesc : GUIDELINES_DEFAULT.desc;
+  pmPreviewGuidelines();
+}
+function pmPreviewGuidelines(){
+  var html=guidelinesHtml(document.getElementById('pmGuidelinesTitle').value.trim(),document.getElementById('pmGuidelinesDesc').value.trim());
+  document.getElementById('pmGuidelinesPreview').innerHTML=html||'<em>The box is hidden from applicants.</em>';
+}
 function rShowPortalMessages(){
   rClearAllNavActive();
   document.getElementById('rMainContent').style.display='none';
@@ -3595,6 +3652,7 @@ function rShowPortalMessages(){
   document.getElementById('rNavPortalMessages').classList.add('active');
   /* Load saved messages into fields */
   var saved = JSON.parse(localStorage.getItem('ndcpPortalMessages')||'{}');
+  pmLoadGuidelines(saved);
   document.getElementById('pmUnderReviewTitle').value = saved.underReviewTitle || 'Documents Under Review';
   document.getElementById('pmUnderReviewDesc').value = saved.underReviewDesc || 'Your application has been submitted and is currently being reviewed by the Registrar\'s Office. You will be notified by email once your documents have been verified.';
   document.getElementById('pmRejectedTitle').value = saved.rejectedTitle || 'Requirements Rejected';
@@ -3609,8 +3667,9 @@ function rShowPortalMessages(){
   if(typeof pmResetEdit==='function') pmResetEdit();
   if(typeof pmSelectTab==='function') pmSelectTab('underReview');
 }
-var PM_KEYS=['underReview','rejected','deliberation','accepted','rejectedApp'];
+var PM_KEYS=['guidelines','underReview','rejected','deliberation','accepted','rejectedApp'];
 var PM_FIELDS={
+  guidelines:{title:'pmGuidelinesTitle',desc:'pmGuidelinesDesc'},
   underReview:{title:'pmUnderReviewTitle',desc:'pmUnderReviewDesc'},
   rejected:{title:'pmRejectedTitle',desc:'pmRejectedDesc'},
   deliberation:{title:'pmDeliberationTitle',desc:'pmDeliberationDesc'},
@@ -3646,6 +3705,7 @@ function pmEnableEdit(){
 }
 function pmCancelEdit(){
   var saved=JSON.parse(localStorage.getItem('ndcpPortalMessages')||'{}');
+  if(pmActiveKey==='guidelines'){ pmLoadGuidelines(saved); pmResetEdit(); return; }
   var defaults={
     underReview:{title:'Documents Under Review',desc:'Your application has been submitted and is currently being reviewed by the Registrar\'s Office. You will be notified by email once your documents have been verified.'},
     rejected:{title:'Requirements Rejected',desc:'Your submitted documents were reviewed and require corrections. Please go back to Step 1 and resubmit the required documents.'},
@@ -3660,12 +3720,15 @@ function pmCancelEdit(){
   pmResetEdit();
 }
 function pmSavePanel(){
-  rSavePortalMessages();
+  try{ rSavePortalMessages(); }
+  catch(e){ showRToast('ERROR: Could not save — browser storage is full.'); return; }
   pmResetEdit();
   showRToast('Message saved successfully.');
 }
 function rSavePortalMessages(){
   var msgs = {
+    guidelinesTitle:  document.getElementById('pmGuidelinesTitle').value.trim(),
+    guidelinesDesc:   document.getElementById('pmGuidelinesDesc').value.trim(),
     underReviewTitle: document.getElementById('pmUnderReviewTitle').value.trim() || 'Documents Under Review',
     underReviewDesc:  document.getElementById('pmUnderReviewDesc').value.trim() || 'Your application has been submitted and is currently being reviewed by the Registrar\'s Office.',
     rejectedTitle:    document.getElementById('pmRejectedTitle').value.trim() || 'Requirements Rejected',
@@ -3681,6 +3744,7 @@ function rSavePortalMessages(){
 }
 function rResetPortalMessages(){
   localStorage.removeItem('ndcpPortalMessages');
+  pmLoadGuidelines({});
   document.getElementById('pmUnderReviewTitle').value = 'Documents Under Review';
   document.getElementById('pmUnderReviewDesc').value = 'Your application has been submitted and is currently being reviewed by the Registrar\'s Office. You will be notified by email once your documents have been verified.';
   document.getElementById('pmRejectedTitle').value = 'Requirements Rejected';
@@ -3691,7 +3755,7 @@ function rResetPortalMessages(){
   document.getElementById('pmAcceptedDesc').value = 'Your application has been reviewed and approved by the NDCP Admission Committee. Welcome to the MNSA program!';
   document.getElementById('pmRejectedAppTitle').value = 'Application Not Accepted';
   document.getElementById('pmRejectedAppDesc').value = 'After careful deliberation, the NDCP Admission Committee was unable to approve your application at this time. For further inquiries, contact the Registrar\'s Office.';
-  pmActiveKey='underReview'; pmResetEdit();
+  pmSelectTab(pmActiveKey);
   showRToast('All messages reset to default.');
 }
 function rResetProfileViewMode(){
