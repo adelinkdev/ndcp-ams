@@ -440,7 +440,7 @@
           <div class="birthday-row">
             <div class="form-group">
               <select id="birthMonth" class="form-select">
-                <option value="">January</option>
+                <option value="">Month</option>
                 <option>January</option><option>February</option><option>March</option>
                 <option>April</option><option>May</option><option>June</option>
                 <option>July</option><option>August</option><option>September</option>
@@ -476,7 +476,7 @@
             <label class="form-label">Mobile</label>
             <div class="mobile-wrap">
               <span class="mobile-prefix">+63</span>
-              <input type="tel" id="mobile" class="mobile-input" placeholder="9XX XXX XXX" maxlength="10">
+              <input type="tel" id="mobile" class="mobile-input" placeholder="9XX XXX XXXX" maxlength="10">
             </div>
             <span class="field-error" id="mobileError"></span>
           </div>
@@ -791,7 +791,7 @@
   function findValidStoredCode(code){
     var now=new Date();
     return getStoredCodes().find(function(c){
-      return c.code===code.toUpperCase() && c.status!=='Used' && (!c.expiresAt||new Date(c.expiresAt)>=now);
+      return c.code===code.toUpperCase() && c.status!=='Used' && (!c.expiresAt||new Date(c.expiresAt+'T23:59:59')>=now);
     });
   }
   function isCodeValid(code){
@@ -825,6 +825,17 @@
     } else {
       codeErr.textContent = '';
     }
+  }
+
+  /* Returns the birthday as YYYY-MM-DD, or '' when incomplete or not a real date (e.g. February 31) */
+  function getBirthdayISO() {
+    var m = document.getElementById('birthMonth').selectedIndex; /* 0 = "Month" placeholder */
+    var d = Number(document.getElementById('birthDay').value);
+    var y = Number(document.getElementById('birthYear').value);
+    if (!m || !d || !y) return '';
+    var dt = new Date(y, m - 1, d);
+    if (dt.getMonth() !== m - 1) return '';
+    return y + '-' + String(m).padStart(2,'0') + '-' + String(d).padStart(2,'0');
   }
 
   function checkStep2() {
@@ -907,6 +918,8 @@
     }
   });
 
+  function getApplicantAccounts() { return JSON.parse(localStorage.getItem('ndcpApplicantAccounts')||'[]'); }
+
   function validateStep1() {
     let ok = true;
     var code = document.getElementById('inviteCode').value.trim();
@@ -924,6 +937,9 @@
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       document.getElementById('regEmailError').textContent = 'Please enter a valid email address.';
       ok = false;
+    } else if (getApplicantAccounts().some(function(a){ return a.password && (a.email||'').toLowerCase() === email.toLowerCase(); })) {
+      document.getElementById('regEmailError').textContent = 'This email is already registered. Please sign in instead.';
+      ok = false;
     }
     return ok;
   }
@@ -938,8 +954,11 @@
       document.getElementById('lastNameError').textContent = 'Required.';
       ok = false;
     }
-    if (!document.getElementById('birthDay').value || !document.getElementById('birthYear').value) {
+    if (!document.getElementById('birthMonth').value || !document.getElementById('birthDay').value || !document.getElementById('birthYear').value) {
       document.getElementById('birthdayError').textContent = 'Please complete your birthday.';
+      ok = false;
+    } else if (!getBirthdayISO()) {
+      document.getElementById('birthdayError').textContent = 'That date does not exist. Please check your birthday.';
       ok = false;
     }
     if (!document.getElementById('sex').value) {
@@ -975,6 +994,15 @@
     if (!document.getElementById('username').value.trim()) {
       document.getElementById('usernameError').textContent = 'Username is required.';
       ok = false;
+    } else {
+      var uname = document.getElementById('username').value.trim().toLowerCase();
+      var taken = getApplicantAccounts().some(function(a){
+        return (a.username||'').toLowerCase() === uname || (a.password && (a.email||'').toLowerCase() === uname);
+      });
+      if (taken) {
+        document.getElementById('usernameError').textContent = 'This username is already taken.';
+        ok = false;
+      }
     }
     const pass = document.getElementById('newPassword').value;
     if (pass.length < 8) {
@@ -1015,12 +1043,10 @@
       var accounts = JSON.parse(localStorage.getItem('ndcpApplicantAccounts')||'[]');
       /* Prevent duplicate emails */
       accounts = accounts.filter(function(a){ return a.email !== email; });
-      var bm=document.getElementById('birthMonth').value;
-      var bd=document.getElementById('birthDay').value;
-      var by=document.getElementById('birthYear').value;
-      var dobStr=bm&&bd&&by?(bm+'/'+bd+'/'+by):'';
+      var dobStr=getBirthdayISO();
       accounts.push({
         email:      email,
+        username:   document.getElementById('username').value.trim(),
         password:   password,
         name:       fullName,
         firstName:  fn,

@@ -1204,7 +1204,17 @@ function aEnableProfileEdit(){
   document.getElementById('aProfileViewBtns').style.display='none';
   document.getElementById('aProfileEditBtns').style.display='flex';
 }
-function aCancelProfileEdit(){ aResetProfileViewMode(); }
+var A_PROFILE_FIELDS=['maFirstName','maMiddleName','maLastName','maSex','maDob','maMobile'];
+function aLoadProfile(){
+  var saved=JSON.parse(localStorage.getItem('ndcpAdminProfile')||'null');
+  A_PROFILE_FIELDS.forEach(function(id){
+    var el=document.getElementById(id);
+    if(el.dataset.initial===undefined) el.dataset.initial=el.value;
+    el.value=saved?(saved[id]||''):el.dataset.initial;
+  });
+  if(saved) document.getElementById('maDisplayName').textContent=[saved.maFirstName,saved.maMiddleName,saved.maLastName].filter(Boolean).join(' ');
+}
+function aCancelProfileEdit(){ aLoadProfile(); aResetProfileViewMode(); }
 function aResetPwdViewMode(){
   document.getElementById('aPwdViewBtns').style.display='';
   document.getElementById('aPwdEditSection').style.display='none';
@@ -1223,6 +1233,7 @@ function showMyAccountPage(){
   document.getElementById('aMyAccountView').style.display='block';
   document.getElementById('aNavMyAccount').classList.add('active');
   setHeader('Super Admin','My Account');
+  aLoadProfile();
   aResetProfileViewMode();
   aResetPwdViewMode();
 }
@@ -1234,6 +1245,9 @@ function maSaveProfile(){
   var mid = document.getElementById('maMiddleName').value.trim();
   var fullName = (first + ' ' + (mid ? mid+' ' : '') + last).replace(/\s+/g,' ').trim();
   document.getElementById('maDisplayName').textContent = fullName;
+  var profile={};
+  A_PROFILE_FIELDS.forEach(function(id){ profile[id]=document.getElementById(id).value.trim(); });
+  localStorage.setItem('ndcpAdminProfile',JSON.stringify(profile));
   aResetProfileViewMode();
   showToast('Profile updated successfully!');
 }
@@ -1284,14 +1298,29 @@ function maPwdMatch(){
     ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Passwords match'
     : '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> Passwords do not match';
 }
+/* Verifies the current password, then saves the new one so it is used at the next sign-in */
+function changeStoredPassword(email, curr, nw){
+  var storeKey = null;
+  var builtIn = ['applicant@ndcp.edu.ph','registrar@ndcp.edu.ph','superadmin@ndcp.edu.ph','lmsadmin@ndcp.edu.ph'];
+  email = email.toLowerCase();
+  var overrides = JSON.parse(localStorage.getItem('ndcpPwdOverrides')||'{}');
+  var users = storeKey ? JSON.parse(localStorage.getItem(storeKey)||'[]') : [];
+  var u = users.find(function(x){ return (x.email||'').toLowerCase()===email; });
+  var isBuiltIn = builtIn.indexOf(email)!==-1;
+  var actual = isBuiltIn ? (overrides[email]||'NDCP@2026') : (u && u.password);
+  if(!actual || curr!==actual) return false;
+  if(u){ u.password=nw; u.mustChangePassword=false; localStorage.setItem(storeKey,JSON.stringify(users)); }
+  if(isBuiltIn){ overrides[email]=nw; localStorage.setItem('ndcpPwdOverrides',JSON.stringify(overrides)); }
+  return true;
+}
 function maSavePassword(){
-  var curr = document.getElementById('maCurrPwd').value.trim();
+  var curr = document.getElementById('maCurrPwd').value;
   var nw = document.getElementById('maNewPwd').value;
   var conf = document.getElementById('maConfirmPwd').value;
   if(!curr||!nw||!conf){ showToast('Please fill in all password fields.'); return; }
-  if(curr !== 'NDCP@2026'){ showToast('Current password is incorrect.'); return; }
   if(nw.length < 8){ showToast('New password must be at least 8 characters.'); return; }
   if(nw !== conf){ showToast('New passwords do not match.'); return; }
+  if(!changeStoredPassword(sessionStorage.getItem('ndcpEmail')||'superadmin@ndcp.edu.ph', curr, nw)){ showToast('Current password is incorrect.'); return; }
   aResetPwdViewMode();
   showToast('Password changed successfully!');
 }

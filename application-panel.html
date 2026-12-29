@@ -948,6 +948,31 @@ var DEFAULT_REQS = [
   { id:9,  name:'NBI Clearance',                              deadline:null },
   { id:10, name:'Medical Certificate',                        deadline:null },
 ];
+/* Requirement template files live in IndexedDB: localStorage is too small to hold documents */
+function reqFileDB(mode, run){
+  return new Promise(function(resolve, reject){
+    var open=indexedDB.open('ndcpFiles',1);
+    open.onupgradeneeded=function(){ open.result.createObjectStore('templates'); };
+    open.onerror=function(){ reject(open.error); };
+    open.onsuccess=function(){
+      var db=open.result, tx=db.transaction('templates',mode), rq=run(tx.objectStore('templates'));
+      tx.oncomplete=function(){ db.close(); resolve(rq.result); };
+      tx.onerror=tx.onabort=function(){ db.close(); reject(tx.error); };
+    };
+  });
+}
+function apEsc(s){ var d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+function apDownloadTemplate(id){
+  var r=REQS.find(function(x){ return x.id===id; });
+  if(!r||!r.templateKey) return;
+  reqFileDB('readonly',function(st){ return st.get(r.templateKey); }).then(function(file){
+    if(!file){ showApToast('This file is not available. Please contact the Registrar.'); return; }
+    var url=URL.createObjectURL(file), a=document.createElement('a');
+    a.href=url; a.download=r.templateFile||'template';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); },60000);
+  },function(){ showApToast('ERROR: The file could not be opened.'); });
+}
 function formatReqDeadline(isoDate){
   if(!isoDate) return 'No deadline';
   var d = new Date(isoDate+'T00:00:00');
@@ -983,7 +1008,9 @@ function buildREQS(){
       id: r.id,
       name: r.name,
       file: old ? old.file : null,
-      dueDate: formatReqDeadline(r.deadline)
+      dueDate: formatReqDeadline(r.deadline),
+      templateFile: r.hasTemplate ? r.templateFile : '',
+      templateKey: r.hasTemplate ? r.templateKey : ''
     };
   });
 }
@@ -1023,6 +1050,13 @@ document.addEventListener('click',function(e){
 function openApProfileModal(){
   document.getElementById('apModalProfile').classList.add('open');
 }
+/* Older accounts stored the birthday as "January/5/1990"; date inputs need YYYY-MM-DD */
+function apDobToISO(v){
+  var m = /^([A-Za-z]+)\/(\d{1,2})\/(\d{4})$/.exec(v||'');
+  if(!m) return v;
+  var mi = ['January','February','March','April','May','June','July','August','September','October','November','December'].indexOf(m[1]);
+  return mi===-1 ? '' : m[3]+'-'+String(mi+1).padStart(2,'0')+'-'+m[2].padStart(2,'0');
+}
 function openApMyAccountView(){
   var email = sessionStorage.getItem('ndcpEmail') || 'applicant@ndcp.edu.ph';
   document.getElementById('apMaEmail').value = email;
@@ -1037,7 +1071,7 @@ function openApMyAccountView(){
     if(acct.middleName) document.getElementById('apMaMiddleName').value=acct.middleName;
     if(acct.lastName) document.getElementById('apMaLastName').value=acct.lastName;
     if(acct.sex){ var sx=document.getElementById('apMaSex'); if(sx) sx.value=acct.sex; }
-    if(acct.dob) document.getElementById('apMaDob').value=acct.dob;
+    if(acct.dob) document.getElementById('apMaDob').value=apDobToISO(acct.dob);
     if(acct.mobile) document.getElementById('apMaMobile').value=acct.mobile;
   }catch(e){}
   /* Always start in view mode */
@@ -1078,7 +1112,7 @@ function apCancelProfileEdit(){
     if(acct.middleName) document.getElementById('apMaMiddleName').value=acct.middleName;
     if(acct.lastName) document.getElementById('apMaLastName').value=acct.lastName;
     if(acct.sex){ var sx=document.getElementById('apMaSex'); if(sx) sx.value=acct.sex; }
-    if(acct.dob) document.getElementById('apMaDob').value=acct.dob;
+    if(acct.dob) document.getElementById('apMaDob').value=apDobToISO(acct.dob);
     if(acct.mobile) document.getElementById('apMaMobile').value=acct.mobile;
   }catch(e){}
   apResetProfileViewMode();
@@ -1097,14 +1131,29 @@ function apEnablePwdEdit(){
 function apCancelPwdEdit(){
   apResetPwdViewMode();
 }
+/* Verifies the current password, then saves the new one so it is used at the next sign-in */
+function changeStoredPassword(email, curr, nw){
+  var storeKey = 'ndcpApplicantAccounts';
+  var builtIn = ['applicant@ndcp.edu.ph','registrar@ndcp.edu.ph','superadmin@ndcp.edu.ph','lmsadmin@ndcp.edu.ph'];
+  email = email.toLowerCase();
+  var overrides = JSON.parse(localStorage.getItem('ndcpPwdOverrides')||'{}');
+  var users = storeKey ? JSON.parse(localStorage.getItem(storeKey)||'[]') : [];
+  var u = users.find(function(x){ return (x.email||'').toLowerCase()===email; });
+  var isBuiltIn = builtIn.indexOf(email)!==-1;
+  var actual = isBuiltIn ? (overrides[email]||'NDCP@2026') : (u && u.password);
+  if(!actual || curr!==actual) return false;
+  if(u){ u.password=nw; u.mustChangePassword=false; localStorage.setItem(storeKey,JSON.stringify(users)); }
+  if(isBuiltIn){ overrides[email]=nw; localStorage.setItem('ndcpPwdOverrides',JSON.stringify(overrides)); }
+  return true;
+}
 function apMaSavePassword(){
-  var curr = document.getElementById('apMaCurrPwd').value.trim();
+  var curr = document.getElementById('apMaCurrPwd').value;
   var nw = document.getElementById('apMaNewPwd').value;
   var conf = document.getElementById('apMaConfirmPwd').value;
   if(!curr||!nw||!conf){ showApToast('Please fill in all password fields.'); return; }
-  if(curr !== 'NDCP@2026'){ showApToast('Current password is incorrect.'); return; }
   if(nw.length < 8){ showApToast('New password must be at least 8 characters.'); return; }
   if(nw !== conf){ showApToast('New passwords do not match.'); return; }
+  if(!changeStoredPassword(sessionStorage.getItem('ndcpEmail')||'applicant@ndcp.edu.ph', curr, nw)){ showApToast('Current password is incorrect.'); return; }
   document.getElementById('apMaCurrPwd').value='';
   document.getElementById('apMaNewPwd').value='';
   showApToast('Password changed successfully!');
@@ -1180,6 +1229,11 @@ function renderRequirements(){
         +'<div class="ap-upload-text">Locked</div></div>';
     }
     var due = '<div class="ap-req-due"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Due: '+r.dueDate+'</div>';
+    var tpl = r.templateKey
+      ? '<button type="button" onclick="apDownloadTemplate('+r.id+')" title="Download the file provided by the Registrar" style="display:inline-flex;align-items:center;gap:0.35rem;margin-top:0.4rem;padding:0.3rem 0.7rem;border:1.5px solid #c7d2fe;border-radius:8px;background:#eff2fc;color:#1B2B6B;font-family:inherit;font-size:0.72rem;font-weight:700;cursor:pointer;text-align:left;overflow-wrap:anywhere;">'
+        +'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="flex-shrink:0;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>'
+        +'<span>Download template: '+apEsc(r.templateFile)+'</span></button>'
+      : '';
     var rejBox = '';
     if(isRej && r.rejectionComment){
       rejBox = '<div class="ap-req-rejection-box"><div class="ap-req-rejection-label">Rejection Reason</div>'+r.rejectionComment+'</div>';
@@ -1190,7 +1244,7 @@ function renderRequirements(){
       +'<div class="ap-req-info" style="flex:1;">'
         +'<div class="ap-req-name">'+r.name+'</div>'
         +'<div class="ap-req-sub">'+(hasFile?r.file:'No file uploaded')+'</div>'
-        +due+rejBox
+        +due+tpl+rejBox
       +'</div>'
       +'<div class="ap-req-actions">'+badge+upload+'</div>'
     +'</div>';
@@ -1359,6 +1413,13 @@ function confirmSubmit(){
     if(r.docStatus === 'approved') doc.status = 'approved';
     return doc;
   });
+  /* Tag the application with the class that is current now; a re-submission keeps its original class */
+  var prevApp = apps.find(function(a){ return a.email === email; });
+  var classes = JSON.parse(localStorage.getItem('ndcpAcademicClasses')||'[]');
+  var curClass = classes.find(function(c){ return c.isDefault; }) || classes[0] || {};
+  appData.batch = (prevApp && prevApp.batch) || curClass.rcNumber || '23';
+  appData.schoolYear = (prevApp && prevApp.schoolYear) || curClass.schoolYear || '2026-2027';
+  if(prevApp){ appData.remarks = prevApp.remarks || ''; appData.deadlineOverrides = prevApp.deadlineOverrides || {}; }
   apps = apps.filter(function(a){ return a.email !== email; });
   apps.push(appData);
   try {
@@ -1403,6 +1464,11 @@ function apSyncStatus(){
       }
     });
   }
+  /* sync per-applicant deadlines set by the registrar */
+  Object.keys(myApp.deadlineOverrides||{}).forEach(function(docName){
+    var r = REQS.find(function(x){ return x.name===docName; });
+    if(r) r.dueDate = formatReqDeadline(myApp.deadlineOverrides[docName]);
+  });
   /* sync schedules into EXAMS */
   var examMap = {'Critical Thinking':'aptitude','Essay Test':'essay','Panel Interview':'panel'};
   if(myApp.schedules && myApp.schedules.length){
@@ -1580,29 +1646,34 @@ function apUpdateStep4(status){
   var badgeEl=document.getElementById('apStep4Badge');
   var iconEl=document.querySelector('#panel-step4 .ap-status-icon');
   if(!titleEl)return;
+  /* Load registrar-customized messages if any */
+  var msgs = JSON.parse(localStorage.getItem('ndcpPortalMessages')||'{}');
   if(status==='Accepted'){
     if(iconEl){iconEl.style.background='rgba(21,128,61,0.1)';iconEl.innerHTML='<svg viewBox="0 0 24 24" style="stroke:#15803d;width:32px;height:32px;fill:none;stroke-width:1.8;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>';}
-    titleEl.textContent='Congratulations! Application Accepted'; titleEl.style.color='#16a34a';
-    descEl.textContent='Your application has been reviewed and approved by the NDCP Admission Committee. Welcome to the MNSA program!';
+    titleEl.textContent=msgs.acceptedTitle||'Congratulations! Application Accepted'; titleEl.style.color='#16a34a';
+    descEl.textContent=msgs.acceptedDesc||'Your application has been reviewed and approved by the NDCP Admission Committee. Welcome to the MNSA program!';
     badgeEl.style.cssText='display:inline-flex;align-items:center;gap:0.5rem;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:50px;padding:0.4rem 1rem;font-size:0.78rem;font-weight:700;color:#166534;';
     badgeEl.innerHTML='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Status: Accepted';
   } else if(status==='Rejected'){
     if(iconEl){iconEl.style.background='rgba(220,38,38,0.1)';iconEl.innerHTML='<svg viewBox="0 0 24 24" style="stroke:#dc2626;width:32px;height:32px;fill:none;stroke-width:1.8;"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>';}
-    titleEl.textContent='Application Not Accepted'; titleEl.style.color='#dc2626';
-    descEl.textContent='After careful deliberation, the NDCP Admission Committee was unable to approve your application at this time. For further inquiries, contact the Registrar\'s Office.';
+    titleEl.textContent=msgs.rejectedAppTitle||'Application Not Accepted'; titleEl.style.color='#dc2626';
+    descEl.textContent=msgs.rejectedAppDesc||'After careful deliberation, the NDCP Admission Committee was unable to approve your application at this time. For further inquiries, contact the Registrar\'s Office.';
     badgeEl.style.cssText='display:inline-flex;align-items:center;gap:0.5rem;background:#fef2f2;border:1px solid #fecaca;border-radius:50px;padding:0.4rem 1rem;font-size:0.78rem;font-weight:700;color:#dc2626;';
     badgeEl.innerHTML='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg> Status: Rejected';
   } else {
     /* Deliberation / default */
-    titleEl.textContent='Pending Deliberation'; titleEl.style.color='';
-    descEl.textContent='You have successfully completed all testing and interview phases. Your application is now pending deliberation by the NDCP Admission Committee. You will be notified of the final decision via email.';
+    titleEl.textContent=msgs.deliberationTitle||'Pending Deliberation'; titleEl.style.color='';
+    descEl.textContent=msgs.deliberationDesc||'You have successfully completed all testing and interview phases. Your application is now pending deliberation by the NDCP Admission Committee. You will be notified of the final decision via email.';
     badgeEl.style.cssText='display:inline-flex;align-items:center;gap:0.5rem;background:#fffbeb;border:1px solid #fde68a;border-radius:50px;padding:0.4rem 1rem;font-size:0.78rem;font-weight:700;color:#92400e;';
     badgeEl.innerHTML='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Status: Pending Deliberation';
   }
 }
 
 function goToStep3(){ setStep(3); showApToast('Documents verified — proceed to examination stage.'); }
-function goBackToStep2(){ setStep(2); apUpdateStep2(myApp ? myApp.status : 'Submitted'); }
+function goBackToStep2(){
+  var email = sessionStorage.getItem('ndcpEmail') || 'applicant@ndcp.edu.ph';
+  var myApp = JSON.parse(localStorage.getItem('ndcpApplications')||'[]').find(function(a){ return a.email===email; });
+  setStep(2); apUpdateStep2(myApp ? myApp.status : 'Submitted'); }
 function goToStep4(){ setStep(4); showApToast('Exams completed — application is under deliberation.'); }
 function goBackToStep3(){ setStep(3); }
 
@@ -1786,6 +1857,7 @@ function apSaveProfile(){
   var accounts = JSON.parse(localStorage.getItem('ndcpApplicantAccounts')||'[]');
   var idx = accounts.findIndex(function(a){ return a.email===email; });
   var extra = {
+    name: last.toUpperCase()+', '+first+(mid ? ' '+mid.charAt(0)+'.' : ''),
     firstName: first,
     middleName: mid,
     lastName: last,

@@ -1085,6 +1085,7 @@ function showView(view){
   if(view==='usersstudent')  renderStudentUsers();
   if(view==='myaccount'){
     document.getElementById('maEmail').value = sessionStorage.getItem('ndcpEmail')||'lmsadmin@ndcp.edu.ph';
+    lmsLoadProfile();
     lmsResetProfileViewMode();
     lmsResetPwdViewMode();
   }
@@ -1142,6 +1143,7 @@ function renderCourses(){
   }).join('') || '<tr><td colspan="7" style="padding:2rem;text-align:center;color:#9ca3af;">No courses yet. Click "Add Course" to get started.</td></tr>';
 }
 function openCourseModal(idx){
+  delete document.getElementById('courseModalTitle').dataset.editIdx; /* forget a previously cancelled edit */
   document.getElementById('cCode').value=''; document.getElementById('cTitle').value=''; document.getElementById('cInstructor').value='';
   document.getElementById('cSchedule').value=''; document.getElementById('cUnits').value=3; document.getElementById('cDesc').value='';
   document.getElementById('cProgram').value='MNSA'; document.getElementById('courseModalTitle').textContent='Add Course';
@@ -1154,7 +1156,7 @@ function saveCourse(){
   if(!code||!title||!instructor){ showToast('Please fill all required fields.'); return; }
   var editIdx = document.getElementById('courseModalTitle').dataset.editIdx;
   var obj={id:Date.now(),code:code,title:title,instructor:instructor,program:document.getElementById('cProgram').value,schedule:document.getElementById('cSchedule').value,units:parseInt(document.getElementById('cUnits').value)||3,desc:document.getElementById('cDesc').value,status:'Ongoing'};
-  if(editIdx!==undefined&&editIdx!==''){COURSES[editIdx]=Object.assign(COURSES[editIdx],obj);}else{COURSES.push(obj);}
+  if(editIdx!==undefined&&editIdx!==''){obj.id=COURSES[editIdx].id;obj.status=COURSES[editIdx].status;Object.assign(COURSES[editIdx],obj);}else{COURSES.push(obj);}
   delete document.getElementById('courseModalTitle').dataset.editIdx;
   saveAll(); closeModal('modalCourse'); renderCourses(); renderDashboard(); showToast('Course saved.');
 }
@@ -1182,6 +1184,7 @@ function openStudentModal(){ document.getElementById('sFirst').value='';document
 function saveStudent(){
   var first=document.getElementById('sFirst').value.trim(),last=document.getElementById('sLast').value.trim(),email=document.getElementById('sEmail').value.trim().toLowerCase();
   if(!first||!last||!email){showToast('Please fill all required fields.');return;}
+  if(STUDENTS.find(function(s){return s.email.toLowerCase()===email;})){showToast('A student with this email already exists.');return;}
   STUDENTS.push({id:Date.now(),name:last.toUpperCase()+', '+first,email:email,program:document.getElementById('sProgram').value,studentId:document.getElementById('sStudentId').value||'NDCP-2026-'+String(STUDENTS.length+1).padStart(3,'0'),status:'Active',gpa:null});
   saveAll();closeModal('modalStudent');renderStudents();renderDashboard();showToast('Student enrolled.');
 }
@@ -1407,7 +1410,24 @@ function lmsEnableProfileEdit(){
   document.getElementById('lmsProfileViewBtns').style.display='none';
   document.getElementById('lmsProfileEditBtns').style.display='flex';
 }
-function lmsCancelProfileEdit(){ lmsResetProfileViewMode(); }
+/* Splits "LAST, First Middle" for accounts saved without separate name fields */
+function splitStoredName(u){
+  if(u.firstName||(u.name||'').indexOf(',')===-1) return {first:u.firstName||'',middle:u.middleName||'',last:u.lastName||''};
+  return {first:u.name.split(',').slice(1).join(',').trim(),middle:'',last:u.name.split(',')[0].trim()};
+}
+function lmsLoadProfile(){
+  var email=(sessionStorage.getItem('ndcpEmail')||'lmsadmin@ndcp.edu.ph').toLowerCase();
+  var me=JSON.parse(localStorage.getItem('ndcpLmsUsers')||'[]').find(function(u){return u.email.toLowerCase()===email;})
+    || JSON.parse(localStorage.getItem('ndcpLmsAdminProfile')||'{}');
+  var n=splitStoredName(me);
+  document.getElementById('maFirstName').value=n.first;
+  document.getElementById('maLastName').value=n.last;
+  if(n.first||n.last){
+    document.getElementById('maDisplayName').textContent=(n.first+' '+n.last).trim();
+    document.getElementById('maAvLetter').textContent=(n.first||n.last).charAt(0).toUpperCase();
+  }
+}
+function lmsCancelProfileEdit(){ lmsLoadProfile(); lmsResetProfileViewMode(); }
 function lmsResetPwdViewMode(){
   document.getElementById('lmsPwdViewBtns').style.display='';
   document.getElementById('lmsPwdEditSection').style.display='none';
@@ -1424,14 +1444,40 @@ function maSaveProfile(){
   var first=document.getElementById('maFirstName').value.trim(), last=document.getElementById('maLastName').value.trim();
   if(!first||!last){showToast('Please enter your name.');return;}
   document.getElementById('maDisplayName').textContent=first+' '+last;
+  var email=(sessionStorage.getItem('ndcpEmail')||'lmsadmin@ndcp.edu.ph').toLowerCase();
+  var lmsUsers=JSON.parse(localStorage.getItem('ndcpLmsUsers')||'[]');
+  var me=lmsUsers.find(function(u){return u.email.toLowerCase()===email;});
+  if(me){
+    me.firstName=first; me.lastName=last; me.name=last.toUpperCase()+', '+first;
+    localStorage.setItem('ndcpLmsUsers',JSON.stringify(lmsUsers));
+    document.getElementById('sbName').textContent=me.name;
+  } else {
+    localStorage.setItem('ndcpLmsAdminProfile',JSON.stringify({firstName:first,lastName:last}));
+  }
   showToast('Profile saved.');
   lmsResetProfileViewMode();
+}
+/* Verifies the current password, then saves the new one so it is used at the next sign-in */
+function changeStoredPassword(email, curr, nw){
+  var storeKey = 'ndcpLmsUsers';
+  var builtIn = ['applicant@ndcp.edu.ph','registrar@ndcp.edu.ph','superadmin@ndcp.edu.ph','lmsadmin@ndcp.edu.ph'];
+  email = email.toLowerCase();
+  var overrides = JSON.parse(localStorage.getItem('ndcpPwdOverrides')||'{}');
+  var users = storeKey ? JSON.parse(localStorage.getItem(storeKey)||'[]') : [];
+  var u = users.find(function(x){ return (x.email||'').toLowerCase()===email; });
+  var isBuiltIn = builtIn.indexOf(email)!==-1;
+  var actual = isBuiltIn ? (overrides[email]||'NDCP@2026') : (u && u.password);
+  if(!actual || curr!==actual) return false;
+  if(u){ u.password=nw; u.mustChangePassword=false; localStorage.setItem(storeKey,JSON.stringify(users)); }
+  if(isBuiltIn){ overrides[email]=nw; localStorage.setItem('ndcpPwdOverrides',JSON.stringify(overrides)); }
+  return true;
 }
 function maSavePassword(){
   var curr=document.getElementById('maCurrPwd').value,nw=document.getElementById('maNewPwd').value,conf=document.getElementById('maConfirmPwd').value;
   if(!curr||!nw||!conf){showToast('Please fill all password fields.');return;}
   if(nw.length<8){showToast('New password must be at least 8 characters.');return;}
   if(nw!==conf){showToast('Passwords do not match.');return;}
+  if(!changeStoredPassword(sessionStorage.getItem('ndcpEmail')||'lmsadmin@ndcp.edu.ph',curr,nw)){showToast('Current password is incorrect.');return;}
   showToast('Password changed successfully.');
   lmsResetPwdViewMode();
 }
@@ -1528,7 +1574,13 @@ function openStudentUserModal(){
 function saveStudentUser(){
   var first=document.getElementById('suFirst').value.trim(), last=document.getElementById('suLast').value.trim(), email=document.getElementById('suEmail').value.trim().toLowerCase();
   if(!first||!last||!email){showToast('Please fill all required fields.');return;}
-  if(STUDENTS.find(function(s){return s.email===email;})){showToast('A student with this email already exists.');return;}
+  var existing=STUDENTS.find(function(s){return s.email.toLowerCase()===email;});
+  if(existing&&existing.password){showToast('A student with this email already exists.');return;}
+  if(existing){ /* enrolled earlier without a login: give that record a password */
+    existing.password=document.getElementById('suPwd').value||'NDCP@2026';
+    saveAll(); closeModal('modalStudentUser'); renderStudentUsers(); showToast('Login created for enrolled student '+existing.name+'.');
+    return;
+  }
   STUDENTS.push({id:Date.now(),name:last.toUpperCase()+', '+first,email:email,program:document.getElementById('suProgram').value,studentId:document.getElementById('suStudentId').value||'NDCP-2026-'+String(STUDENTS.length+1).padStart(3,'0'),status:'Active',gpa:null,password:document.getElementById('suPwd').value||'NDCP@2026'});
   saveAll(); closeModal('modalStudentUser'); renderStudentUsers(); showToast('Student account created.');
 }
@@ -1543,7 +1595,6 @@ document.getElementById('todayDate').textContent = new Date().toLocaleDateString
   if(me){
     document.getElementById('sbName').textContent = me.name;
     document.getElementById('sidebarAv').textContent = me.name.charAt(0);
-    document.getElementById('headerAv').textContent = me.name.charAt(0);
   }
 })();
 renderDashboard();

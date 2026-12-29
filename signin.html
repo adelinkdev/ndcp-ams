@@ -242,7 +242,7 @@
     e.preventDefault();
     hideCredentialError();
 
-    var email    = document.getElementById('email').value.trim();
+    var email    = document.getElementById('email').value.trim().toLowerCase();
     var password = document.getElementById('password').value;
 
     signInBtn.textContent = 'Signing in…';
@@ -258,7 +258,8 @@
     ];
     setTimeout(function() {
       /* Check static credentials first */
-      var match = USERS.find(function(u){ return u.email === email && u.password === password; });
+      var pwdOverrides = JSON.parse(localStorage.getItem('ndcpPwdOverrides')||'{}'); /* built-in accounts whose password was changed */
+      var match = USERS.find(function(u){ return u.email === email && (pwdOverrides[u.email]||u.password) === password; });
       /* Check dynamically created registrar accounts */
       if(!match){
         var regUsers = JSON.parse(localStorage.getItem('ndcpRegistrarUsers')||'[]');
@@ -280,7 +281,7 @@
       /* Check dynamically created applicant accounts */
       if(!match){
         var appAccounts = JSON.parse(localStorage.getItem('ndcpApplicantAccounts')||'[]');
-        var appUser = appAccounts.find(function(u){ return u.email===email.toLowerCase() && u.password===password; });
+        var appUser = appAccounts.find(function(u){ return u.password===password && (u.email===email || (u.username||'').toLowerCase()===email); });
         if(appUser) match={email:appUser.email,role:'Applicant',redirect:'application-panel.html'};
       }
       if (match) {

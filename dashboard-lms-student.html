@@ -435,7 +435,7 @@ var STUDENTS     = JSON.parse(localStorage.getItem('lmsStudents')     || '[]');
 var GRADES       = JSON.parse(localStorage.getItem('lmsGrades')       || '[]');
 var ATTENDANCE   = JSON.parse(localStorage.getItem('lmsAttendance')   || '[]');
 var MATERIALS    = JSON.parse(localStorage.getItem('lmsMaterials')    || '[]');
-var ANNOUNCEMENTS= JSON.parse(localStorage.getItem('lmsAnnouncements')|| '[]');
+var ANNOUNCEMENTS= JSON.parse(localStorage.getItem('lmsAnnouncements')|| '[]').filter(function(a){ return a.audience!=='Faculty'; });
 
 /* ══ Current student ══ */
 var myEmail = sessionStorage.getItem('ndcpEmail') || '';

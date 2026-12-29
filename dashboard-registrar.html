@@ -1382,15 +1382,15 @@
               </div>
               <div class="ma-field">
                 <label class="ma-label">Email Address</label>
-                <input class="ma-input" type="text" readonly value="registrar@ndcp.edu.ph">
+                <input class="ma-input" type="text" id="rMaEmail" readonly value="registrar@ndcp.edu.ph">
               </div>
               <div class="ma-field">
                 <label class="ma-label">Department</label>
-                <input class="ma-input" type="text" readonly value="Office of the Registrar">
+                <input class="ma-input" type="text" id="rMaDept" readonly value="Office of the Registrar">
               </div>
               <div class="ma-field">
                 <label class="ma-label">Member Since</label>
-                <input class="ma-input" type="text" readonly value="January 2025">
+                <input class="ma-input" type="text" id="rMaSince" readonly value="January 2025">
               </div>
               <div class="ma-field">
                 <label class="ma-label">Status</label>
@@ -2034,7 +2034,6 @@
 <div class="modal-overlay" id="modalConfirmRejectReq"><div class="modal-box modal-box-sm"><div class="modal-header"><h3>Reject Requirements?</h3><button class="modal-close" onclick="closeModal('modalConfirmRejectReq')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div><p class="modal-desc">Are you sure you want to reject this applicant's requirements? The applicant will be notified and asked to resubmit.</p><div class="modal-actions"><button class="btn-modal-cancel" onclick="closeModal('modalConfirmRejectReq')">Cancel</button><button class="btn-modal-confirm" style="background:#ef4444;" onclick="confirmAction('reject-req')">Confirm Submit</button></div></div></div>
 <div class="modal-overlay" id="modalConfirmApproveApp"><div class="modal-box modal-box-sm"><div class="modal-header"><h3>Approve Application?</h3><button class="modal-close" onclick="closeModal('modalConfirmApproveApp')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div><p class="modal-desc">Are you sure you want to approve this application? Once approved, the applicant will be accepted to the program and officially notified.</p><div class="modal-actions"><button class="btn-modal-cancel" onclick="closeModal('modalConfirmApproveApp')">Cancel</button><button class="btn-modal-confirm" onclick="confirmAction('approve-app')">Confirm Submit</button></div></div></div>
 <div class="modal-overlay" id="modalConfirmRejectApp"><div class="modal-box modal-box-sm"><div class="modal-header"><h3>Reject Application?</h3><button class="modal-close" onclick="closeModal('modalConfirmRejectApp')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div><p class="modal-desc">Are you sure you want to reject this application? Once rejected, the applicant will be notified and the application will be closed.</p><div class="modal-actions"><button class="btn-modal-cancel" onclick="closeModal('modalConfirmRejectApp')">Cancel</button><button class="btn-modal-confirm" style="background:#ef4444;" onclick="confirmAction('reject-app')">Confirm Submit</button></div></div></div>
-<div class="modal-overlay" id="modalConfirmDeliberation"><div class="modal-box modal-box-sm"><div class="modal-header"><h3>Move to Deliberation?</h3><button class="modal-close" onclick="closeModal('modalConfirmDeliberation')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div><p class="modal-desc">This will move the applicant to the deliberation stage. The panel will review the results and make a final decision.</p><div class="modal-actions"><button class="btn-modal-cancel" onclick="closeModal('modalConfirmDeliberation')">Cancel</button><button class="btn-modal-confirm" onclick="confirmAction('deliberation')">Confirm Submit</button></div></div></div>
 <!-- Save Requirements Confirmation Modal -->
 <div class="modal-overlay" id="modalSaveReqs">
   <div class="modal-box modal-box-sm">
@@ -2250,8 +2249,7 @@
         <select id="invGenProgram" style="width:100%;padding:0.6rem 0.85rem;border:1.5px solid #e8ecf4;border-radius:10px;font-family:inherit;font-size:0.84rem;color:#111827;background:#F8F9FC;outline:none;">
           <option value="All Programs">All Programs</option>
           <option value="MNSA">Master in National Security Administration (MNSA)</option>
-          <option value="MDM">Master in Development Management (MDM)</option>
-          <option value="MM">Master in Management (MM)</option>
+          <option value="ECSS">Executive Certificate in Strategic Studies (ECSS)</option>
         </select>
       </div>
       <div>
@@ -2420,7 +2418,7 @@
       </div>
       <button class="modal-close" onclick="closeModal('modalConfirmDeliberation')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
-    <p class="modal-desc">All 3 tests have been completed. Please review the results below before moving this applicant to Deliberation.</p>
+    <p class="modal-desc">Please review the results below before moving this applicant to Deliberation.</p>
     <div id="deliberConfirmRows" style="margin-bottom:1rem;"></div>
     <div class="modal-actions">
       <button class="btn-modal-cancel" onclick="closeModal('modalConfirmDeliberation')">Cancel</button>
@@ -2602,6 +2600,8 @@ function saveAppsToStorage(){
       stored[idx].permits=a.permits||{};
       stored[idx].permitData=a.permitData||{};
       stored[idx].testResults=a.testResults||{};
+      stored[idx].batch=a.batch;
+      stored[idx].schoolYear=a.schoolYear;
     }
   });
   localStorage.setItem('ndcpApplications', JSON.stringify(stored));
@@ -2645,8 +2645,7 @@ function openGenerateModal(){
   var allPrograms=[
     {value:'All Programs',label:'All Programs'},
     {value:'MNSA',label:'Master in National Security Administration (MNSA)'},
-    {value:'MDM',label:'Master in Development Management (MDM)'},
-    {value:'MM',label:'Master in Management (MM)'}
+    {value:'ECSS',label:'Executive Certificate in Strategic Studies (ECSS)'}
   ];
   /* Re-read in case admin changed the assignment */
   var email=sessionStorage.getItem('ndcpEmail')||'registrar@ndcp.edu.ph';
@@ -2682,7 +2681,7 @@ function confirmGenerateCodes(){
 }
 function getInviteStatus(c){
   if(c.status==='Used') return 'Used';
-  if(c.expiresAt && new Date(c.expiresAt)<new Date()) return 'Expired';
+  if(c.expiresAt && new Date(c.expiresAt+'T23:59:59')<new Date()) return 'Expired';
   return 'Active';
 }
 function rGoToInviteCodes(){
@@ -3214,6 +3213,7 @@ function applyUserPermissions(){
     var p = perms[m.key] || {access:true, mode:'edit'};
     var navEl = document.getElementById(navMap[m.key]);
     if(navEl && !p.access) navEl.style.display = 'none';
+    if(m.key==='admReq' && !p.access) [0,1,2,3].forEach(function(i){ var s=document.getElementById('rNavReqSec'+i); if(s) s.style.display='none'; });
   });
   /* Store for view-level enforcement */
   window.CURRENT_USER_PERMS = perms;
@@ -3431,6 +3431,30 @@ document.addEventListener('click',function(e){
 function openRProfileModal(){
   document.getElementById('rModalProfile').classList.add('open');
 }
+/* Splits "LAST, First Middle" for accounts saved without separate name fields */
+function splitStoredName(u){
+  if(u.firstName||(u.name||'').indexOf(',')===-1) return {first:u.firstName||'',middle:u.middleName||'',last:u.lastName||''};
+  return {first:u.name.split(',').slice(1).join(',').trim(),middle:'',last:u.name.split(',')[0].trim()};
+}
+function rLoadProfile(){
+  var email=sessionStorage.getItem('ndcpEmail')||'registrar@ndcp.edu.ph';
+  document.getElementById('rMaEmail').value=email;
+  var me=REGISTRAR_USERS.find(function(u){return u.email===email;});
+  if(!me) return;
+  var n=splitStoredName(me);
+  if(n.first||n.last){
+    document.getElementById('rMaFirstName').value=n.first;
+    document.getElementById('rMaMiddleName').value=n.middle;
+    document.getElementById('rMaLastName').value=n.last;
+    document.getElementById('rMaDisplayName').textContent=[n.first,n.middle,n.last].filter(Boolean).join(' ');
+    document.getElementById('rMaAvatar').textContent=(n.first||n.last).charAt(0).toUpperCase();
+  }
+  if(me.sex) document.getElementById('rMaSex').value=me.sex;
+  if(me.dob) document.getElementById('rMaDob').value=me.dob;
+  if(me.mobile) document.getElementById('rMaMobile').value=me.mobile;
+  if(me.department) document.getElementById('rMaDept').value=me.department;
+  if(me.memberSince) document.getElementById('rMaSince').value=me.memberSince;
+}
 function rShowMyAccount(){
   rClearAllNavActive();
   document.getElementById('rMainContent').style.display='none';
@@ -3438,6 +3462,7 @@ function rShowMyAccount(){
   document.getElementById('rAcademicYearView').style.display='none';
   document.getElementById('rMyAccountView').style.display='';
   document.getElementById('rNavMyAccount').classList.add('active');
+  rLoadProfile();
   rResetProfileViewMode();
   rResetPwdViewMode();
 }
@@ -3519,6 +3544,7 @@ function saveNewClass(){
   var classes=getAcademicClasses();
   var dup=classes.find(function(c){return String(c.rcNumber)===rc&&c.schoolYear===year;});
   if(dup){showRToast('This class already exists.');return;}
+  saveAppsToStorage(); /* keep existing applicants in their current class */
   if(setDef) classes.forEach(function(c){c.isDefault=false;});
   classes.push({rcNumber:rc,schoolYear:year,isDefault:setDef,createdAt:new Date().toISOString()});
   saveAcademicClasses(classes);
@@ -3528,6 +3554,7 @@ function saveNewClass(){
   showRToast('Regular Class '+Number(rc)+' created.');
 }
 function setDefaultClass(idx){
+  saveAppsToStorage(); /* keep existing applicants in their current class */
   var classes=getAcademicClasses();
   classes.forEach(function(c,i){c.isDefault=(i===idx);});
   saveAcademicClasses(classes);
@@ -3681,7 +3708,7 @@ function rEnableProfileEdit(){
   document.getElementById('rProfileViewBtns').style.display='none';
   document.getElementById('rProfileEditBtns').style.display='flex';
 }
-function rCancelProfileEdit(){ rResetProfileViewMode(); }
+function rCancelProfileEdit(){ rLoadProfile(); rResetProfileViewMode(); }
 function rResetPwdViewMode(){
   document.getElementById('rPwdViewBtns').style.display='';
   document.getElementById('rPwdEditSection').style.display='none';
@@ -3701,6 +3728,17 @@ function rMaSaveProfile(){
   var mid = document.getElementById('rMaMiddleName').value.trim();
   var fullName = (first + ' ' + (mid ? mid+' ' : '') + last).replace(/\s+/g,' ').trim();
   document.getElementById('rMaDisplayName').textContent = fullName;
+  var email = sessionStorage.getItem('ndcpEmail')||'registrar@ndcp.edu.ph';
+  var me = REGISTRAR_USERS.find(function(u){return u.email===email;});
+  if(me){
+    me.firstName=first; me.middleName=mid; me.lastName=last;
+    me.name=last.toUpperCase()+', '+first+(mid?' '+mid:'');
+    me.sex=document.getElementById('rMaSex').value;
+    me.dob=document.getElementById('rMaDob').value;
+    me.mobile=document.getElementById('rMaMobile').value.trim();
+    localStorage.setItem('ndcpRegistrarUsers',JSON.stringify(REGISTRAR_USERS));
+    document.querySelector('.r-sb-name').textContent=me.name;
+  }
   showRToast('Profile updated successfully!');
   rResetProfileViewMode();
 }
@@ -3751,14 +3789,32 @@ function rMaPwdMatch(){
     ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Passwords match'
     : '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> Passwords do not match';
 }
+/* Verifies the current password, then saves the new one so it is used at the next sign-in */
+function changeStoredPassword(email, curr, nw){
+  var storeKey = 'ndcpRegistrarUsers';
+  var builtIn = ['applicant@ndcp.edu.ph','registrar@ndcp.edu.ph','superadmin@ndcp.edu.ph','lmsadmin@ndcp.edu.ph'];
+  email = email.toLowerCase();
+  var overrides = JSON.parse(localStorage.getItem('ndcpPwdOverrides')||'{}');
+  var users = storeKey ? JSON.parse(localStorage.getItem(storeKey)||'[]') : [];
+  var u = users.find(function(x){ return (x.email||'').toLowerCase()===email; });
+  var isBuiltIn = builtIn.indexOf(email)!==-1;
+  var actual = isBuiltIn ? (overrides[email]||'NDCP@2026') : (u && u.password);
+  if(!actual || curr!==actual) return false;
+  if(u){ u.password=nw; u.mustChangePassword=false; localStorage.setItem(storeKey,JSON.stringify(users)); }
+  if(isBuiltIn){ overrides[email]=nw; localStorage.setItem('ndcpPwdOverrides',JSON.stringify(overrides)); }
+  return true;
+}
 function rMaSavePassword(){
-  var curr = document.getElementById('rMaCurrPwd').value.trim();
+  var curr = document.getElementById('rMaCurrPwd').value;
   var nw = document.getElementById('rMaNewPwd').value;
   var conf = document.getElementById('rMaConfirmPwd').value;
   if(!curr||!nw||!conf){ showRToast('Please fill in all password fields.'); return; }
-  if(curr !== 'NDCP@2026'){ showRToast('Current password is incorrect.'); return; }
   if(nw.length < 8){ showRToast('New password must be at least 8 characters.'); return; }
   if(nw !== conf){ showRToast('New passwords do not match.'); return; }
+  var email = sessionStorage.getItem('ndcpEmail')||'registrar@ndcp.edu.ph';
+  if(!changeStoredPassword(email, curr, nw)){ showRToast('Current password is incorrect.'); return; }
+  var me = REGISTRAR_USERS.find(function(u){return u.email===email;});
+  if(me){ me.password=nw; me.mustChangePassword=false; } /* keep the in-memory list in step */
   showRToast('Password changed successfully!');
   rResetPwdViewMode();
 }
@@ -4164,7 +4220,7 @@ function renderRequirementsTable(){
         +(dlLabel?dlLabel+' · ':'')+dlStr+'</span>';
     }
     var typeTag=r.docType&&r.docType!=='Any'?'<span class="req-tag req-tag-type">'+r.docType+'</span>':'';
-    var tplTag=r.hasTemplate?'<span class="req-tag req-tag-template"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16"/><polyline points="14 2 14 8 20 8"/></svg>'+(r.templateFile?'Template':'Template')+'</span>':'';
+    var tplTag=r.hasTemplate?'<span class="req-tag req-tag-template"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16"/><polyline points="14 2 14 8 20 8"/></svg>'+(r.templateKey?'Template':'Template: no file')+'</span>':'';
     var reqTag=r.required!==false?'<span class="req-tag req-tag-required">Required</span>':'';
     var toggleEl=reqCanEdit
       ?'<label class="toggle" title="'+(r.active?'Deactivate':'Activate')+'"><input type="checkbox" '+(r.active?'checked':'')+' onchange="toggleReq('+r.id+',this.checked)"><span class="toggle-slider"></span></label>'
@@ -4233,7 +4289,7 @@ function renderReqListView(){
   }
   tbody.innerHTML=LIST.map(function(r,i){
     var typeBadge=r.docType&&r.docType!=='Any'?'<span class="req-type-badge">'+r.docType+'</span>':'<span style="color:#d1d5db;">—</span>';
-    var tplBadge=r.hasTemplate?'<span class="req-template-badge"><svg viewBox="0 0 24 24" style="width:9px;height:9px;stroke:currentColor;fill:none;stroke-width:2.5;"><path d="M14 2H6a2 2 0 0 0-2 2v16"/><polyline points="14 2 14 8 20 8"/></svg>Template</span>':'<span style="color:#d1d5db;font-size:0.75rem;">—</span>';
+    var tplBadge=r.hasTemplate?'<span class="req-template-badge"><svg viewBox="0 0 24 24" style="width:9px;height:9px;stroke:currentColor;fill:none;stroke-width:2.5;"><path d="M14 2H6a2 2 0 0 0-2 2v16"/><polyline points="14 2 14 8 20 8"/></svg>'+(r.templateKey?'Template':'No file')+'</span>':'<span style="color:#d1d5db;font-size:0.75rem;">—</span>';
     var dlCell='<span style="color:#d1d5db;font-size:0.75rem;">No deadline</span>';
     if(r.deadline){
       var dl=new Date(r.deadline+'T00:00:00');
@@ -4334,7 +4390,10 @@ function openEditReqModal(id){
   document.getElementById('addReqDeadline').value=r.deadline||'';
   document.getElementById('addReqRequired').checked=r.required!==false;
   document.getElementById('addReqTemplate').checked=!!r.hasTemplate;
-  document.getElementById('addReqTemplateFileName').textContent=r.templateFile||'Click to browse or drag file here';
+  document.getElementById('addReqTemplateFile').value='';
+  document.getElementById('addReqTemplateDropZone').style.borderColor='#cbd5e1';
+  document.getElementById('addReqTemplateDropZone').style.background='#f8fafc';
+  document.getElementById('addReqTemplateFileName').textContent=r.templateKey?r.templateFile:(r.templateFile?'Please attach again: '+r.templateFile:'Click to browse or drag file here');
   document.getElementById('addReqTemplateUploadWrap').style.display=r.hasTemplate?'block':'none';
   setReqSectorInputs(r.sectors);
   /* Swap modal title + button */
@@ -4350,6 +4409,8 @@ function confirmEditReq(){
   if(!name){showRToast('Please enter a requirement name.');return;}
   var sectors=readReqSectorInputs();
   if(sectors===null){showRToast('Please select at least one sector (or All Sectors).');return;}
+  storeReqTemplate(function(tpl){
+  var oldKey=r.templateKey;
   r.name=name;
   r.sectors=sectors;
   r.desc=document.getElementById('addReqDesc').value.trim();
@@ -4357,15 +4418,17 @@ function confirmEditReq(){
   r.deadline=document.getElementById('addReqDeadline').value||null;
   r.required=document.getElementById('addReqRequired').checked;
   r.hasTemplate=document.getElementById('addReqTemplate').checked;
-  var fileInput=document.getElementById('addReqTemplateFile');
-  if(fileInput.files[0]) r.templateFile=fileInput.files[0].name;
+  if(tpl){ r.templateFile=tpl.name; r.templateKey=tpl.key; }
+  else if(!r.hasTemplate){ r.templateFile=''; r.templateKey=''; }
   closeModal('modalAddReq');
   renderRequirementsTable();
   if(reqViewMode==='list') renderReqListView();
-  saveRequirementsToStorage();
+  editingReqId=null;
+  if(!saveRequirementsToStorage()) return;
+  if(oldKey!==r.templateKey) deleteReqTemplate(oldKey);
   logAudit('Requirement Updated','"'+name+'" updated','requirement');
   showRToast('Requirement updated.');
-  editingReqId=null;
+  });
 }
 function toggleReq(id,val){var r=REQUIREMENTS.find(function(x){return x.id===id;});if(r){r.active=val;showRToast(r.name+(val?' enabled.':' disabled.'));}}
 
@@ -4409,19 +4472,26 @@ function confirmDeleteReq(){
   closeModal('modalDeleteReq');
   renderRequirementsTable();
   if(reqViewMode==='list') renderReqListView();
-  saveRequirementsToStorage();
+  if(!saveRequirementsToStorage()) return;
+  if(r) deleteReqTemplate(r.templateKey);
   if(r) logAudit('Requirement Deleted','"'+r.name+'" removed from admission requirements','requirement');
   showRToast('Requirement deleted.');
   pendingDeleteReqId=null;
 }
 
 function saveRequirementsToStorage(){
-  localStorage.setItem('ndcpAdmissionRequirements', JSON.stringify(REQUIREMENTS));
-  logAudit('Requirements Saved','Admission requirements list saved','requirement');
+  try{
+    localStorage.setItem('ndcpAdmissionRequirements', JSON.stringify(REQUIREMENTS));
+    logAudit('Requirements Saved','Admission requirements list saved','requirement');
+  }catch(e){
+    showRToast('ERROR: Could not save — browser storage is full.');
+    return false;
+  }
+  return true;
 }
 function confirmSaveRequirements(){
   closeModal('modalSaveReqs');
-  saveRequirementsToStorage();
+  if(!saveRequirementsToStorage()) return;
   showRToast('Changes saved successfully.');
 }
 function loadRequirementsFromStorage(){
@@ -4536,7 +4606,7 @@ function renderDetail(){
       +'<svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>View</button>';
     return prefix+'<div class="'+rowCls+'">'+numB+'<div class="doc-info"><div class="doc-req-name">'+d.name+'</div><div class="doc-filename" onclick="openDocPreview(\''+escapedFile+'\',\''+escapedName+'\',window[\''+fdKey+'\'])" title="Click to preview"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>'+d.file+previewBtn+'</div>'+rejHtml+dlHtml+'</div>'+actionEl+'</div>';
   }).join(''):'<div style="padding:1.5rem;text-align:center;color:#9ca3af;font-size:0.85rem;">No documents submitted yet.</div>';
-  var docFooter=(a.docs.length&&a.status!=='Submitted')?'<div class="detail-doc-footer"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span>All requirements verified — ready to proceed.</span></div>':'';
+  var docFooter=(a.docs.length&&a.status!=='Submitted'&&a.status!=='Requirements Rejected')?'<div class="detail-doc-footer"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span>All requirements verified — ready to proceed.</span></div>':'';
   var testingHtml='',schedulesHtml='';
   if(!['Draft','Submitted','Requirements Rejected'].includes(a.status)){
     var tests=[
@@ -4657,7 +4727,7 @@ function renderDetail(){
           +'<span style="font-size:0.65rem;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#9ca3af;">Remarks</span>'
           +'<span id="remarksCount" style="font-size:0.65rem;color:#9ca3af;font-weight:600;">0/500</span>'
         +'</div>'
-        +'<textarea id="remarksTA" class="actions-remarks-textarea" maxlength="500" placeholder="Add remarks or notes about this application…" oninput="updateRemarksCount()" style="height:76px;"></textarea>'
+        +'<textarea id="remarksTA" class="actions-remarks-textarea" maxlength="500" placeholder="Add remarks or notes about this application…" oninput="updateRemarksCount()" onchange="saveAppsToStorage()" style="height:76px;"></textarea>'
       +'</div>'
       +'<div id="actionBtns" style="padding:1.1rem 1.25rem;display:flex;flex-direction:column;gap:0.5rem;justify-content:center;min-width:260px;flex-shrink:0;"></div>'
     +'</div>';
@@ -4732,7 +4802,7 @@ function buildTestingActionBar(a){
       +'<div style="font-size:0.65rem;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#6b7280;margin-bottom:0.75rem;">All Tests Decided — Action Required</div>'
       +summaryRows
       +'<div style="margin-top:1rem;display:flex;justify-content:flex-end;">'
-        +'<button onclick="confirmProceedToDeliberation()" style="display:inline-flex;align-items:center;gap:0.5rem;padding:0.6rem 1.5rem;background:linear-gradient(135deg,#1B2B6B,#2D4A9E);border:none;border-radius:10px;font-size:0.85rem;font-weight:800;color:#fff;cursor:pointer;font-family:inherit;box-shadow:0 2px 10px rgba(27,43,107,0.2);">'
+        +'<button onclick="openDeliberationModal()" style="display:inline-flex;align-items:center;gap:0.5rem;padding:0.6rem 1.5rem;background:linear-gradient(135deg,#1B2B6B,#2D4A9E);border:none;border-radius:10px;font-size:0.85rem;font-weight:800;color:#fff;cursor:pointer;font-family:inherit;box-shadow:0 2px 10px rgba(27,43,107,0.2);">'
           +'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>'
           +'Proceed to Deliberation'
         +'</button>'
@@ -4767,6 +4837,7 @@ function confirmRemoveTestPermit(){
   var a=APPLICANTS.find(function(x){return x.id===pendingPermitId;});
   if(!a||!a.permits)return;
   delete a.permits[pendingPermitKey];
+  if(a.permitData) delete a.permitData[pendingPermitKey];
   saveAppsToStorage();
   closeModal('modalConfirmRemovePermit');
   renderDetail();
@@ -4775,6 +4846,24 @@ function confirmRemoveTestPermit(){
 function removeTestPermit(id, testKey){ openConfirmRemovePermit(id, testKey); }
 
 var pendingTestKey=null;
+var TEST_KEYS=['Critical Thinking','Essay Test','Panel Interview'];
+/* Sets the application status from the tests, in order: the last test completed without a gap, or the
+   next one if it is scheduled. Tests recorded out of order therefore never mark earlier ones as done. */
+function syncTestStatus(a, redoKey){
+  var done=['CT Completed','Essay Completed','Panel Completed'], sched=['CT Scheduled','Essay Scheduled','Panel Scheduled'];
+  if(a.status!=='Verified'&&done.indexOf(a.status)===-1&&sched.indexOf(a.status)===-1) return;
+  var results=a.testResults||{};
+  /* tests an older record already counted as completed, without a stored result */
+  var implied=Math.max(done.indexOf(a.status)+1, sched.indexOf(a.status));
+  var n=0;
+  while(n<3){
+    var r=results[TEST_KEYS[n]];
+    if(r ? r.result==='passed' : (n<implied&&TEST_KEYS[n]!==redoKey)) n++; else break;
+  }
+  var next=TEST_KEYS[n];
+  if(next&&a.schedules.some(function(s){return s.type===next;})) a.status=sched[n];
+  else a.status=n?done[n-1]:'Verified';
+}
 function openConfirmTestPass(testKey){
   pendingTestKey=testKey;
   document.getElementById('testPassTestName').textContent=testKey;
@@ -4785,12 +4874,7 @@ function confirmMarkTestPassed(){
   if(!a) return;
   if(!a.testResults) a.testResults={};
   a.testResults[pendingTestKey]={result:'passed',reason:''};
-  var statusMap={'Critical Thinking':'CT Completed','Essay Test':'Essay Completed','Panel Interview':'Panel Completed'};
-  if(statusMap[pendingTestKey]) a.status=statusMap[pendingTestKey];
-  /* if all three tests are passed, auto-advance to Deliberation */
-  var allPassed=['Critical Thinking','Essay Test','Panel Interview'].every(function(tk){
-    return a.testResults[tk]&&a.testResults[tk].result==='passed';
-  });
+  syncTestStatus(a);
   saveAppsToStorage();
   updateStats();
   closeModal('modalConfirmTestPass');
@@ -4810,6 +4894,7 @@ function confirmTestFail(){
   if(!a.testResults) a.testResults={};
   var reason=document.getElementById('testFailReason').value.trim();
   a.testResults[pendingTestKey]={result:'failed',reason:reason};
+  syncTestStatus(a);
   saveAppsToStorage();
   closeModal('modalTestFail');
   renderDetail();
@@ -4930,7 +5015,7 @@ function renderActionButtons(){
     case 'Essay Scheduled': html='<button class="btn-action-approve" onclick="openModal(\'modalConfirmEssay\')">'+chk+'MARK ESSAY TEST COMPLETE</button>'; break;
     case 'Essay Completed': html='<button class="btn-action-approve" onclick="openModal(\'modalConfirmPanel\')">'+chk+'MARK PANEL INTERVIEW COMPLETE</button>'; break;
     case 'Panel Scheduled': html='<button class="btn-action-approve" onclick="openModal(\'modalConfirmPanel\')">'+chk+'MARK PANEL INTERVIEW COMPLETE</button>'; break;
-    case 'Panel Completed': html='<button class="btn-action-navy" onclick="openModal(\'modalConfirmDeliberation\')">'+chk+'MOVE TO DELIBERATION</button>'; break;
+    case 'Panel Completed': html='<button class="btn-action-navy" onclick="openDeliberationModal()">'+chk+'MOVE TO DELIBERATION</button>'; break;
     case 'Deliberation': html='<button class="btn-action-approve" onclick="openModal(\'modalConfirmApproveApp\')">'+chk+'APPROVE APPLICATION</button><button class="btn-action-danger" onclick="openModal(\'modalConfirmRejectApp\')">'+xic+'REJECT APPLICATION</button>'; break;
     default: html='<div class="actions-no-actions">No actions available.</div>';
   }
@@ -4942,6 +5027,8 @@ function confirmAction(action){
   if(!a)return;
   var map={'approve-req':['Verified','Requirements approved.','modalConfirmApproveReq'],'reject-req':['Requirements Rejected','Requirements rejected.','modalConfirmRejectReq'],'aptitude-complete':['CT Completed','Aptitude exam marked complete.','modalConfirmAptitude'],'essay-complete':['Essay Completed','Essay test marked complete.','modalConfirmEssay'],'panel-complete':['Panel Completed','Panel interview marked complete.','modalConfirmPanel'],'deliberation':['Deliberation','Moved to deliberation.','modalConfirmDeliberation'],'approve-app':['Accepted','Application approved!','modalConfirmApproveApp'],'reject-app':['Rejected','Application rejected.','modalConfirmRejectApp']};
   var entry=map[action];if(!entry)return;
+  var testDone={'aptitude-complete':'Critical Thinking','essay-complete':'Essay Test','panel-complete':'Panel Interview'}[action];
+  if(testDone){ if(!a.testResults) a.testResults={}; a.testResults[testDone]={result:'passed',reason:''}; }
   a.status=entry[0];closeModal(entry[2]);updateStats();renderDetail();showRToast(entry[1]);saveAppsToStorage();
   var catMap={'approve-req':'approve','reject-req':'reject','approve-app':'approve','reject-app':'reject','aptitude-complete':'approve','essay-complete':'approve','panel-complete':'approve','deliberation':'approve'};
   logAudit(entry[1].replace(/\.$/,''),entry[1].replace(/\.$/,'')+' — '+a.name,catMap[action]||'approve');
@@ -5042,12 +5129,25 @@ function confirmReschedule(){
   var existing=a.schedules.findIndex(function(s){return s.type===pendingTestKey;});
   var schedEntry={type:pendingTestKey,date:new Date(date+'T00:00:00').toLocaleDateString('en-PH',{month:'long',day:'numeric',year:'numeric'}),time:hour+':'+min+' '+period,location:location};
   if(existing>=0) a.schedules[existing]=schedEntry; else a.schedules.push(schedEntry);
+  syncTestStatus(a,pendingTestKey);
   saveAppsToStorage();
   closeModal('modalReschedule');
-  ['reschedDate','reschedHour','reschedMin','reschedLocation'].forEach(function(id){document.getElementById(id).value='';});
+  ['reschedDate','reschedLocation'].forEach(function(id){document.getElementById(id).value='';});
   renderDetail();
   showRToast(pendingTestKey+' re-scheduled successfully.');
   logAudit('Re-scheduled',pendingTestKey+' re-scheduled for '+a.name,'schedule');
+}
+function openDeliberationModal(){
+  var a=APPLICANTS.find(function(x){return x.id===currentApplicantId;});
+  if(!a)return;
+  document.getElementById('deliberConfirmName').textContent=a.name;
+  document.getElementById('deliberConfirmRows').innerHTML=TEST_KEYS.map(function(tk){
+    var r=(a.testResults||{})[tk];
+    var failed=r&&r.result==='failed';
+    return '<div style="display:flex;justify-content:space-between;padding:0.45rem 0;border-bottom:1px solid #f1f5f9;font-size:0.82rem;font-weight:600;color:#374151;">'
+      +'<span>'+tk+'</span><span style="color:'+(failed?'#dc2626':'#15803d')+';">'+(failed?'Failed':'Completed')+'</span></div>';
+  }).join('');
+  openModal('modalConfirmDeliberation');
 }
 function confirmProceedToDeliberation(){
   var a=APPLICANTS.find(function(x){return x.id===currentApplicantId;});
@@ -5057,14 +5157,16 @@ function confirmProceedToDeliberation(){
   updateStats();
   closeModal('modalConfirmDeliberation');
   renderDetail();
-  showRToast('All tests completed — '+a.name+' moved to Deliberation.');
-  logAudit('Moved to Deliberation','All tests completed, confirmed and moved to Deliberation — '+a.name,'approve');
+  showRToast(a.name+' moved to Deliberation.');
+  logAudit('Moved to Deliberation','Test results confirmed and moved to Deliberation — '+a.name,'approve');
 }
 function confirmAddSchedule(){
   var type=document.getElementById('schedType').value,date=document.getElementById('schedDate').value,hour=document.getElementById('schedHour').value,min=document.getElementById('schedMin').value,period=document.getElementById('schedPeriod').value,location=document.getElementById('schedLocation').value.trim();
   if(!type||!date||!hour||!min||!location){showRToast('Please fill all required fields.');return;}
   var a=APPLICANTS.find(function(x){return x.id===currentApplicantId;});if(!a)return;
-  var dateStr=new Date(date).toLocaleDateString('en-PH',{year:'numeric',month:'long',day:'numeric'});
+  var dateStr=new Date(date+'T00:00:00').toLocaleDateString('en-PH',{year:'numeric',month:'long',day:'numeric'});
+  /* "Edit Schedule" replaces this test's existing schedule */
+  a.schedules=a.schedules.filter(function(s){return s.type!==type;});
   a.schedules.push({type:type,date:dateStr,time:hour+':'+min+' '+period,location:location});
   /* save permit if attached — read file data so applicant can view it */
   var permitInput=document.getElementById('schedPermitFile');
@@ -5083,9 +5185,7 @@ function confirmAddSchedule(){
       fr.readAsDataURL(file);
     })(a,type,pFile);
   }
-  if(a.status==='Verified')a.status='CT Scheduled';
-  else if(a.status==='CT Completed')a.status='Essay Scheduled';
-  else if(a.status==='Essay Completed')a.status='Panel Scheduled';
+  syncTestStatus(a);
   closeModal('modalSchedule');
   var selR=document.getElementById('schedType');
   selR.disabled=false;selR.style.opacity='';
@@ -5097,6 +5197,37 @@ function confirmAddSchedule(){
   logAudit('Schedule Added',type+' scheduled for '+a.name+' on '+dateStr+' at '+location,'schedule');
 }
 
+/* Requirement template files live in IndexedDB: localStorage is too small to hold documents */
+function reqFileDB(mode, run){
+  return new Promise(function(resolve, reject){
+    var open=indexedDB.open('ndcpFiles',1);
+    open.onupgradeneeded=function(){ open.result.createObjectStore('templates'); };
+    open.onerror=function(){ reject(open.error); };
+    open.onsuccess=function(){
+      var db=open.result, tx=db.transaction('templates',mode), rq=run(tx.objectStore('templates'));
+      tx.oncomplete=function(){ db.close(); resolve(rq.result); };
+      tx.onerror=tx.onabort=function(){ db.close(); reject(tx.error); };
+    };
+  });
+}
+function deleteReqTemplate(key){
+  if(key) reqFileDB('readwrite',function(st){ return st.delete(key); }).catch(function(){});
+}
+/* Stores the file chosen in the requirement form, then calls done({key,name}), or done(null) if none was chosen */
+function storeReqTemplate(done){
+  var file=document.getElementById('addReqTemplateFile').files[0];
+  if(!document.getElementById('addReqTemplate').checked||!file){ done(null); return; }
+  if(!/\.(pdf|docx?)$/i.test(file.name)){ showRToast('Template must be a PDF, DOC or DOCX file.'); return; }
+  if(file.size>10*1024*1024){ showRToast('Template file is larger than 10 MB.'); return; }
+  var btn=document.querySelector('#modalAddReq .btn-modal-confirm');
+  var key='tpl-'+Date.now()+'-'+Math.random().toString(36).slice(2,8);
+  btn.disabled=true;
+  reqFileDB('readwrite',function(st){ return st.put(file,key); }).then(function(){
+    btn.disabled=false; done({key:key,name:file.name});
+  },function(){
+    btn.disabled=false; showRToast('ERROR: The template file could not be saved in this browser.');
+  });
+}
 function toggleTemplateUpload(checked){
   document.getElementById('addReqTemplateUploadWrap').style.display=checked?'block':'none';
   if(!checked){
@@ -5137,9 +5268,8 @@ function confirmAddReq(){
   if(!name){showRToast('Please enter a requirement name.');return;}
   var sectors=readReqSectorInputs();
   if(sectors===null){showRToast('Please select at least one sector (or All Sectors).');return;}
+  storeReqTemplate(function(tpl){
   var newId=REQUIREMENTS.length?Math.max.apply(null,REQUIREMENTS.map(function(r){return r.id;}))+1:1;
-  var fileInput=document.getElementById('addReqTemplateFile');
-  var templateFile=fileInput.files[0]?fileInput.files[0].name:'';
   REQUIREMENTS.push({
     id:newId,
     name:name,
@@ -5147,7 +5277,8 @@ function confirmAddReq(){
     docType:document.getElementById('addReqType').value,
     deadline:document.getElementById('addReqDeadline').value||null,
     hasTemplate:document.getElementById('addReqTemplate').checked,
-    templateFile:templateFile,
+    templateFile:tpl?tpl.name:'',
+    templateKey:tpl?tpl.key:'',
     required:document.getElementById('addReqRequired').checked,
     sectors:sectors,
     active:true
@@ -5156,9 +5287,10 @@ function confirmAddReq(){
   renderRequirementsTable();
   if(reqViewMode==='list') renderReqListView();
   renderDashboard();
-  saveRequirementsToStorage();
+  if(!saveRequirementsToStorage()) return;
   logAudit('Requirement Added','"'+name+'" added to admission requirements','requirement');
   showRToast('Requirement added.');
+  });
 }
 
 function updateRemarksCount(){
